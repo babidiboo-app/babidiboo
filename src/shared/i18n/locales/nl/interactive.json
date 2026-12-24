@@ -1,0 +1,98 @@
+{
+  "title": "Kies een versie",
+  "sub": "Voor {{title}}. De beste staat bovenaan.",
+  "subSorted": "Voor {{title}}. Gesorteerd op “{{column}}”. De beste keuze blijft gemarkeerd.",
+  "subPending": "Voor {{title}}. Er kunnen nog meer versies bijkomen, dus de volgorde kan nog veranderen.",
+  "subSortedPending": "Voor {{title}}. Gesorteerd op “{{column}}”. Er kunnen nog meer versies bijkomen.",
+  "sortBy": "Sorteren op: {{column}}",
+  "loading": "Versies zoeken…",
+  "empty": "Ik heb hier geen versies van gevonden.",
+  "searchingMore": "Ik zoek nog bij {{sites}}… er kunnen nog meer versies bijkomen.",
+  "waiting_one": "Ik wacht nog op {{sites}}: de controle “ik ben een mens” staat nog open. Zodra die gedaan is, kunnen er meer versies bijkomen.",
+  "waiting_other": "Ik wacht nog op {{sites}}: de controles “ik ben een mens” staan nog open. Zodra die gedaan zijn, kunnen er meer versies bijkomen.",
+  "joined": "{{site}} doet mee met de zoekopdracht",
+  "joinedNothing": "{{site}} doet mee, maar heeft hier niets van.",
+  "retry": "Opnieuw proberen",
+  "badTarget": "Ik weet niet waar ik naar moet zoeken. Ga terug en probeer het opnieuw.",
+  "quality": "Kwaliteit",
+  "format": "Formaat",
+  "formatNotStated": "Formaat niet vermeld",
+  "size": "Grootte",
+  "language": "Taal",
+  "source": "Bron",
+  "site": "Site",
+  "trustHeading": "Betrouwbaarheid",
+  "details": "Details",
+  "download": "Deze versie downloaden",
+  "getEpisode": "Afl. {{episode}} halen",
+  "getEpisodeTip": "Deze versie van aflevering {{episode}} downloaden",
+  "aboutSize": "ongeveer {{size}}",
+  "packSize": "pakket: {{size}}",
+  "lang": {
+    "notStated": "Niet vermeld",
+    "probably": "waarschijnlijk {{language}}",
+    "why": {
+      "originalFilm": "de film is in deze taal gemaakt",
+      "originalShow": "de serie is in deze taal gemaakt",
+      "site": "{{site}} is een site in het {{language}}",
+      "multi": "MULTi betekent meestal Français + {{original}}",
+      "dual": "Dual Audio betekent meestal {{original}} + English"
+    },
+    "theOriginal": "de originele taal",
+    "lacks": "geen {{language}}"
+  },
+  "bestMatch": "Beste keuze",
+  "smallerFile": "dezelfde videokwaliteit, minder ruimte",
+  "guessTip": {
+    "high": "Onze schatting op grond van de grootte: de naam zegt het niet, maar een kopie van deze grootte is meestal {{codec}}.",
+    "medium": "Lastig te zeggen: de naam zegt het niet, en deze grootte kan {{codec}} zijn."
+  },
+  "becomesMp3": "wordt MP3 320",
+  "fileName": "Bestandsnaam:",
+  "foundOn": "Gevonden op:",
+  "trust": {
+    "veryPopular": "Heel populair",
+    "popular": "Populair",
+    "few": "Weinig delers",
+    "risky": "Riskant"
+  },
+  "sources": {
+    "torrent": "Torrent",
+    "youtubeMusic": "YouTube Music",
+    "zlibrary": "Z-Library"
+  },
+  "filters": {
+    "quality": "Kwaliteit",
+    "spoken": "Gesproken talen",
+    "must": "vereist",
+    "any": "Alle",
+    "uhd": "4K",
+    "original": "origineel",
+    "originalUnknown": "Originele versie",
+    "reset": "Terug naar mijn instellingen",
+    "hidden_one": "Nog {{count}} versie verborgen door je filters",
+    "hidden_other": "Nog {{count}} versies verborgen door je filters",
+    "allHidden_one": "Geen versie past bij deze filters. {{count}} versie is verborgen: tonen",
+    "allHidden_other": "Geen versie past bij deze filters. {{count}} versies zijn verborgen: alles tonen",
+    "clearTip": "Toont elke kwaliteit in deze lijst. Je instellingen blijven zoals ze zijn.",
+    "chipTip": "Ingedrukt: versies die deze taal duidelijk missen, worden verborgen. Versies die niet zeggen welke taal ze hebben, blijven altijd staan.",
+    "lacking_one": "{{count}} versie verborgen omdat {{languages}} ontbreekt.",
+    "lacking_other": "{{count}} versies verborgen omdat {{languages}} ontbreekt.",
+    "showLacking_one": "Tonen",
+    "showLacking_other": "Tonen",
+    "hideLacking_one": "Weer verbergen",
+    "hideLacking_other": "Weer verbergen"
+  },
+  "fits": {
+    "fromSeason": "Uit het pakket van seizoen {{season}}",
+    "fromSeasons": "Uit het pakket van seizoenen {{seasons}}",
+    "fromShow": "Uit het pakket van de hele serie",
+    "onlyEpisode": "Alleen aflevering {{episode}} wordt gedownload, de rest wordt overgeslagen.",
+    "tag": {
+      "episodes_one": "Alleen aflevering {{list}}",
+      "episodes_other": "Alleen afleveringen {{list}}",
+      "multiForSeason": "Pakket met meerdere seizoenen: alleen seizoen {{season}} wordt gedownload",
+      "seasonForShow": "Alleen seizoen {{season}}"
+    }
+  }
+}

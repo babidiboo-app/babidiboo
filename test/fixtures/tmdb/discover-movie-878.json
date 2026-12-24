@@ -1,0 +1,74 @@
+{
+ "page": 1,
+ "results": [
+  {
+   "adult": false,
+   "genre_ids": [
+    878,
+    28,
+    12
+   ],
+   "id": 969681,
+   "original_language": "en",
+   "original_title": "Spider-Man: Brand New Day",
+   "poster_path": "/bjiS5ipwxb9JFy3XRRN4OAilSeX.jpg",
+   "release_date": "2026-07-29",
+   "title": "Spider-Man: Brand New Day",
+   "vote_average": 8.469,
+   "vote_count": 5973,
+   "popularity": 1227.7402
+  },
+  {
+   "adult": false,
+   "genre_ids": [
+    878,
+    12
+   ],
+   "id": 687163,
+   "original_language": "en",
+   "original_title": "Project Hail Mary",
+   "poster_path": "/iOb2fjXLbpJgyQXe46n1WtGCnaa.jpg",
+   "release_date": "2026-03-15",
+   "title": "Project Hail Mary",
+   "vote_average": 8.635,
+   "vote_count": 8444,
+   "popularity": 1019.0916
+  },
+  {
+   "adult": false,
+   "genre_ids": [
+    878,
+    28,
+    12
+   ],
+   "id": 1003596,
+   "original_language": "en",
+   "original_title": "Avengers: Doomsday",
+   "poster_path": "/jzPwsojjFStf5lR5Nm07w2hH56G.jpg",
+   "release_date": "2026-12-16",
+   "title": "Avengers: Doomsday",
+   "vote_average": 0.0,
+   "vote_count": 0,
+   "popularity": 764.9682
+  },
+  {
+   "adult": false,
+   "genre_ids": [
+    878,
+    9648,
+    28
+   ],
+   "id": 1058424,
+   "original_language": "ko",
+   "original_title": "호프",
+   "poster_path": "/6VY1ZKgpsc8CfGsQcCGiYEgHdH0.jpg",
+   "release_date": "2026-07-15",
+   "title": "Hope",
+   "vote_average": 6.9,
+   "vote_count": 298,
+   "popularity": 458.5083
+  }
+ ],
+ "total_pages": 1001,
+ "total_results": 20001
+}

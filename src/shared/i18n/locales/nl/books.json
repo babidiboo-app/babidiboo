@@ -1,0 +1,29 @@
+{
+  "title": "Boeken",
+  "sub": "Zoek een boek, strip of manga en druk op de pijl om te downloaden, of op de lijst om zelf een versie te kiezen. Open een resultaat voor meer.",
+  "searchLabel": "Zoek een boek, strip of manga",
+  "loading": "Zoeken…",
+  "empty": "Niets gevonden voor “{{query}}”.",
+  "retry": "Opnieuw proberen",
+  "stillLooking": "Nog aan het zoeken: er kunnen zo meer boeken verschijnen.",
+  "incomplete": "Misschien ontbreken er boeken: een deel van de zoekopdracht gaf geen antwoord.",
+  "start": "Wat wil je lezen? Typ hierboven een titel of een schrijver.",
+  "open": "{{title}} openen",
+  "openSeries": "Openen en kiezen wat je wilt downloaden",
+  "kind": {
+    "book": "Boek",
+    "comic": "Strip",
+    "manga": "Manga"
+  },
+  "authors_one": "Schrijver",
+  "authors_other": "Schrijvers",
+  "year": "Eerste uitgave",
+  "otherTitles": "Ook bekend als",
+  "volumeCount_one": "{{count}} deel",
+  "volumeCount_other": "{{count}} delen",
+  "wholeSeries": "Hele reeks",
+  "wholeSeriesTip": "Alle delen downloaden",
+  "story": "Verhaal",
+  "volumes": "Delen",
+  "volume": "Deel {{number}}"
+}

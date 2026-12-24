@@ -1,0 +1,76 @@
+// The Books tab: books, comics and manga in one place. Facts come from Open Library (books, comics) and
+// AniList (manga); copies come from Z-Library and the torrent sites (src/main/services/books, zlibrary).
+import type { Mark } from './media'
+import { AUDIO_LANGUAGES, type AudioLanguage } from './settings'
+
+export const BOOK_KINDS = ['book', 'comic', 'manga'] as const
+export type BookKind = (typeof BOOK_KINDS)[number]
+
+/** The languages a book can be asked for in (ISO 639-1): the app asks before every download. */
+export const BOOK_LANGUAGES = AUDIO_LANGUAGES
+export type BookLanguage = AudioLanguage
+
+/**
+ * File formats Auto may take, best first (SPEC › Books): text books are read as EPUB, comics and manga as
+ * CBZ/CBR; PDF only when there is nothing better.
+ */
+export const BOOK_FORMATS: Readonly<Record<BookKind, readonly string[]>> = {
+  book: ['epub', 'pdf'],
+  comic: ['cbz', 'cbr', 'pdf', 'epub'],
+  manga: ['cbz', 'cbr', 'pdf', 'epub']
+}
+
+export interface BookHit {
+  /** 'ol:OL66554W' (an Open Library work) or 'al:30013' (an AniList manga). */
+  id: string
+  kind: BookKind
+  title: string
+  /** Writers (and artists for comics and manga), main one first; empty when unknown. */
+  authors: string[]
+  /** First published; null when unknown. */
+  year: number | null
+  /** `babi-img://` cover from the picture cache; null when there is none. */
+  coverUrl: string | null
+  mark: Mark
+}
+
+export interface BookSearch {
+  hits: BookHit[]
+  /** false: one of the catalogs has not answered, so books may be missing. Asking again picks up its answer. */
+  complete: boolean
+}
+
+/** One volume of a series. */
+export interface BookVolume {
+  number: number
+  /** The volume's own title; null when it only has a number. */
+  title: string | null
+  coverUrl: string | null
+  mark: Mark
+}
+
+export interface BookDetails extends BookHit {
+  /** Other names it goes by (original, romanised, translated), used to recognise copies. */
+  otherTitles: string[]
+  description: string | null
+  /** The volumes of a series in order; null for a book on its own. */
+  volumes: BookVolume[] | null
+}
+
+/** The Z-Library login, as the screens may know it. The password is never stored. */
+export type ZlibraryStatus =
+  | { loggedIn: false }
+  | {
+      loggedIn: true
+      email: string
+      /** Books this account may download a day, and how many it already did today; null when the site did not answer. */
+      perDay: number | null
+      today: number | null
+    }
+
+/** `refused` = the site knows the account but does not let apps log in with it. */
+export type ZlibraryLogin = { ok: true; status: ZlibraryStatus } | { ok: false; reason: 'wrongLogin' | 'refused' | 'unreachable' }
+
+/** The answer to "Z-Library's free downloads are used up for today" (SPEC › Books › The daily limit). */
+export const ZLIBRARY_LIMIT_ANSWERS = ['loggedIn', 'notNow', 'never'] as const
+export type ZlibraryLimitAnswer = (typeof ZLIBRARY_LIMIT_ANSWERS)[number]

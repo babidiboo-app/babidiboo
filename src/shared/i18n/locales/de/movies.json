@@ -1,0 +1,31 @@
+{
+  "title": "Filme",
+  "sub": "Such nach einem Film und drück dann auf den Pfeil zum Herunterladen oder auf die Liste, um eine Version auszuwählen. Öffne einen Film für mehr Infos.",
+  "searchLabel": "Nach einem Film suchen",
+  "loading": "Ich suche…",
+  "empty": "Zu „{{query}}“ wurde nichts gefunden.",
+  "retry": "Nochmal versuchen",
+  "open": "{{title}} öffnen",
+  "notRated": "Noch nicht bewertet",
+  "outOf": "von 10",
+  "released": "Erschienen",
+  "comesOut": "Erscheint am",
+  "runtime": "Laufzeit",
+  "runtimeHoursMinutes": "{{hours}} Std. {{minutes}} Min.",
+  "runtimeHours": "{{hours}} Std.",
+  "runtimeMinutes": "{{minutes}} Min.",
+  "genres": "Genres",
+  "director": "Regie",
+  "story": "Handlung",
+  "cast": "Besetzung",
+  "alsoIn": "Auch in: {{name}}",
+  "likeThis": "Wenn dir das gefällt",
+  "likeThisLoading": "Ich suche ähnliche Filme…",
+  "recommend": {
+    "forYou": "Für dich empfohlen",
+    "popular": "Gerade beliebt",
+    "loading": "Ich suche etwas für dich…",
+    "forYouNote": "Ausgewählt nach den Filmen, die du zuletzt geladen hast.",
+    "popularNote": "Was diese Woche geschaut wird."
+  }
+}

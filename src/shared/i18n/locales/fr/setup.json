@@ -1,0 +1,60 @@
+{
+  "title": "Bienvenue dans babidiboo",
+  "sub": "Quelques questions et c’est prêt. Chaque étape a déjà une bonne réponse : Suivant suffit.",
+  "back": "Retour",
+  "next": "Suivant",
+  "done": "Terminer",
+  "progress": "Étape {{n}} sur {{total}}",
+  "needKey": "Collez votre clé et appuyez sur Vérifier pour continuer, ou choisissez Torrent directement.",
+  "steps": {
+    "language": {
+      "title": "Langue",
+      "sub": "Dans quelle langue l’appli doit-elle parler ?"
+    },
+    "folders": {
+      "title": "Dossiers",
+      "sub": "Où enregistrer vos films, séries, musique et livres ?"
+    },
+    "method": {
+      "title": "Comment télécharger",
+      "sub": "Les torrents fonctionnent tout de suite, sans compte nulle part. Un service débrideur est une alternative payante qui télécharge à votre place, si bien que vous n’avez pas besoin de VPN."
+    },
+    "sites": {
+      "title": "Sites",
+      "sub": "babidiboo cherche sur plusieurs sites pour vous. Prenez les nôtres, ou choisissez les vôtres."
+    },
+    "trackers": {
+      "title": "Des sites pour ce que vous regardez",
+      "sub": "Facultatif. Quelques sites en plus pour les films dans votre langue, ou pour un genre de contenu que vous regardez souvent. Si rien ne vous correspond, appuyez simplement sur Suivant."
+    },
+    "video": {
+      "title": "Qualité vidéo",
+      "sub": "Auto, le téléchargement en un clic, choisit pour vous la meilleure copie selon ces réglages."
+    },
+    "resolution": {
+      "title": "Résolution vidéo",
+      "sub": "La netteté des films et des séries. Plus c’est élevé, plus l’image est nette, mais plus ça prend de place. Le 1080p est un bon compromis."
+    },
+    "audio": {
+      "title": "Langues parlées",
+      "sub": "Dans quelles langues voulez-vous entendre vos films et séries ? La plupart des gens gardent la langue d’origine. Vous pouvez en ajouter, et tout changer à tout moment dans Réglages › Langues."
+    },
+    "music": {
+      "title": "Qualité musicale",
+      "sub": "Les réglages par défaut conviennent à la plupart des gens."
+    },
+    "extras": {
+      "title": "Plus",
+      "sub": "Facultatif. Vous pouvez passer."
+    },
+    "start": {
+      "title": "Démarrage",
+      "sub": "Une dernière chose. Ensuite vous pourrez commencer."
+    }
+  },
+  "noSites": "Sans aucun site, les recherches ne trouveront rien.",
+  "noSitesBack": "Choisir des sites",
+  "noSitesGo": "Continuer sans site",
+  "trackerPending": "Pas encore ajouté : {{names}}. Vérifiez d'abord vos identifiants.",
+  "trackerSkip": "Continuer sans"
+}

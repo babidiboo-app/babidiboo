@@ -1,0 +1,32 @@
+{
+  "title": "TV Shows",
+  "sub": "Search for a show, then press the arrow to download or the list to choose a copy. Open a show to choose seasons or episodes.",
+  "searchLabel": "Search for a TV show",
+  "loading": "Looking…",
+  "empty": "Nothing found for “{{query}}”.",
+  "retry": "Try again",
+  "open": "Open {{title}}",
+  "notRated": "Not rated yet",
+  "outOf": "out of 10",
+  "seasons_one": "{{count}} season",
+  "seasons_other": "{{count}} seasons",
+  "episodes_one": "{{count}} episode",
+  "episodes_other": "{{count}} episodes",
+  "network": "Network",
+  "createdBy": "Created by",
+  "genres": "Genres",
+  "story": "Story",
+  "seasonsHeading": "Seasons",
+  "cast": "Cast",
+  "likeThis": "If you like this",
+  "likeThisLoading": "Looking for shows like this one…",
+  "aired": "Aired {{date}}",
+  "comesOut": "Comes out {{date}}",
+  "recommend": {
+    "forYou": "Recommended for you",
+    "popular": "Popular right now",
+    "loading": "Finding something for you…",
+    "forYouNote": "Picked from the shows you downloaded last.",
+    "popularNote": "What people watch this week."
+  }
+}

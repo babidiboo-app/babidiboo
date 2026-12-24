@@ -1,0 +1,269 @@
+{
+ "count": 16,
+ "release-groups": [
+  {
+   "id": "7b0030b7-2966-35a0-a94c-ae108a708eb0",
+   "title": "Underground 4.0",
+   "primary-type": "EP",
+   "first-release-date": "2004-11-22",
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ]
+  },
+  {
+   "id": "280754fc-4e7b-36b2-8c2e-d295dd93ef0b",
+   "title": "In the End: Live & Rare",
+   "primary-type": "EP",
+   "first-release-date": "2002-03-27",
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ea2c867d-ee9f-4d84-bea1-53cfab453aed",
+   "title": "Hybrid Theory",
+   "primary-type": "EP",
+   "first-release-date": "1999",
+   "artist-credit": [
+    {
+     "name": "Hybrid Theory",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ]
+  },
+  {
+   "id": "8d3bcff8-b394-3698-a02f-9693055b1094",
+   "title": "Mmm...Cookies: Sweet Hamster Like Jewels from America!",
+   "primary-type": "EP",
+   "first-release-date": "2008-12-04",
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ]
+  },
+  {
+   "id": "b4df526c-02d9-308f-b315-cd0949556c49",
+   "title": "Underground 6",
+   "primary-type": "EP",
+   "first-release-date": "2006-12-05",
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ]
+  },
+  {
+   "id": "49abaf1e-b66c-3118-9cb6-cee53691b7df",
+   "title": "Underground V2.0",
+   "primary-type": "EP",
+   "first-release-date": "2002-11-18",
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ]
+  },
+  {
+   "id": "9d5eec4c-1b34-480c-be13-c2f8d230eb85",
+   "title": "2011 North American Tour EP",
+   "primary-type": "EP",
+   "first-release-date": "2010-12-20",
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ]
+  },
+  {
+   "id": "8ef859e3-feb2-4dd1-93da-22b91280d768",
+   "title": "Collision Course",
+   "primary-type": "EP",
+   "first-release-date": "2004-11-29",
+   "artist-credit": [
+    {
+     "name": "Jay‐Z",
+     "joinphrase": " / ",
+     "artist": {
+      "id": "f82bcf78-5b69-4622-a5ef-73800768d9ac",
+      "name": "JAŸ-Z"
+     }
+    },
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ]
+  },
+  {
+   "id": "b976c959-d13e-487c-85d7-cab70ed7c842",
+   "title": "One More Light",
+   "primary-type": "Album",
+   "first-release-date": "2017-05-19",
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ]
+  },
+  {
+   "id": "af682b63-021e-4806-afac-9aa4380fc6bd",
+   "title": "Living Things",
+   "primary-type": "Album",
+   "first-release-date": "2012-06-20",
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ]
+  },
+  {
+   "id": "a3159fb4-2ad3-4678-ba51-36fbc8b8430d",
+   "title": "From Zero",
+   "primary-type": "Album",
+   "first-release-date": "2024-11-15",
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ]
+  },
+  {
+   "id": "65404106-2976-4f98-a0e2-4e76923ea06d",
+   "title": "A Thousand Suns",
+   "primary-type": "Album",
+   "first-release-date": "2010-09-08",
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ]
+  },
+  {
+   "id": "a4201f5c-f0d7-319c-ba9d-ba0bac38da7a",
+   "title": "Minutes to Midnight",
+   "primary-type": "Album",
+   "first-release-date": "2007-05-11",
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ]
+  },
+  {
+   "id": "09474d62-17dd-3a4f-98fb-04c65f38a479",
+   "title": "Meteora",
+   "primary-type": "Album",
+   "first-release-date": "2003-03-24",
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ]
+  },
+  {
+   "id": "b5b4bb4b-8ba5-3acf-88cb-4cae2699d8da",
+   "title": "Hybrid Theory",
+   "primary-type": "Album",
+   "first-release-date": "2000-05-07",
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ]
+  },
+  {
+   "id": "20292abb-7023-495b-8081-4b7be106a3b1",
+   "title": "The Hunting Party",
+   "primary-type": "Album",
+   "first-release-date": "2014-06-13",
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+version: 0.2.0
+files:
+  - url: babidiboo-0.2.0-setup.exe
+    sha512: Wn4dXo2kLq8yR1tVb6cJ0mF3sH9aZ5uE7gP2iK4oN1xC8vB6nM0lQ3wT5yU7rI9eA2sD4fG6hJ8kL0zX1cV3bN==
+    size: 87654321
+path: babidiboo-0.2.0-setup.exe
+sha512: Wn4dXo2kLq8yR1tVb6cJ0mF3sH9aZ5uE7gP2iK4oN1xC8vB6nM0lQ3wT5yU7rI9eA2sD4fG6hJ8kL0zX1cV3bN==
+releaseDate: '2026-10-20T09:15:00.000Z'

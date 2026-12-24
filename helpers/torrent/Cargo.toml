@@ -1,0 +1,55 @@
+[package]
+name = "babidiboo-torrent"
+version = "0.1.0"
+edition = "2024"
+description = "Torrent helper for babidiboo: drives librqbit and talks to the app over stdin/stdout, one JSON message per line."
+license = "UNLICENSED"
+publish = false
+
+[dependencies]
+anyhow = "1"
+# Tor for the app's update and recommended-sites downloads (src/tor.rs). rustls instead of native-tls
+# (no system OpenSSL), sqlite built in (no system library), onion-service-client to reach .onion,
+# pt-client (with bridge-client) for the built-in bridges on networks that block Tor (src/bridges.rs).
+arti-client = { version = "0.49", default-features = false, features = ["tokio", "rustls", "compression", "static-sqlite", "onion-service-client", "pt-client"] }
+tor-rtcompat = { version = "0.49", default-features = false, features = ["tokio", "rustls"] }
+base64 = "0.23"
+# rust-tls keeps the binary free of a system OpenSSL (the default-tls feature links libssl).
+librqbit = { version = "9.1.0", default-features = false, features = ["rust-tls"] }
+# The name-lookup hook of the vendored librqbit (see [patch.crates-io] below).
+librqbit-core = { version = "9.1.0", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-std", "io-util", "sync", "time", "signal", "net"] }
+parking_lot = "0.13"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter", "ansi"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.101", features = ["Win32", "Win32_System", "Win32_System_IO", "Win32_System_Ioctl"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+debug = false
+
+# Every host name the helper looks up must go through the app's private DNS (the app answers
+# `resolve` events, see src/dns.rs), never the computer's resolver. librqbit asks the system in a
+# few places (UDP trackers, DHT bootstrap, its HTTP clients, the SOCKS proxy's own name), so those
+# crates are vendored with a small hook: librqbit_core::dns. Every change is marked `babidiboo:`
+# and vendor/dns-hook.patch holds the whole diff against the crates.io originals, to re-apply on
+# an upgrade (webui/, resources/ and Cargo.lock of the originals are left out: unused here).
+[patch.crates-io]
+librqbit = { path = "vendor/librqbit" }
+librqbit-core = { path = "vendor/librqbit-core" }
+librqbit-dht = { path = "vendor/librqbit-dht" }
+librqbit-tracker-comms = { path = "vendor/librqbit-tracker-comms" }
+librqbit-upnp = { path = "vendor/librqbit-upnp" }
+
+# Not part of any outer workspace: built on its own by `pnpm build:helper`.
+[workspace]
+exclude = ["vendor"]

@@ -1,0 +1,22 @@
+{
+  "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+  "name": "Linkin Park",
+  "type": "Group",
+  "country": "US",
+  "area": {
+    "name": "United States"
+  },
+  "disambiguation": "",
+  "life-span": {
+    "begin": "1996",
+    "ended": false
+  },
+  "relations": [
+    {
+      "type": "wikidata",
+      "url": {
+        "resource": "https://www.wikidata.org/wiki/Q57124"
+      }
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "name": "babidiboo",
+  "productName": "babidiboo",
+  "desktopName": "babidiboo.desktop",
+  "version": "0.1.39",
+  "private": true,
+  "description": "Find and download movies, TV shows and music in one place.",
+  "author": "babidiboo contributors",
+  "homepage": "https://github.com/babidiboo-app/babidiboo",
+  "license": "GPL-3.0-or-later",
+  "main": "./out/main/index.js",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "volta": {
+    "node": "24.22.3"
+  },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build && node scripts/check-traces.mjs --built",
+    "preview": "electron-vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build:helper": "node scripts/build-helper.mjs",
+    "build:ffmpeg": "node scripts/build-ffmpeg.mjs",
+    "build:transport": "node scripts/build-transport.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "dist:linux": "node scripts/dist.mjs linux",
+    "dist:mac": "node scripts/dist.mjs mac",
+    "dist:win": "node scripts/dist.mjs win",
+    "check:traces": "node scripts/check-traces.mjs",
+    "check:dns-leaks": "scripts/check-dns-leaks.sh"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "electron-updater": "^6.8.11",
+    "entities": "^9.0.0",
+    "fflate": "^0.8.4",
+    "i18next": "^27.2.13",
+    "react-i18next": "^18.0.3",
+    "undici": "7.30.5",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "45.8.1",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "jsdom": "^31.3.0",
+    "playwright-core": "1.66.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

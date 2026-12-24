@@ -1,0 +1,31 @@
+{
+  "title": "Films",
+  "sub": "Cherchez un film, puis appuyez sur la flèche pour le télécharger ou sur la liste pour choisir une copie. Ouvrez un film pour en savoir plus.",
+  "searchLabel": "Chercher un film",
+  "loading": "Je cherche…",
+  "empty": "Rien trouvé pour « {{query}} ».",
+  "retry": "Réessayer",
+  "open": "Ouvrir {{title}}",
+  "notRated": "Pas encore noté",
+  "outOf": "sur 10",
+  "released": "Sorti le",
+  "comesOut": "Sortie le",
+  "runtime": "Durée",
+  "runtimeHoursMinutes": "{{hours}} h {{minutes}} min",
+  "runtimeHours": "{{hours}} h",
+  "runtimeMinutes": "{{minutes}} min",
+  "genres": "Genres",
+  "director": "Réalisation",
+  "story": "Histoire",
+  "cast": "Distribution",
+  "alsoIn": "Aussi dans la série {{name}}",
+  "likeThis": "Si vous aimez ce film",
+  "likeThisLoading": "Recherche de films du même genre…",
+  "recommend": {
+    "forYou": "Recommandé pour vous",
+    "popular": "Populaire en ce moment",
+    "loading": "Je cherche des idées pour vous…",
+    "forYouNote": "Choisis d’après les derniers films que vous avez téléchargés.",
+    "popularNote": "Ce que les gens regardent cette semaine."
+  }
+}

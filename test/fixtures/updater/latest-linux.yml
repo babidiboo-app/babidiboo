@@ -1,0 +1,17 @@
+version: 0.2.0
+files:
+  - url: babidiboo-0.2.0-x86_64.AppImage
+    sha512: Tq1wE3rT5yU7iO9pA2sD4fG6hJ8kL0zX1cV3bN5mQ7wE9rT1yU3iO5pA7sD9fG1hJ3kL5zX7cV9bN1mQ3wE5rT==
+    size: 112345678
+  - url: babidiboo-0.2.0-amd64.deb
+    sha512: Gh2jK4lZ6xC8vB0nM2qW4eR6tY8uI0oP2aS4dF6gH8jK0lZ2xC4vB6nM8qW0eR2tY4uI6oP8aS0dF2gH4jK6lZ==
+    size: 78901234
+  - url: babidiboo-0.2.0-x86_64.rpm
+    sha512: Pa9sD7fG5hJ3kL1zX9cV7bN5mQ3wE1rT9yU7iO5pA3sD1fG9hJ7kL5zX3cV1bN9mQ7wE5rT3yU1iO9pA7sD5fG==
+    size: 79012345
+  - url: babidiboo-0.2.0-x64.pacman
+    sha512: Zx8cV6bN4mQ2wE0rT8yU6iO4pA2sD0fG8hJ6kL4zX2cV0bN8mQ6wE4rT2yU0iO8pA6sD4fG2hJ0kL8zX6cV4bN==
+    size: 80123456
+path: babidiboo-0.2.0-x86_64.AppImage
+sha512: Tq1wE3rT5yU7iO9pA2sD4fG6hJ8kL0zX1cV3bN5mQ7wE9rT1yU3iO5pA7sD9fG1hJ3kL5zX7cV9bN1mQ3wE5rT==
+releaseDate: '2026-10-20T09:15:00.000Z'

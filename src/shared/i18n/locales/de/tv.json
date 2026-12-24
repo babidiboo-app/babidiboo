@@ -1,0 +1,32 @@
+{
+  "title": "Serien",
+  "sub": "Such nach einer Serie und drück dann auf den Pfeil zum Herunterladen oder auf die Liste, um eine Version auszuwählen. Öffne eine Serie, um Staffeln oder Folgen auszusuchen.",
+  "searchLabel": "Nach einer Serie suchen",
+  "loading": "Ich suche…",
+  "empty": "Zu „{{query}}“ wurde nichts gefunden.",
+  "retry": "Nochmal versuchen",
+  "open": "{{title}} öffnen",
+  "notRated": "Noch nicht bewertet",
+  "outOf": "von 10",
+  "seasons_one": "{{count}} Staffel",
+  "seasons_other": "{{count}} Staffeln",
+  "episodes_one": "{{count}} Folge",
+  "episodes_other": "{{count}} Folgen",
+  "network": "Sender",
+  "createdBy": "Idee von",
+  "genres": "Genres",
+  "story": "Handlung",
+  "seasonsHeading": "Staffeln",
+  "cast": "Besetzung",
+  "likeThis": "Wenn dir das gefällt",
+  "likeThisLoading": "Ich suche ähnliche Serien…",
+  "aired": "Ausgestrahlt am {{date}}",
+  "comesOut": "Erscheint am {{date}}",
+  "recommend": {
+    "forYou": "Für dich empfohlen",
+    "popular": "Gerade beliebt",
+    "loading": "Ich suche etwas für dich…",
+    "forYouNote": "Ausgewählt nach den Serien, die du zuletzt geladen hast.",
+    "popularNote": "Was diese Woche geschaut wird."
+  }
+}

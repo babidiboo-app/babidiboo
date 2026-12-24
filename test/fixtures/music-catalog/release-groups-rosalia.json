@@ -1,0 +1,57 @@
+{
+  "count": 3,
+  "offset": 0,
+  "release-groups": [
+    {
+      "id": "66666666-0000-4000-8000-000000000001",
+      "title": "Los Ángeles",
+      "primary-type": "Album",
+      "secondary-types": [],
+      "first-release-date": "2017-02-26",
+      "artist-credit": [
+        {
+          "name": "Rosalía",
+          "joinphrase": "",
+          "artist": {
+            "id": "dddddddd-0000-4000-8000-000000000004",
+            "name": "Rosalía"
+          }
+        }
+      ]
+    },
+    {
+      "id": "66666666-0000-4000-8000-000000000002",
+      "title": "Motomami",
+      "primary-type": "Album",
+      "secondary-types": [],
+      "first-release-date": "2022-03-18",
+      "artist-credit": [
+        {
+          "name": "Rosalía",
+          "joinphrase": "",
+          "artist": {
+            "id": "dddddddd-0000-4000-8000-000000000004",
+            "name": "Rosalía"
+          }
+        }
+      ]
+    },
+    {
+      "id": "66666666-0000-4000-8000-000000000003",
+      "title": "El mal querer",
+      "primary-type": "Album",
+      "secondary-types": [],
+      "first-release-date": "2018-11-02",
+      "artist-credit": [
+        {
+          "name": "Rosalía",
+          "joinphrase": "",
+          "artist": {
+            "id": "dddddddd-0000-4000-8000-000000000004",
+            "name": "Rosalía"
+          }
+        }
+      ]
+    }
+  ]
+}

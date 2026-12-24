@@ -1,0 +1,98 @@
+{
+  "title": "Pick a copy",
+  "sub": "For {{title}}. The best one is on top.",
+  "subSorted": "For {{title}}. Sorted by “{{column}}”. The best match stays marked.",
+  "subPending": "For {{title}}. More copies may still arrive, so the order can change.",
+  "subSortedPending": "For {{title}}. Sorted by “{{column}}”. More copies may still arrive.",
+  "sortBy": "Sort by: {{column}}",
+  "loading": "Looking for copies…",
+  "empty": "I found no copies of this.",
+  "searchingMore": "Still searching {{sites}}… more copies may appear.",
+  "waiting_one": "Still waiting for {{sites}}: it needs the human check. More copies may appear once it is passed.",
+  "waiting_other": "Still waiting for {{sites}}: they need the human checks. More copies may appear once they are passed.",
+  "joined": "{{site}} joined the search",
+  "joinedNothing": "{{site}} joined the search, but has nothing for this one.",
+  "retry": "Try again",
+  "badTarget": "I do not know what to look for. Go back and try again.",
+  "quality": "Quality",
+  "format": "Format",
+  "formatNotStated": "Format not stated",
+  "size": "Size",
+  "language": "Language",
+  "source": "Source",
+  "site": "Site",
+  "trustHeading": "Trust",
+  "details": "Details",
+  "download": "Download this copy",
+  "getEpisode": "Get ep. {{episode}}",
+  "getEpisodeTip": "Download this copy of episode {{episode}}",
+  "aboutSize": "about {{size}}",
+  "packSize": "pack: {{size}}",
+  "lang": {
+    "notStated": "Not stated",
+    "probably": "probably {{language}}",
+    "why": {
+      "originalFilm": "the film was made in it",
+      "originalShow": "the show was made in it",
+      "site": "{{site}} is a site in {{language}}",
+      "multi": "MULTi usually means Français + {{original}}",
+      "dual": "Dual Audio usually means {{original}} + English"
+    },
+    "theOriginal": "the original language",
+    "lacks": "no {{language}}"
+  },
+  "bestMatch": "Best match",
+  "smallerFile": "same video quality, less space",
+  "guessTip": {
+    "high": "Our guess from the size: the name does not say, but a copy this size is usually {{codec}}.",
+    "medium": "A close call: the name does not say, and this size could be {{codec}}."
+  },
+  "becomesMp3": "becomes MP3 320",
+  "fileName": "File name:",
+  "foundOn": "Found on:",
+  "trust": {
+    "veryPopular": "Very popular",
+    "popular": "Popular",
+    "few": "Few sharers",
+    "risky": "Risky"
+  },
+  "sources": {
+    "torrent": "Torrent",
+    "youtubeMusic": "YouTube Music",
+    "zlibrary": "Z-Library"
+  },
+  "filters": {
+    "quality": "Quality",
+    "spoken": "Spoken languages",
+    "must": "must have",
+    "any": "Any",
+    "uhd": "4K",
+    "original": "original",
+    "originalUnknown": "Original version",
+    "reset": "Back to my defaults",
+    "hidden_one": "{{count}} more copy hidden by your filters",
+    "hidden_other": "{{count}} more copies hidden by your filters",
+    "allHidden_one": "No copy fits these filters. {{count}} copy is hidden: show it",
+    "allHidden_other": "No copy fits these filters. {{count}} copies are hidden: show them all",
+    "clearTip": "Shows every quality in this list. Your settings stay as they are.",
+    "chipTip": "Pressed: copies that clearly lack this language are hidden. Copies that do not say what they speak always stay.",
+    "lacking_one": "{{count}} copy hidden because it lacks {{languages}}.",
+    "lacking_other": "{{count}} copies hidden because they lack {{languages}}.",
+    "showLacking_one": "Show it",
+    "showLacking_other": "Show them",
+    "hideLacking_one": "Hide it again",
+    "hideLacking_other": "Hide them again"
+  },
+  "fits": {
+    "fromSeason": "From the season {{season}} pack",
+    "fromSeasons": "From the seasons {{seasons}} pack",
+    "fromShow": "From the whole-show pack",
+    "onlyEpisode": "Only episode {{episode}} is downloaded, the others are skipped.",
+    "tag": {
+      "episodes_one": "Just episode {{list}}",
+      "episodes_other": "Just episodes {{list}}",
+      "multiForSeason": "Multi-season pack: only season {{season}} is downloaded",
+      "seasonForShow": "Just season {{season}}"
+    }
+  }
+}

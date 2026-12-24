@@ -1,0 +1,18 @@
+references/
+.omp/
+node_modules/
+*.sqlite
+*.sqlite-*
+.DS_Store
+dist/
+out/
+
+helpers/torrent/target/
+resources/bin/*
+!resources/bin/.gitkeep
+build/
+# crash dumps (can hold the shell environment)
+core
+core.[0-9]*
+*.core
+*.dmp

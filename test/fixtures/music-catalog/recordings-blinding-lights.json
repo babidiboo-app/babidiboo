@@ -1,0 +1,64 @@
+{
+  "count": 2,
+  "offset": 0,
+  "recordings": [
+    {
+      "id": "eeeeeeee-0000-4000-8000-000000000001",
+      "title": "Blinding Lights",
+      "length": 200000,
+      "artist-credit": [
+        {
+          "name": "Some Cover Band",
+          "joinphrase": "",
+          "artist": {
+            "id": "dddddddd-0000-4000-8000-000000000002",
+            "name": "Some Cover Band"
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "ffffffff-0000-4000-8000-000000000001",
+          "title": "Cover Hits",
+          "status": "Official",
+          "date": "2021-01-01",
+          "release-group": {
+            "id": "99999999-0000-4000-8000-000000000001",
+            "title": "Cover Hits",
+            "primary-type": "Album",
+            "secondary-types": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "eeeeeeee-0000-4000-8000-000000000002",
+      "title": "Blinding Lights",
+      "length": 200000,
+      "artist-credit": [
+        {
+          "name": "The Weeknd",
+          "joinphrase": "",
+          "artist": {
+            "id": "dddddddd-0000-4000-8000-000000000001",
+            "name": "The Weeknd"
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "ffffffff-0000-4000-8000-000000000002",
+          "title": "After Hours",
+          "status": "Official",
+          "date": "2020-03-20",
+          "release-group": {
+            "id": "99999999-0000-4000-8000-000000000002",
+            "title": "After Hours",
+            "primary-type": "Album",
+            "secondary-types": []
+          }
+        }
+      ]
+    }
+  ]
+}

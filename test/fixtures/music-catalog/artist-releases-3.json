@@ -1,0 +1,68 @@
+{
+  "release-count": 8,
+  "release-offset": 6,
+  "releases": [
+    {
+      "id": "33333333-0000-4000-8000-000000000006",
+      "title": "Rare Demo",
+      "status": "Official",
+      "release-group": {
+        "id": "11111111-0000-4000-8000-000000000006",
+        "title": "Rare Demo",
+        "primary-type": "EP",
+        "secondary-types": [
+          "Demo"
+        ]
+      },
+      "media": [
+        {
+          "position": 1,
+          "tracks": [
+            {
+              "number": "1",
+              "title": "Lost Track (demo)",
+              "length": 180000,
+              "recording": {
+                "id": "22222222-0000-4000-8000-000000000014",
+                "title": "Lost Track (demo)",
+                "length": 180000,
+                "video": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "33333333-0000-4000-8000-000000000007",
+      "title": "Radio session",
+      "status": "Official",
+      "date": "2003-05-05",
+      "release-group": {
+        "id": "11111111-0000-4000-8000-000000000007",
+        "title": "Radio session",
+        "primary-type": "Broadcast",
+        "secondary-types": [],
+        "first-release-date": "2003-05-05"
+      },
+      "media": [
+        {
+          "position": 1,
+          "tracks": [
+            {
+              "number": "1",
+              "title": "Numb",
+              "length": 180000,
+              "recording": {
+                "id": "22222222-0000-4000-8000-000000000016",
+                "title": "Numb",
+                "length": 180000,
+                "video": false
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

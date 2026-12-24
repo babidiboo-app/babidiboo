@@ -1,0 +1,532 @@
+{
+  "title": "Réglages",
+  "sub": "Tout est facultatif. Les réglages par défaut fonctionnent déjà.",
+  "tabs": {
+    "general": "Général",
+    "languages": "Langues",
+    "download": "Téléchargement",
+    "updates": "Mises à jour"
+  },
+  "cancel": "Annuler",
+  "optional": "Facultatif",
+  "guideCode": "(s’ouvre dans votre navigateur)",
+  "howto": {
+    "button": "Je ne sais pas quoi faire",
+    "stepsTitle": "Que faire",
+    "ok": "Compris",
+    "alldebrid": {
+      "title": "Comment obtenir une clé AllDebrid",
+      "intro": "AllDebrid est un service payant, quelques euros par mois. Il télécharge les films et les séries sur ses propres ordinateurs, puis babidiboo les récupère chez lui. Pour le connecter, babidiboo a besoin d’une clé : un long code qui permet à l’app d’utiliser votre compte.",
+      "s1": "Ouvrez alldebrid.com dans votre navigateur (le premier bouton ci-dessous le fait pour vous).",
+      "s2": "Créez un compte : choisissez un nom d’utilisateur et un mot de passe, puis confirmez votre adresse e-mail.",
+      "s3": "Prenez une offre premium. La clé ne fonctionne que tant que votre compte est premium.",
+      "s4": "Ouvrez la page des clés API (le second bouton ci-dessous). Tapez un nom, par exemple babidiboo, et créez la clé.",
+      "s5": "Copiez la clé, collez-la dans la case « Votre clé » de babidiboo et appuyez sur « Vérifier ».",
+      "links": {
+        "site": "Ouvrir alldebrid.com",
+        "key": "Ouvrir la page des clés API"
+      }
+    },
+    "realdebrid": {
+      "title": "Comment obtenir une clé Real-Debrid",
+      "intro": "Real-Debrid est un service payant, quelques euros par mois. Il télécharge les films et les séries sur ses propres ordinateurs, puis babidiboo les récupère chez lui. Pour le connecter, babidiboo a besoin d’une clé : un long code qui permet à l’app d’utiliser votre compte.",
+      "s1": "Ouvrez real-debrid.com dans votre navigateur (le premier bouton ci-dessous le fait pour vous).",
+      "s2": "Créez un compte : choisissez un nom d’utilisateur et un mot de passe, puis confirmez votre adresse e-mail.",
+      "s3": "Prenez une offre premium. La clé ne fonctionne que tant que votre compte est premium.",
+      "s4": "Ouvrez la page du jeton API (le second bouton ci-dessous). Votre clé y apparaît comme votre jeton API privé.",
+      "s5": "Copiez-la, collez-la dans la case « Votre clé » de babidiboo et appuyez sur « Vérifier ».",
+      "links": {
+        "site": "Ouvrir real-debrid.com",
+        "key": "Ouvrir la page du jeton API"
+      }
+    },
+    "tmdbKey": {
+      "title": "Comment obtenir une clé TMDB",
+      "intro": "TMDB est la base de données gratuite de films et de séries que babidiboo utilise pour les titres, les affiches et les détails. babidiboo fonctionne sans clé à vous ; avec une clé, les recherches sont plus rapides. La clé est gratuite.",
+      "s1": "Créez un compte gratuit sur themoviedb.org (le premier bouton ci-dessous), puis confirmez votre adresse e-mail.",
+      "s2": "Connectez-vous et ouvrez la page API de vos paramètres (le second bouton ci-dessous). Demandez une clé, choisissez l’usage personnel et remplissez le court formulaire.",
+      "s3": "Copiez la clé API, ou le jeton d’accès en lecture à l’API, plus long. L’un ou l’autre fonctionne.",
+      "s4": "Collez-la dans la case de la clé TMDB de babidiboo. Dans les Réglages, appuyez sur « Enregistrer » à côté ; pendant la configuration, elle est enregistrée quand vous terminez.",
+      "links": {
+        "site": "Créer un compte TMDB",
+        "key": "Ouvrir la page API de TMDB"
+      }
+    },
+    "fanartKey": {
+      "title": "Comment obtenir une clé Fanart.tv",
+      "intro": "Fanart.tv partage des images d’artistes faites par des fans. babidiboo fonctionne sans clé à vous ; avec une clé, il affiche ces images dans Musique. La clé est gratuite.",
+      "s1": "Créez un compte gratuit sur fanart.tv (le premier bouton ci-dessous), ou connectez-vous.",
+      "s2": "Ouvrez la page « Get an API key » (le second bouton ci-dessous) et créez votre clé personnelle.",
+      "s3": "Copiez la clé et collez-la dans la case de la clé Fanart.tv de babidiboo. Dans les Réglages, appuyez sur « Enregistrer » à côté ; pendant la configuration, elle est enregistrée quand vous terminez.",
+      "links": {
+        "site": "Ouvrir fanart.tv",
+        "key": "Ouvrir la page de la clé"
+      }
+    },
+    "c411": {
+      "title": "Comment ajouter C411",
+      "intro": "C411 est un site français privé : seuls ses membres peuvent y chercher et y télécharger, donc babidiboo utilise votre propre compte. Pas de compte ? Laissez-le de côté, les autres sites fonctionnent quand même.",
+      "s1": "Ouvrez c411.org (le premier bouton ci-dessous). Si vous n’avez pas encore de compte, inscrivez-vous. Quand les inscriptions sont fermées, il vous faut l’invitation d’un membre.",
+      "s2": "Connectez-vous et ouvrez la page API de votre compte, appelée « Intégrations API » (le second bouton ci-dessous).",
+      "s3": "Copiez-y votre clé API, ou créez-en une nouvelle.",
+      "s4": "Collez-la dans la case de la clé API de babidiboo et appuyez sur « Vérifier et enregistrer ».",
+      "note": "Les sites privés attendent que vous repartagiez ce que vous téléchargez. Laissez le Partage activé dans les réglages de babidiboo pour que votre compte reste en règle.",
+      "links": {
+        "site": "Ouvrir c411.org",
+        "key": "Ouvrir la page API de C411"
+      }
+    },
+    "zlibrary": {
+      "title": "Comment obtenir un compte Z-Library",
+      "intro": "Z-Library est une très grande bibliothèque de livres. babidiboo peut y télécharger environ 10 livres gratuits par jour sans compte. Avec un compte gratuit à vous, il peut continuer quand ils sont épuisés.",
+      "s1": "Ouvrez le site de Z-Library (le bouton ci-dessous).",
+      "s2": "Suivez le lien d’inscription sur cette page et créez un compte avec votre adresse e-mail et un mot de passe.",
+      "s3": "Si Z-Library vous envoie un code par e-mail, saisissez-le sur sa page.",
+      "s4": "Revenez ici, saisissez la même adresse e-mail et le même mot de passe, puis appuyez sur « Se connecter ».",
+      "note": "Dans certains pays, le site ne s’ouvre pas dans un navigateur. Vous pouvez vous en passer : les livres se téléchargent aussi sans compte.",
+      "links": {
+        "site": "Ouvrir Z-Library"
+      }
+    },
+    "site": {
+      "title": "Comment ajouter {{name}}",
+      "intro": "{{name}} est un site privé : seuls ses membres peuvent y chercher et y télécharger, donc babidiboo a besoin des identifiants de votre propre compte. Pas de compte ? Laissez-le de côté, les autres sites fonctionnent quand même.",
+      "s1": "Ouvrez le site de {{name}} dans votre navigateur. Cherchez son nom si vous ne connaissez pas l’adresse.",
+      "s2": "Créez-y un compte. Beaucoup de sites privés n’acceptent de nouveaux membres qu’à certaines périodes, ou sur invitation d’un membre.",
+      "s3": "Connectez-vous et ouvrez votre profil ou les paramètres de votre compte. Cherchez une page appelée API, Sécurité ou Passkey.",
+      "s4": "Copiez ce que demandent les cases de babidiboo, comme votre nom d’utilisateur et votre mot de passe ou une clé API, et collez chaque élément dans sa case.",
+      "s5": "Appuyez sur « Vérifier et enregistrer ». babidiboo n’ajoute le site que si les identifiants fonctionnent.",
+      "note": "Les sites privés attendent que vous repartagiez ce que vous téléchargez. Laissez le Partage activé dans les réglages de babidiboo pour que votre compte reste en règle."
+    }
+  },
+  "language": {
+    "title": "Langue de l’appli",
+    "help": "La langue dans laquelle babidiboo lui-même est écrit.",
+    "pickText": "Choisissez la langue de l’appli. Un clic suffit.",
+    "current": "Langue actuelle"
+  },
+  "languages": {
+    "spoken": {
+      "title": "Langues parlées à chercher",
+      "help": "Quand vous appuyez sur Auto, babidiboo cherche des copies qui ont ces langues parlées. Vous pouvez les changer pour un seul téléchargement dans la fenêtre qui s’ouvre."
+    },
+    "subtitles": {
+      "title": "Sous-titres à chercher",
+      "help": "babidiboo préfère les copies qui contiennent déjà ces sous-titres. Ils ne bloquent jamais une recherche : une copie sans eux peut quand même être prise, et vous êtes prévenu avant.",
+      "none": "Aucun sous-titre demandé. Les copies sont choisies sur leurs langues parlées seulement."
+    },
+    "table": {
+      "language": "Langue",
+      "inFile": "Dans le fichier"
+    },
+    "playsFirst": "Joue en premier",
+    "must": "Obligatoire",
+    "nice": "Si possible",
+    "original": "Langue d’origine",
+    "originalSub": "celle dans laquelle il a été fait",
+    "originalTag": "d’origine",
+    "origShort": "VO",
+    "playsFirstLabel": "{{language}} joue en premier",
+    "needLabel": "Importance de {{language}}",
+    "remove": "Retirer {{language}}",
+    "addSpoken": "Ajouter une langue parlée",
+    "addSubtitles": "Ajouter des sous-titres",
+    "legend": {
+      "playsFirstText": "la langue avec laquelle votre lecteur démarre. Une seule.",
+      "mustText": "Auto ne prend jamais une copie sans elle.",
+      "niceText": "Auto préfère les copies qui l’ont, mais en prend une sans elle quand rien de mieux ne se présente."
+    },
+    "ask": {
+      "title": "Avant chaque recherche Auto",
+      "label": "Demander quelles langues, déjà rempli avec les choix de cet onglet",
+      "tip": "Afficher la fenêtre des langues à chaque appui sur Auto",
+      "help": "Désactivé : Auto utilise les choix de cet onglet sans demander."
+    },
+    "extra": {
+      "title": "Quand un téléchargement contient d’autres langues",
+      "ask": "Me demander quoi garder",
+      "askSub": "Une fenêtre s’ouvre avec seulement les langues demandées cochées. Décochez, et elles sont retirées du fichier. L’image n’est jamais touchée.",
+      "never": "Laisser les fichiers tels quels",
+      "neverSub": "Rien n’est jamais retiré."
+    }
+  },
+  "titles": {
+    "title": "Titres et affiches",
+    "original": "Dans leur langue d’origine (recommandé)",
+    "originalSub": "Les films et séries gardent le titre et l’affiche de leur sortie. Si cette langue s’écrit avec un autre alphabet, vous avez la vôtre à la place. L’histoire et le reste restent dans votre langue.",
+    "ui": "Tout dans ma langue",
+    "uiSub": "Titres et affiches s’affichent dans la langue de l’appli."
+  },
+  "folders": {
+    "title": "Dossiers",
+    "movies": "Films",
+    "tv": "Séries",
+    "music": "Musique",
+    "books": "Livres",
+    "change": "Changer",
+    "changeLabel": "Changer le dossier {{kind}}"
+  },
+  "download": {
+    "title": "Comment télécharger",
+    "debrid": {
+      "title": "Un service débrideur",
+      "sub": "AllDebrid ou Real-Debrid : des services payants qui téléchargent et partagent à votre place. Aucun VPN nécessaire."
+    },
+    "which": "Quel service ?",
+    "services": {
+      "realdebrid": "Real-Debrid",
+      "alldebrid": "AllDebrid"
+    },
+    "key": "Votre clé",
+    "keyPlaceholder": "Collez-la ici",
+    "keySaved": "Clé enregistrée",
+    "keyChecked": "Clé vérifiée",
+    "check": "Vérifier",
+    "checking": "Vérification…",
+    "connected": "Connecté à {{service}} en tant que {{user}}, premium jusqu’au {{date}}",
+    "connectedNoEnd": "Connecté à {{service}} en tant que {{user}}, premium sans date de fin",
+    "fail": {
+      "badKey": "Cette clé n’a pas fonctionné. Réessayez.",
+      "expired": "Votre abonnement {{service}} est terminé.",
+      "network": "Je n’ai pas pu joindre {{service}}. Vérifiez votre connexion et réessayez.",
+      "error": "Je n’ai pas pu vérifier cette clé. Réessayez."
+    },
+    "torrent": {
+      "title": "Torrent directement",
+      "sub": "Télécharge directement auprès d’autres personnes. Fonctionne sans service.",
+      "vpn": "Nous recommandons d’utiliser un VPN quand vous téléchargez ainsi.",
+      "vpnWarning": "Me prévenir quand je ne semble pas utiliser de VPN"
+    },
+    "why": {
+      "button": "Pourquoi en ai-je besoin ?",
+      "title": "Pourquoi un service debrid ou un VPN ?",
+      "intro": "babidiboo trouve des films, des séries et de la musique que les gens partagent entre eux via BitTorrent. Quand votre ordinateur télécharge ainsi, il envoie aussi des morceaux du fichier à tous ceux qui le téléchargent, et chacun d'eux peut voir votre adresse internet.",
+      "risk": "C'est important car des sociétés travaillant pour les studios de cinéma et de musique rejoignent ces téléchargements et notent les adresses qu'elles voient. Votre fournisseur d'accès peut alors vous envoyer un courrier d'avertissement, et dans certains pays une amende.",
+      "debridTitle": "Un service debrid",
+      "debrid": "Un service payant, quelques euros par mois, qui télécharge le fichier sur ses propres ordinateurs puis vous le transmet comme un téléchargement ordinaire depuis un site web. Personne ne voit votre adresse et vous ne partagez rien. Les titres populaires sont souvent prêts tout de suite et arrivent à la pleine vitesse de votre connexion. Aucun VPN nécessaire.",
+      "vpnTitle": "Ou télécharger directement, avec un VPN",
+      "vpn": "Un VPN est une application qui cache votre vraie adresse internet derrière une des siennes. Avec un VPN actif, vous pouvez télécharger des torrents directement, sans autre service. Votre ordinateur partage toujours avec les autres, et un titre que peu de gens partagent peut être lent ou ne jamais démarrer.",
+      "ok": "Compris"
+    }
+  },
+  "seeding": {
+    "title": "Partage",
+    "help": "Partager les fichiers après les avoir téléchargés.",
+    "default": {
+      "title": "Par défaut",
+      "sub": "Partager jusqu’à la limite habituelle."
+    },
+    "forever": {
+      "title": "Partager sans fin",
+      "sub": "Continuer à partager tant que le fichier reste dans son dossier."
+    },
+    "off": {
+      "title": "Désactivé",
+      "sub": "Ne pas partager."
+    },
+    "warnTitle": "Désactiver le partage ?",
+    "warnText": "Certains sites, comme C411, peuvent vous bannir si vous téléchargez sans partager. Votre compte là-bas risque d’être banni.",
+    "keep": "Continuer à partager",
+    "turnOff": "Désactiver quand même"
+  },
+  "sites": {
+    "title": "Sites",
+    "recommended": "Utiliser nos sites recommandés",
+    "recommendedOn": "Les sites recommandés sont activés.",
+    "languagesHelp": "Pour les films et séries dans votre langue, nous suggérons quelques sites en plus. Cliquez sur votre langue pour les voir.",
+    "savedPlaceholder": "Enregistré",
+    "what": {
+      "button": "Qu’est-ce que c’est ?",
+      "title": "Que sont ces sites ?",
+      "intro": "babidiboo télécharge les films, les séries et la musique avec des torrents. Un torrent est un fichier que beaucoup de personnes partagent en même temps : votre ordinateur prend de petits morceaux chez tous ceux qui l’ont et les remet ensemble.",
+      "sites": "Pour trouver ces torrents, babidiboo cherche sur des sites web qui les répertorient, comme un catalogue. Il cherche déjà sur plusieurs grands sites, donc rien sur cette page n’est nécessaire pour qu’il fonctionne.",
+      "languageTitle": "Des sites dans votre langue",
+      "language": "Les grands sites répertorient surtout des films et des séries en anglais. Certains sites se concentrent sur une langue, par exemple le français, et ont souvent la version doublée ou sous-titrée dans cette langue. Ajoutez-en un si vous regardez beaucoup dans votre langue.",
+      "accountTitle": "Des sites qui demandent un compte",
+      "account": "Certains de ces sites sont privés : seuls leurs membres peuvent les utiliser. Pour en ajouter un, il vous faut un compte chez eux, et babidiboo vous demande vos identifiants pour pouvoir chercher avec votre compte. À côté des cases, un bouton explique étape par étape comment les obtenir.",
+      "contentTitle": "Des sites pour un seul type de contenu",
+      "content": "D’autres sites se spécialisent dans un seul type de contenu, comme l’anime japonais. Ils ne demandent pas de compte : cochez-en un et il est ajouté. babidiboo ne les interroge que quand vous cherchez ce type de contenu.",
+      "skipTitle": "Vous hésitez ?",
+      "skip": "Passez cette étape. Tout fonctionne sans ces sites, et vous pouvez les ajouter à tout moment dans Réglages, sous Sites.",
+      "ok": "Compris"
+    },
+    "searchLabel": "Chercher un site",
+    "noResults": "Aucun site trouvé.",
+    "recommendedTag": "Recommandé",
+    "recommendedList": "Comprend {{names}}. Convient à la plupart des gens.",
+    "own": "Choisir mes propres sites",
+    "ownSub": "Choisissez dans la liste complète. Cherchez, filtrez, cochez ce que vous voulez.",
+    "pickTitle": "Choisir vos propres sites",
+    "pickHelp": "Cochez les sites sur lesquels babidiboo doit chercher. Décochez un site pour ne plus l'utiliser.",
+    "accountTag": "Compte requis",
+    "listLabel": "Sites",
+    "loading": "Chargement de la liste des sites…",
+    "shown": "Sites affichés : {{count}}. Cochés : {{chosen}}.",
+    "filterMedia": "Ce qu'il propose",
+    "mediaAll": "Tout",
+    "filterLanguage": "Langue",
+    "languageAll": "Toutes les langues",
+    "filterAccess": "Compte",
+    "accessAll": "Tous les comptes",
+    "accessOpen": "Sans compte",
+    "accessAccount": "Compte requis",
+    "media": {
+      "movie": "Films",
+      "tv": "Séries",
+      "music": "Musique",
+      "book": "Livres"
+    },
+    "accountIntro": "{{name}} demande un compte. Saisissez vos identifiants ; le site n'est ajouté que s'ils fonctionnent.",
+    "optionalField": "{{label}} (facultatif)",
+    "fillAll": "Remplissez toutes les cases pour {{name}}.",
+    "checkSave": "Vérifier et enregistrer",
+    "checking": "Vérification…",
+    "checkRefused": "{{name}} n'a pas accepté ces identifiants. Vérifiez-les et réessayez.",
+    "checkPending": "{{name}} demande de passer une vérification. Faites-le dans la fenêtre qui s'est ouverte, puis appuyez de nouveau sur Vérifier et enregistrer.",
+    "unsupported": "{{name}} ne fonctionne pas encore avec babidiboo.",
+    "showTrackers": "Voir les sites",
+    "hideTrackers": "Masquer les sites",
+    "trackersHelp": "Ces sites demandent un compte. Cochez-en un et saisissez vos identifiants pour l'ajouter.",
+    "trackersLabel": "Sites en {{language}}",
+    "languagesTitle": "Votre langue",
+    "trackerPending": "Pas encore ajouté : {{names}}. Vérifiez d'abord vos identifiants.",
+    "trackerLeaveOut": "Ne pas l'ajouter",
+    "trackerAbout": {
+      "c411": "Site français pour les films, les séries et la musique. Réservé aux membres.",
+      "nyaasi": "Le plus grand site d'animés japonais, souvent avec le son japonais d'origine et des sous-titres."
+    },
+    "contentsTitle": "Ce que vous regardez ou écoutez",
+    "contentsHelp": "Des sites spécialisés dans un seul genre de contenu. Cliquez sur l'un d'eux pour voir ses sites.",
+    "contentHelp": "Aucun compte nécessaire. Cochez un site pour l'ajouter.",
+    "addedShow_one": "{{count}} ajouté · Voir les sites",
+    "addedShow_other": "{{count}} ajoutés · Voir les sites",
+    "contentsLabel": "Sites pour : {{kind}}",
+    "contents": {
+      "anime": "Animés"
+    },
+    "contentAsked": {
+      "anime": "Interrogé seulement pour l'animation japonaise."
+    }
+  },
+  "quality": {
+    "title": "Qualité",
+    "video": "Vidéo",
+    "defaults": "Utiliser les réglages par défaut",
+    "defaultsSub": "Convient à la plupart des gens.",
+    "customize": "Personnaliser",
+    "codec": "Format vidéo",
+    "codecs": {
+      "compatibility": {
+        "name": "Compatibilité uniquement (H.264)",
+        "sub": "Se lit sur à peu près n’importe quel téléviseur, ordinateur ou téléphone. Les copies au format plus récent (HEVC) ne sont jamais choisies."
+      },
+      "storage": {
+        "name": "Économie de stockage uniquement (HEVC)",
+        "sub": "La même qualité vidéo en bien moins de place, grâce à un format plus récent (HEVC). Le format plus ancien et plus courant (H.264) n’est jamais choisi. Quelques anciens téléviseurs, ordinateurs et téléphones ne lisent pas le HEVC."
+      },
+      "default": {
+        "name": "Par défaut (H.264 en priorité)",
+        "sub": "Choisit d’abord le format courant (H.264), et le format plus récent qui économise de la place (HEVC) seulement quand aucune copie H.264 ne convient."
+      },
+      "preferStorage": {
+        "name": "Économie de stockage en priorité (HEVC)",
+        "sub": "Choisit d’abord le format récent qui économise de la place (HEVC), pour la même qualité vidéo en moins de place, et le format courant (H.264) quand aucune copie HEVC ne convient."
+      }
+    },
+    "videoLossless": "Autoriser le sans perte (très gros fichiers)",
+    "losslessSub": "Des copies exactes du disque, sans rien retirer. La différence se voit à peine. Désactivé sauf si vous cochez.",
+    "picks": "Résolution vidéo",
+    "movies": "Films",
+    "tv": "Séries",
+    "res": {
+      "480p": "480p (SD)",
+      "720p": "720p (HD)",
+      "1080p": "1080p (Full HD)",
+      "2160p": "4K (Ultra HD)"
+    },
+    "unsure": {
+      "title": "Quand une copie n’indique pas son format vidéo",
+      "label": "Quand une copie n’indique pas son format vidéo",
+      "ask": "Me demander à chaque fois",
+      "askSub": "Un choix s’affiche quand la meilleure copie n’indique pas quel format vidéo elle utilise.",
+      "confirmed": "Toujours prendre une copie qui indique son format",
+      "confirmedSub": "Parfois pas la toute meilleure, mais vous savez ce que vous obtenez. Si aucune ne l’indique, Auto ne trouve rien.",
+      "best": "Toujours prendre la meilleure copie",
+      "bestSub": "Même si son format n’est qu’une estimation. Elle peut ne pas se lire sur tous les appareils."
+    },
+    "music": "Musique",
+    "musicDefaultsSub": "Une bonne qualité, choisie pour vous.",
+    "musicFirst": "D’où vient la musique en premier",
+    "musicFirstTorrent": "Copies partagées d’abord",
+    "musicFirstTorrentSub": "MP3 320 de haute qualité, partagé par d’autres personnes. YouTube Music seulement si rien n’est trouvé.",
+    "musicFirstYoutube": "YouTube Music d’abord",
+    "musicFirstYoutubeSub": "Souvent plus rapide. Copies partagées seulement si YouTube Music ne l’a pas.",
+    "musicLossless": "Autoriser le sans perte (FLAC)",
+    "musicLosslessSub": "De la musique sans rien retirer. Les fichiers sont bien plus gros. Désactivé sauf si vous cochez.",
+    "rankHelp": "Mettez votre type préféré en premier. Le MP3 320 est de haute qualité et se lit partout. Les copies FLAC deviennent du MP3 320 sauf si vous autorisez le sans perte.",
+    "rankHelpLossless": "Mettez votre type préféré en premier. Le FLAC est autorisé.",
+    "sources": {
+      "youtubeMusic": "YouTube Music",
+      "mp3_320": "MP3 320",
+      "flac": "FLAC (sans perte)"
+    },
+    "moveUp": "Monter {{source}}",
+    "moveDown": "Descendre {{source}}",
+    "autoHelp": "Auto, le téléchargement en un clic, choisit la meilleure copie selon ces réglages. Interactif vous laisse choisir une copie vous-même."
+  },
+  "extras": {
+    "title": "Plus",
+    "help": "Vos propres clés, obtenues sur les sites TMDB et Fanart.tv, rendent la recherche plus rapide et les affiches plus belles. Vous pouvez passer les deux.",
+    "placeholder": "Collez-la ici",
+    "keySaved": "Clé enregistrée",
+    "save": "Enregistrer",
+    "saveLabel": "Enregistrer la {{name}}",
+    "remove": "Retirer",
+    "removeLabel": "Retirer la {{name}}",
+    "tooLong": "Cette {{name}} est trop longue pour être juste.",
+    "tmdbKey": {
+      "label": "clé TMDB"
+    },
+    "fanartKey": {
+      "label": "clé Fanart.tv"
+    }
+  },
+  "start": {
+    "title": "Démarrage",
+    "label": "Lancer babidiboo à l’ouverture de ma session"
+  },
+  "messages": {
+    "title": "Messages",
+    "label": "Afficher la barre de messages en bas",
+    "help": "Quand elle est masquée, des notes apparaissent dans le coin quelques secondes."
+  },
+  "history": {
+    "title": "Historique de recherche",
+    "help": "Les cases de recherche proposent ce que vous avez déjà cherché. Vos recherches restent sur cet ordinateur et ne sont jamais envoyées nulle part.",
+    "clear": "Effacer l’historique de recherche",
+    "cleared": "Historique de recherche effacé."
+  },
+  "tips": {
+    "zlibraryAsk": "Afficher une fenêtre quand les livres gratuits du jour sont épuisés. Sinon, je prends la meilleure copie suivante",
+    "language": "Changer la langue de l’appli",
+    "unsure": {
+      "ask": "Afficher un choix quand la meilleure copie n’indique pas son format vidéo",
+      "confirmed": "Toujours prendre la meilleure copie dont le format vidéo est indiqué, sans demander",
+      "best": "Toujours prendre la meilleure copie, même si son format vidéo n’est qu’une estimation, sans demander"
+    },
+    "titles": {
+      "original": "Afficher les films et séries avec le titre et l’affiche de leur sortie",
+      "ui": "Afficher tous les titres et toutes les affiches dans la langue de l’appli"
+    },
+    "folder": {
+      "movies": "Choisir le dossier où les films sont enregistrés",
+      "tv": "Choisir le dossier où les séries sont enregistrées",
+      "music": "Choisir le dossier où la musique est enregistrée",
+      "books": "Choisir le dossier où les livres, BD et mangas sont enregistrés"
+    },
+    "method": {
+      "debrid": "Télécharger via un service payant comme AllDebrid. Rapide, et aucun VPN n’est nécessaire",
+      "torrent": "Télécharger directement depuis d’autres personnes, sans service. Utilisez un VPN"
+    },
+    "service": {
+      "realdebrid": "Utiliser votre compte Real-Debrid",
+      "alldebrid": "Utiliser votre compte AllDebrid"
+    },
+    "check": "Vérifier que cette clé fonctionne",
+    "seeding": {
+      "default": "Continuer à partager chaque fichier jusqu’à la limite habituelle, puis arrêter",
+      "forever": "Continuer à partager chaque fichier tant qu’il reste dans son dossier",
+      "off": "Arrêter de partager dès la fin d’un téléchargement. Certains sites peuvent vous bannir"
+    },
+    "recommended": "Activer les sites que nous recommandons",
+    "video": {
+      "default": "Laisser l’appli choisir de bonnes copies vidéo pour vous",
+      "custom": "Afficher des choix vidéo supplémentaires",
+      "codec": {
+        "compatibility": "Seulement des copies H.264, lisibles presque partout. Les copies HEVC sont écartées",
+        "storage": "Seulement des copies HEVC : la même qualité vidéo en bien moins de place. Les copies H.264 sont écartées",
+        "default": "L’un ou l’autre format, H.264 d’abord",
+        "preferStorage": "L’un ou l’autre format, HEVC d’abord"
+      },
+      "lossless": "Autoriser les copies intactes issues directement du disque. Elles sont très volumineuses"
+    },
+    "resolution": {
+      "movies": "La netteté des films téléchargés. Plus c’est élevé, plus c’est net, mais plus ça prend de place",
+      "tv": "La netteté des séries téléchargées. Plus c’est élevé, plus c’est net, mais plus ça prend de place"
+    },
+    "music": {
+      "default": "Laisser l’appli choisir de bonnes copies musicales pour vous",
+      "custom": "Choisir d’où vient la musique en premier",
+      "lossless": "Autoriser les fichiers musicaux de qualité parfaite (FLAC). Ils sont bien plus gros",
+      "firstTorrent": "Chercher les copies partagées par d’autres personnes avant d’essayer YouTube Music",
+      "firstYoutube": "Essayer YouTube Music avant de chercher les copies partagées par d’autres personnes"
+    },
+    "start": "Ouvrir babidiboo tout seul quand vous allumez l’ordinateur",
+    "messageBar": "Afficher ou masquer la barre de messages en bas de la fenêtre",
+    "vpnWarning": "Afficher un avertissement avant le début d’un torrent quand votre adresse internet n’est pas celle d’un VPN",
+    "checkUpdates": "Chercher maintenant une nouvelle version de babidiboo",
+    "openLogs": "Ouvrir le dossier des journaux de babidiboo, pour les envoyer si quelque chose ne va pas"
+  },
+  "updates": {
+    "title": "Version et mises à jour",
+    "version": "Vous avez babidiboo {{version}}.",
+    "auto": "babidiboo cherche tout seul une nouvelle version toutes les heures, et quand vous revenez.",
+    "check": "Rechercher une mise à jour",
+    "checking": "Recherche d’une nouvelle version…",
+    "upToDate": "Vous avez la version la plus récente.",
+    "available": "La version {{version}} est sortie.",
+    "download": "Télécharger la mise à jour",
+    "downloading": "Téléchargement de la version {{version}}…",
+    "progressLabel": "Téléchargement de la nouvelle version",
+    "ready": "La version {{version}} est prête.",
+    "restart": "Redémarrer pour mettre à jour",
+    "install": "Installer maintenant",
+    "installing": "Installation…",
+    "fromTo": "babidiboo passe de la version {{from}} à la version {{to}}.",
+    "password": "Votre ordinateur demande son mot de passe pour l’installer.",
+    "installFailed": "La mise à jour n’a pas pu être installée. Réessayez, ou téléchargez la nouvelle version sur la page de téléchargement et installez-la comme la première fois.",
+    "manual": "La version {{version}} est sortie. babidiboo ne peut se mettre à jour que depuis votre dossier Applications. Téléchargez la nouvelle version et glissez-la dans Applications, comme la première fois.",
+    "unsupported": "Cette copie de babidiboo ne peut pas se mettre à jour toute seule. Les nouvelles versions sont sur la page de téléchargement.",
+    "failed": "Impossible de rechercher une mise à jour pour le moment. Réessayez plus tard.",
+    "downloadPage": "Ouvrir la page de téléchargement",
+    "openLogs": "Ouvrir le dossier des journaux",
+    "appLicence": "babidiboo est un logiciel libre sous licence publique générale GNU, version 3 ou ultérieure, et sans aucune garantie. Les copies et les versions modifiées doivent indiquer « Basé sur babidiboo » avec un lien vers l’original, et ne doivent pas se présenter comme l’original.",
+    "ffmpegLicence": "Le convertisseur vidéo fourni avec babidiboo (ffmpeg) inclut x264 : il est donc sous licence GPL. Son code source exact (les versions officielles dont il est compilé, plus le script de compilation) est sur la page de téléchargement, à côté des installateurs.",
+    "ffmpegSource": "Obtenir son code source"
+  },
+  "zlibrary": {
+    "title": "Z-Library",
+    "help": "Les livres marchent sans cela. Avec un compte Z-Library gratuit, vous pouvez en télécharger plus chaque jour.",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "logIn": "Se connecter",
+    "loggingIn": "Connexion…",
+    "loggedInAs": "Connecté avec {{email}}",
+    "today": "Livres téléchargés aujourd’hui : {{today}} sur {{perDay}}",
+    "logOut": "Se déconnecter",
+    "ask": "Proposer de se connecter quand la limite du jour est atteinte",
+    "fail": {
+      "wrongLogin": "Z-Library ne connaît pas cet e-mail et ce mot de passe. Vérifiez-les et réessayez.",
+      "refused": "Z-Library connaît ce compte, mais ne laisse pas babidiboo s’y connecter. Essayez un autre compte.",
+      "unreachable": "Je n’arrive pas à joindre Z-Library pour le moment. Réessayez dans quelques minutes."
+    },
+    "limit": {
+      "title": "Les livres gratuits du jour sont épuisés",
+      "text": "Z-Library donne environ 10 livres gratuits par jour. Connectez-vous avec un compte gratuit et votre téléchargement continue.",
+      "notNowText": "Sans connexion, je prends la meilleure copie suivante que je trouve.",
+      "notNow": "Pas maintenant",
+      "never": "Ne plus demander",
+      "neverTip": "Toujours prendre la meilleure copie suivante. Vous pouvez réactiver cette question dans les Réglages"
+    }
+  },
+  "contentWindow": {
+    "kicker": "Nouveau dans cette version",
+    "title": "Des sites pour ce que vous regardez ou écoutez",
+    "text": "babidiboo peut maintenant ajouter des sites spécialisés dans un seul genre de contenu. Chacun n'est interrogé que quand vous cherchez ce genre de contenu, donc vos autres recherches restent tout aussi rapides. Tout est facultatif, et aucun ne demande de compte.",
+    "later": "Vous pouvez changer cela à tout moment dans Réglages, sous Sites.",
+    "notNow": "Pas maintenant",
+    "done": "Terminer",
+    "added": "Ajouté : {{names}}.",
+    "nothingAdded": "Rien n'a été ajouté. Vous pouvez les ajouter à tout moment dans Réglages, sous Sites."
+  }
+}

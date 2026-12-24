@@ -1,0 +1,31 @@
+{
+  "title": "Movies",
+  "sub": "Search for a movie, then press the arrow to download or the list to choose a copy. Open a movie for more.",
+  "searchLabel": "Search for a movie",
+  "loading": "Looking…",
+  "empty": "Nothing found for “{{query}}”.",
+  "retry": "Try again",
+  "open": "Open {{title}}",
+  "notRated": "Not rated yet",
+  "outOf": "out of 10",
+  "released": "Released",
+  "comesOut": "Comes out",
+  "runtime": "Runtime",
+  "runtimeHoursMinutes": "{{hours}} h {{minutes}} min",
+  "runtimeHours": "{{hours}} h",
+  "runtimeMinutes": "{{minutes}} min",
+  "genres": "Genres",
+  "director": "Director",
+  "story": "Story",
+  "cast": "Cast",
+  "alsoIn": "Also in the {{name}}",
+  "likeThis": "If you like this",
+  "likeThisLoading": "Looking for movies like this one…",
+  "recommend": {
+    "forYou": "Recommended for you",
+    "popular": "Popular right now",
+    "loading": "Finding something for you…",
+    "forYouNote": "Picked from the movies you downloaded last.",
+    "popularNote": "What people watch this week."
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "title": "Films",
+  "sub": "Zoek een film en druk op de pijl om te downloaden, of op de lijst om zelf een versie te kiezen. Open een film voor meer.",
+  "searchLabel": "Zoek een film",
+  "loading": "Zoeken…",
+  "empty": "Niets gevonden voor “{{query}}”.",
+  "retry": "Opnieuw proberen",
+  "open": "{{title}} openen",
+  "notRated": "Nog geen beoordeling",
+  "outOf": "van de 10",
+  "released": "Uitgebracht",
+  "comesOut": "Verschijnt",
+  "runtime": "Speelduur",
+  "runtimeHoursMinutes": "{{hours}} u {{minutes}} min",
+  "runtimeHours": "{{hours}} u",
+  "runtimeMinutes": "{{minutes}} min",
+  "genres": "Genres",
+  "director": "Regisseur",
+  "story": "Verhaal",
+  "cast": "Acteurs",
+  "alsoIn": "Ook in de filmreeks {{name}}",
+  "likeThis": "Als je dit leuk vindt",
+  "likeThisLoading": "Op zoek naar films zoals deze…",
+  "recommend": {
+    "forYou": "Aanbevolen voor jou",
+    "popular": "Nu populair",
+    "loading": "Ik zoek iets voor je…",
+    "forYouNote": "Gekozen op basis van de films die je het laatst hebt gedownload.",
+    "popularNote": "Wat mensen deze week kijken."
+  }
+}

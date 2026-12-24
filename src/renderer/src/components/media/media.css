@@ -1,0 +1,36 @@
+/* Pieces shared by the video and music screens; the look itself lives in quest.css + skin.css. */
+.grab-note{position:sticky;bottom:10px;z-index:6;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 26px 14px;padding:10px 14px}
+.grab-note .grab-text{flex:1 1 220px;min-width:0}
+.grab-x{background:none;border:0;color:var(--mute);font-size:20px;line-height:1;padding:0 4px;cursor:pointer}
+.grab-x:hover,.grab-x:focus-visible{color:var(--ink)}
+.stat{padding:26px;text-align:center;color:var(--mute);display:flex;flex-direction:column;gap:12px;align-items:center}
+.shop-r .q .sub{font-size:14px}
+
+/* Search box with the tab's past searches under it (SearchBox.tsx). */
+.combo{position:relative;flex:1 1 260px;min-width:0;display:flex}
+.combo .field{flex:1 1 auto;width:100%}
+.sugg{position:absolute;left:0;right:0;top:100%;margin-top:6px;z-index:20;padding:6px;background:var(--panel);border:3px solid var(--edge);box-shadow:4px 4px 0 0 var(--line)}
+.sugg-h{padding:0 8px 4px;font-size:14px;color:var(--mute)}
+.sugg ul{list-style:none}
+.sugg li{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 8px;font-size:16px;cursor:pointer}
+.sugg li .q{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sugg li.on{background:var(--accent);color:var(--on-accent)}
+.sugg-del{flex:0 0 auto;display:grid;place-items:center;width:30px;height:30px;color:var(--mute);border:2px solid transparent}
+.sugg li.on .sugg-del{color:var(--on-accent)}
+.sugg li .sugg-del:hover{color:var(--warn);background:var(--bg);border-color:var(--warn)}
+/* the line under "Recommended for you" that says what the picks come from */
+.hintline.recnote{margin:-6px 0 14px}
+/* a part of the Music tab's picks: albums, then artists */
+h3.subsec{font-size:16px;font-weight:600;color:var(--mute);margin:18px 0 8px}
+/* The windows around Auto's languages (LanguageModals.tsx). */
+.lq{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto}
+.lq-h{font-size:16px;font-weight:600;color:var(--mute);margin:6px 0 0}
+.lq-prev{margin:0;max-width:none}
+.lq-seg{display:inline-flex;margin-top:8px;border:2px solid var(--edge)}
+.lq-seg button{font:inherit;font-size:14px;padding:4px 10px;border:0;background:var(--bg);color:var(--mute);cursor:pointer}
+.lq-seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:600}
+.lq-pack,.lq-tip{margin:0;max-width:none}
+.sug{display:flex;flex-direction:column;gap:8px}
+.sug .ch{flex-direction:row;align-items:center;gap:14px}
+.sug .ch .t{flex:1;display:flex;flex-direction:column;gap:2px}
+.sug .ch .miss2{color:var(--warn);font-size:14px}

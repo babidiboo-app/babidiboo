@@ -1,0 +1,254 @@
+{
+  "app": {
+    "brandStart": "babidi",
+    "brandEnd": "boo",
+    "menuLabel": "Main menu"
+  },
+  "menu": {
+    "movies": "Movies",
+    "moviesSub": "find a film",
+    "tv": "TV Shows",
+    "tvSub": "find a show",
+    "music": "Music",
+    "musicSub": "find a song",
+    "books": "Books",
+    "booksSub": "find a book",
+    "downloads": "Downloads",
+    "downloadsSub": "quest log",
+    "downloadsActive_one": "Downloads, {{count}} active",
+    "downloadsActive_other": "Downloads, {{count}} active",
+    "import": "Import",
+    "importSub": "from another service",
+    "settings": "Settings",
+    "settingsSub": "options"
+  },
+  "bar": {
+    "who": "Babi",
+    "keysMove": "Arrow keys move",
+    "keysChoose": "Enter chooses",
+    "hide": "Hide",
+    "hideLabel": "Hide the message bar",
+    "hidden": "Bar hidden. Notes now show here. Turn the bar back on in Settings.",
+    "shown": "The message bar is back.",
+    "seeDownloads": "See Downloads",
+    "openSettings": "Open Settings",
+    "openList": "Open the list",
+    "close": "Close",
+    "restartToUpdate": "Restart to update"
+  },
+  "back": {
+    "to": "Back to {{place}}",
+    "tip": "Go back to the previous page",
+    "places": {
+      "movies": "movie results",
+      "movie": "the movie",
+      "tv": "show results",
+      "show": "the show",
+      "music": "search results",
+      "artist": "the artist",
+      "song": "the song",
+      "album": "the album",
+      "books": "search results",
+      "book": "the book",
+      "interactive": "the copies",
+      "import": "the import list"
+    }
+  },
+  "actions": {
+    "auto": "Auto",
+    "interactive": "Interactive",
+    "autoTip": "Auto: download the best copy",
+    "interactiveTip": "Interactive: choose a copy yourself",
+    "search": "Search",
+    "cancel": "Cancel",
+    "busy": "Working on it…"
+  },
+  "searchHistory": {
+    "title": "Recent searches",
+    "remove": "Remove “{{query}}” from recent searches",
+    "hint": "Recent searches show under the box. Up and down arrows pick one, Enter searches it, Delete removes it."
+  },
+  "marks": {
+    "downloaded": "Downloaded",
+    "partly": "Partly downloaded",
+    "notOut": "Not out yet"
+  },
+  "grab": {
+    "queued": "Added “{{title}}”, best copy.",
+    "alreadyQueued": "“{{title}}” is already on its way.",
+    "again": "You already downloaded this — get it again?",
+    "againYes": "Yes, get it again",
+    "againNo": "No",
+    "nothingAdded": "Okay, nothing added.",
+    "leftNoMatch": "No good match for “{{title}}”, try Interactive.",
+    "leftNoMatchWaiting_one": "No good match for “{{title}}” yet. {{sites}} is waiting for the human check; once it is passed, I try again.",
+    "leftNoMatchWaiting_other": "No good match for “{{title}}” yet. {{sites}} are waiting for the human checks; once they are passed, I try again.",
+    "needsAnswer": "“{{title}}” needs an answer from you before it can download.",
+    "answerNow": "Answer now",
+    "leftFailed": "A download you asked for was not added: {{reason}}",
+    "noMatch": "No good match, try Interactive",
+    "noMatchWaiting_one": "No good match yet. {{sites}} is waiting for the human check; once it is passed, I try again.",
+    "noMatchWaiting_other": "No good match yet. {{sites}} are waiting for the human checks; once they are passed, I try again.",
+    "notOut": "{{title}} is not out yet. It comes out on {{date}}.",
+    "partlyTitle": "{{title}} is partly downloaded",
+    "partlyText": "You downloaded {{have}} of its {{total}} {{unit}} before. I never look in your folders, so I can't tell if you still have them.",
+    "missing_one": "Only the missing one",
+    "missing_other": "Only the missing {{count}}",
+    "missingSub": "Skip what you downloaded before",
+    "all": "All {{count}} again",
+    "allSub": "In case you deleted or lost some",
+    "bookLanguage": {
+      "title": "Read it in which language?",
+      "text": "I only look for copies in the language you choose."
+    },
+    "languages": {
+      "title": "Which languages for {{title}}?",
+      "madeIn": "Made in {{language}}.",
+      "madeInUnknown": "The language it was made in is not known.",
+      "previousSeason": "Season {{season}} was downloaded with {{languages}}, {{first}} playing first. Your settings say {{mine}}.",
+      "previousShow": "This show was last downloaded with {{languages}}, {{first}} playing first. Your settings say {{mine}}.",
+      "sameAs": "Same as season {{season}}",
+      "sameAsLast": "Same as last time",
+      "mine": "My settings",
+      "spoken": "Spoken languages",
+      "subtitles": "Subtitles",
+      "subtitlesLegend": "Preferred, never required: a copy without them can still be taken, and you are told first.",
+      "packs": "Packs holding several seasons are searched too. From a pack, only season {{season}} is downloaded.",
+      "search": "Search"
+    },
+    "unlikely": {
+      "title": "This search will probably find nothing",
+      "many": "You asked for copies with {{languages}} all in the same file. Copies with that many spoken languages are very rare: most have one or two.",
+      "rare": "You asked for {{languages}} voices as must have. Few copies of this title are dubbed in it, and none of the sites you use is in that language.",
+      "suggestion": "Suggestion: keep {{keep}} as must have, and make {{relax}} nice to have. babidiboo still picks a copy with them when one exists.",
+      "suggestionAlone": "Suggestion: make {{relax}} nice to have. babidiboo still picks a copy with them when one exists.",
+      "back": "Back",
+      "anyway": "Search anyway",
+      "useSuggestion": "Use the suggestion and search"
+    },
+    "closest": {
+      "title": "Nothing has exactly what you asked for",
+      "lede": "{{title}} · you asked for {{languages}}, must have.",
+      "heading": "The closest copies found",
+      "copy": "{{languages}}, in {{quality}}",
+      "best": "Closest",
+      "noVoices": "No {{language}} voices",
+      "more_one": "and 1 more copy for the other episodes",
+      "more_other": "and {{count}} more copies for the other episodes",
+      "change": "Change languages"
+    },
+    "subtitles": {
+      "title": "This copy has no {{languages}} subtitles",
+      "text": "babidiboo found a great copy of “{{title}}”, in {{quality}}, with the voices you asked for. It just does not include {{languages}} subtitles, and no copy found has them.",
+      "others": "See other copies",
+      "without": "Get it without them"
+    },
+    "versions": {
+      "title": "Several versions of “{{title}}” exist",
+      "text": "Which one do you want to search for?",
+      "found_one": "{{count}} copy · up to {{quality}}",
+      "found_other": "{{count}} copies · up to {{quality}}",
+      "names": {
+        "standard": "Standard (theatrical)",
+        "extended": "Extended",
+        "directorsCut": "Director's Cut",
+        "uncut": "Uncut",
+        "unrated": "Unrated",
+        "imax": "IMAX",
+        "openMatte": "Open Matte",
+        "criterion": "Criterion",
+        "remastered": "Remastered"
+      }
+    },
+    "nearMiss": {
+      "title": "Download this copy of “{{title}}”?",
+      "intro": "No copy fits all your settings. This one comes close.",
+      "hasAudio": "Has {{language}} audio.",
+      "fewSharers": "Few people share it, so it may be slow.",
+      "tooBig": "It takes more space than usual ({{size}}).",
+      "extraAudio": "Also has {{languages}} audio; you can remove it once downloaded.",
+      "download": "Download",
+      "interactiveSub": "See every copy found and pick one yourself",
+      "notNow": "Not now"
+    },
+    "unsure": {
+      "title": "{{title}}: which copy do you want?",
+      "text": "The best copy does not say which video format it uses, so it may not play on every device. The other one is not as good, but its format is certain.",
+      "textAlone": "The best copy does not say which video format it uses, so it may not play on every device. No other copy says it either.",
+      "more_one": "1 more episode is in the same case. Your choice counts for it too.",
+      "more_other": "{{count}} more episodes are in the same case. Your choice counts for them too.",
+      "safeHeading": "The safe choice",
+      "bestHeading": "The best copy",
+      "quality": "Quality",
+      "size": "Size",
+      "sharers": "Sharers",
+      "sizeUnknown": "Unknown",
+      "formatConfirmed": "Format confirmed: {{codec}}",
+      "formatConfirmedPlain": "Format confirmed",
+      "formatGuessed": "Format guessed: probably {{codec}}. It may not play on every device.",
+      "formatUnknown": "Format unknown. It may not play on every device.",
+      "takeConfirmed": "Take the confirmed copy",
+      "takeBest": "Take the best copy",
+      "remember": "Remember my choice and don’t ask again",
+      "rememberSub": "You can turn this back on in Settings."
+    },
+    "units": {
+      "episodes": "episodes",
+      "songs": "songs",
+      "volumes": "volumes"
+    }
+  },
+  "vpn": {
+    "title": "You don’t seem to be using a VPN",
+    "text": "Anyone sharing this file with you can see your internet address. A VPN hides it. You can go on anyway, or cancel.",
+    "continue": "Continue anyway",
+    "never": "Never show this to me again",
+    "neverSub": "You can turn it back on in Settings."
+  },
+  "dns": {
+    "unreachable": "babidiboo can’t reach its private DNS servers, so sites won’t load. Your network may be blocking them: try another network (another Wi-Fi, or your phone’s connection), or turn off the filter that blocks them."
+  },
+  "errors": {
+    "generic": "Something went wrong. Try again.",
+    "network": "I could not reach the internet. Check your connection and try again.",
+    "busy": "That service is busy right now. Try again in a few minutes.",
+    "notBuilt": "This part of babidiboo is not ready yet."
+  },
+  "tray": {
+    "open": "Open babidiboo",
+    "quit": "Quit babidiboo",
+    "tooltip": "babidiboo"
+  },
+  "placeholder": {
+    "building": "This screen is being built."
+  },
+  "pickFolder": {
+    "movies": "Choose your Movies folder",
+    "tv": "Choose your TV Shows folder",
+    "music": "Choose your Music folder",
+    "books": "Choose your Books folder"
+  },
+  "update": {
+    "ready": "babidiboo {{version}} is ready. Restart babidiboo to start using it.",
+    "availableTitle": "A new version is available",
+    "availableText": "babidiboo {{version}} is out. You have version {{current}}. Download it now? You can keep using babidiboo while it downloads.",
+    "download": "Download update",
+    "later": "Remind me later",
+    "ignore": "Ignore this update",
+    "downloadingTitle": "Downloading the update",
+    "downloadingText": "Downloading babidiboo {{version}}. You can hide this window: a new one opens when it is done.",
+    "downloadFailed": "The download did not work. babidiboo tries again later by itself.",
+    "hide": "Hide",
+    "close": "Close",
+    "readyTitle": "Update ready",
+    "readyText": "babidiboo {{version}} is downloaded. Install it now? babidiboo closes and opens again on the new version.",
+    "fromTo": "Updating babidiboo from {{from}} to {{to}}.",
+    "password": "Your computer asks for its password first: it is the one you use to log in.",
+    "install": "Install now",
+    "installing": "Installing…",
+    "installFailed": "The update was not installed. Try again, or download the new version from the download page and install it like the first time.",
+    "manualText": "babidiboo {{version}} is out. You have version {{current}}. babidiboo can only update itself from your Applications folder, so download the new version and drag it into Applications, like the first time.",
+    "downloadPage": "Open the download page",
+    "guideCode": "The page opens in your browser and asks for your download code."
+  }
+}

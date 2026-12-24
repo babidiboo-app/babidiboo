@@ -1,0 +1,18 @@
+{
+  "loading": "Looking…",
+  "retry": "Try again",
+  "personTip": "See the movies and shows with {{name}}",
+  "movieGenreTip": "See popular {{name}} movies",
+  "showGenreTip": "See popular {{name}} shows",
+  "plays": "Plays {{role}} in {{title}}",
+  "appearsIn": "In {{title}}",
+  "directed": "Directed {{title}}",
+  "created": "Created {{title}}",
+  "personSub": "Open one for more, or download it straight from here.",
+  "movies": "Movies",
+  "shows": "TV shows",
+  "personEmpty": "No movies or shows found for {{name}}.",
+  "movieGenreSub": "The most popular movies in this genre right now. Open one for more, or download it straight from here.",
+  "showGenreSub": "The most popular shows in this genre right now. Open one for more, or download it straight from here.",
+  "genreEmpty": "Nothing found in this genre."
+}

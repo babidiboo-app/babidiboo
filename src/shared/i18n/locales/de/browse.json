@@ -1,0 +1,18 @@
+{
+  "loading": "Ich suche…",
+  "retry": "Nochmal versuchen",
+  "personTip": "Filme und Serien mit {{name}} ansehen",
+  "movieGenreTip": "Beliebte Filme im Genre {{name}} ansehen",
+  "showGenreTip": "Beliebte Serien im Genre {{name}} ansehen",
+  "plays": "Spielt {{role}} in {{title}}",
+  "appearsIn": "In {{title}}",
+  "directed": "Regie bei {{title}}",
+  "created": "Idee zu {{title}}",
+  "personSub": "Öffne einen Titel für mehr, oder lade ihn direkt von hier herunter.",
+  "movies": "Filme",
+  "shows": "Serien",
+  "personEmpty": "Keine Filme oder Serien mit {{name}} gefunden.",
+  "movieGenreSub": "Die gerade beliebtesten Filme in diesem Genre. Öffne einen für mehr, oder lade ihn direkt von hier herunter.",
+  "showGenreSub": "Die gerade beliebtesten Serien in diesem Genre. Öffne eine für mehr, oder lade sie direkt von hier herunter.",
+  "genreEmpty": "In diesem Genre wurde nichts gefunden."
+}

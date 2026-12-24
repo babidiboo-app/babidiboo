@@ -1,0 +1,60 @@
+{
+  "title": "Welcome to babidiboo",
+  "sub": "A few questions and you are ready. Every step already has a good answer: Next is enough.",
+  "back": "Back",
+  "next": "Next",
+  "done": "Done",
+  "progress": "Step {{n}} of {{total}}",
+  "needKey": "Paste your key and press Check to continue, or pick Torrent directly.",
+  "steps": {
+    "language": {
+      "title": "Language",
+      "sub": "Which language should the app speak?"
+    },
+    "folders": {
+      "title": "Folders",
+      "sub": "Where should your movies, TV shows, music and books be saved?"
+    },
+    "method": {
+      "title": "How to download",
+      "sub": "Torrents work right away, with no account anywhere. A debrid service is a paid alternative that downloads for you, so you need no VPN."
+    },
+    "sites": {
+      "title": "Sites",
+      "sub": "babidiboo looks on several sites for you. Use ours, or choose your own."
+    },
+    "trackers": {
+      "title": "Sites for what you watch",
+      "sub": "Optional. A few extra sites for films in your language, or for one kind of thing you watch a lot. If none fit, just press Next."
+    },
+    "video": {
+      "title": "Video quality",
+      "sub": "Auto, the one-click download, picks the best copy for you using these choices."
+    },
+    "resolution": {
+      "title": "Video resolution",
+      "sub": "How sharp films and shows look. Higher is sharper but takes more space. 1080p is a good balance."
+    },
+    "audio": {
+      "title": "Spoken languages",
+      "sub": "Which languages do you want to hear? Most people keep the original language. You can add more, and change this any time in Settings › Languages."
+    },
+    "music": {
+      "title": "Music quality",
+      "sub": "The defaults are good for most people."
+    },
+    "extras": {
+      "title": "Extras",
+      "sub": "Optional. You can skip this."
+    },
+    "start": {
+      "title": "Start",
+      "sub": "One last thing. Then you can start."
+    }
+  },
+  "noSites": "With no sites, searches will find nothing.",
+  "noSitesBack": "Choose sites",
+  "noSitesGo": "Continue without sites",
+  "trackerPending": "Not added yet: {{names}}. Check your details first.",
+  "trackerSkip": "Go on without it"
+}

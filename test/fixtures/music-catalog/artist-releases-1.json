@@ -1,0 +1,145 @@
+{
+  "release-count": 8,
+  "release-offset": 0,
+  "releases": [
+    {
+      "id": "33333333-0000-4000-8000-000000000001",
+      "title": "Hybrid Theory",
+      "status": "Official",
+      "date": "2000-10-24",
+      "release-group": {
+        "id": "11111111-0000-4000-8000-000000000001",
+        "title": "Hybrid Theory",
+        "primary-type": "Album",
+        "secondary-types": [],
+        "first-release-date": "2000-10-24"
+      },
+      "media": [
+        {
+          "position": 1,
+          "tracks": [
+            {
+              "number": "1",
+              "title": "One Step Closer",
+              "length": 180000,
+              "recording": {
+                "id": "22222222-0000-4000-8000-000000000001",
+                "title": "One Step Closer",
+                "length": 180000,
+                "video": false
+              }
+            },
+            {
+              "number": "2",
+              "title": "Crawling",
+              "length": 180000,
+              "recording": {
+                "id": "22222222-0000-4000-8000-000000000002",
+                "title": "Crawling",
+                "length": 180000,
+                "video": false
+              }
+            },
+            {
+              "number": "3",
+              "title": "In the End",
+              "length": 180000,
+              "recording": {
+                "id": "22222222-0000-4000-8000-000000000003",
+                "title": "In the End",
+                "length": 180000,
+                "video": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "33333333-0000-4000-8000-000000000004",
+      "title": "Numb",
+      "status": "Official",
+      "date": "2003-01-10",
+      "release-group": {
+        "id": "11111111-0000-4000-8000-000000000004",
+        "title": "Numb",
+        "primary-type": "Single",
+        "secondary-types": [],
+        "first-release-date": "2003-01-10"
+      },
+      "media": [
+        {
+          "position": 1,
+          "tracks": [
+            {
+              "number": "1",
+              "title": "Numb",
+              "length": 180000,
+              "recording": {
+                "id": "22222222-0000-4000-8000-000000000009",
+                "title": "Numb",
+                "length": 180000,
+                "video": false
+              }
+            },
+            {
+              "number": "2",
+              "title": "Numb (Jay-Z remix)",
+              "length": 180000,
+              "recording": {
+                "id": "22222222-0000-4000-8000-000000000010",
+                "title": "Numb (Jay-Z remix)",
+                "length": 180000,
+                "video": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "33333333-0000-4000-8000-000000000003",
+      "title": "Live in Texas",
+      "status": "Official",
+      "date": "2003-11-18",
+      "release-group": {
+        "id": "11111111-0000-4000-8000-000000000003",
+        "title": "Live in Texas",
+        "primary-type": "Album",
+        "secondary-types": [
+          "Live"
+        ],
+        "first-release-date": "2003-11-18"
+      },
+      "media": [
+        {
+          "position": 1,
+          "tracks": [
+            {
+              "number": "1",
+              "title": "Crawling",
+              "length": 180000,
+              "recording": {
+                "id": "22222222-0000-4000-8000-000000000007",
+                "title": "Crawling",
+                "length": 180000,
+                "video": false
+              }
+            },
+            {
+              "number": "2",
+              "title": "Numb",
+              "length": 180000,
+              "recording": {
+                "id": "22222222-0000-4000-8000-000000000008",
+                "title": "Numb",
+                "length": 180000,
+                "video": false
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

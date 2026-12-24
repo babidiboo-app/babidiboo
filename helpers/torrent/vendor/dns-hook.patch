@@ -1,0 +1,218 @@
+# babidiboo: every change made to the vendored librqbit crates (vendor/*) against their crates.io 9.1.0 originals.
+# Re-apply on a librqbit upgrade: copy the new crates in, then `patch -p1 -d vendor < vendor/dns-hook.patch`.
+diff -r a/librqbit/src/session.rs b/librqbit/src/session.rs
+--- a/librqbit/src/session.rs
++++ b/librqbit/src/session.rs
+@@ -726,6 +726,9 @@
+                 };
+ 
+                 builder
++                    // babidiboo: HTTP(S) trackers and torrent URLs resolve through the embedding
++                    // program's resolver. With a socks5h proxy names go to the proxy instead.
++                    .dns_resolver(librqbit_core::dns::ReqwestResolver)
+                     .user_agent(&client_name_and_version)
+                     .build()
+                     .context("error building HTTP(S) client")?
+diff -r a/librqbit/src/stream_connect.rs b/librqbit/src/stream_connect.rs
+--- a/librqbit/src/stream_connect.rs
++++ b/librqbit/src/stream_connect.rs
+@@ -94,7 +94,10 @@
+         impl tokio::io::AsyncRead + Unpin + 'static,
+         impl tokio::io::AsyncWrite + Unpin + 'static,
+     )> {
+-        let proxy_addr = (self.host.as_str(), self.port);
++        // babidiboo: the proxy's own name (if it has one; IPv6 comes bracketed from the URL)
++        // goes through the embedding program's resolver, never tokio-socks' system lookup.
++        let proxy_addr = librqbit_core::dns::lookup_host(&self.host, self.port).await?;
++        let proxy_addr = proxy_addr.as_slice();
+ 
+         let stream = if let Some((username, password)) = self.username_password.as_ref() {
+             tokio_socks::tcp::Socks5Stream::connect_with_password(
+diff -r a/librqbit-core/Cargo.toml b/librqbit-core/Cargo.toml
+--- a/librqbit-core/Cargo.toml
++++ b/librqbit-core/Cargo.toml
+@@ -96,12 +96,19 @@
+ [dependencies.thiserror]
+ version = "2"
+ 
++# babidiboo: for dns::ReqwestResolver (reqwest is already in the tree through the tracker client).
++[dependencies.reqwest]
++version = "0.13"
++default-features = false
++
+ [dependencies.tokio]
+ version = "1"
+ features = [
+     "rt-multi-thread",
+     "macros",
+     "time",
++    # babidiboo: tokio::net::lookup_host in dns.rs.
++    "net",
+ ]
+ 
+ [dependencies.tokio-util]
+diff -r a/librqbit-core/src/dns.rs b/librqbit-core/src/dns.rs
+--- a/librqbit-core/src/dns.rs
++++ b/librqbit-core/src/dns.rs
+@@ -0,0 +1,67 @@
++// babidiboo: this whole module is added. Every host name librqbit looks up (UDP trackers, DHT
++// bootstrap nodes, the HTTP client of trackers and UPnP) goes through `lookup_host`, so the program
++// embedding librqbit decides how names are resolved. Without `set_resolver` it is the system
++// resolver, exactly like upstream.
++
++use std::{
++    future::Future,
++    io,
++    net::{IpAddr, SocketAddr},
++    pin::Pin,
++    sync::{Arc, RwLock},
++};
++
++pub type LookupFuture = Pin<Box<dyn Future<Output = io::Result<Vec<SocketAddr>>> + Send>>;
++
++/// Gets a host name (never an IP literal, never bracketed) and a port.
++pub type Resolver = Arc<dyn Fn(&str, u16) -> LookupFuture + Send + Sync>;
++
++static RESOLVER: RwLock<Option<Resolver>> = RwLock::new(None);
++
++/// Replaces the process-wide resolver; `None` restores the system resolver.
++pub fn set_resolver(resolver: Option<Resolver>) {
++    *RESOLVER.write().unwrap_or_else(|e| e.into_inner()) = resolver;
++}
++
++/// Addresses of `host` (a name or an IP literal, IPv6 with or without brackets) on `port`.
++/// IP literals are returned as they are, without asking anyone.
++pub async fn lookup_host(host: &str, port: u16) -> io::Result<Vec<SocketAddr>> {
++    let bare = host
++        .strip_prefix('[')
++        .and_then(|h| h.strip_suffix(']'))
++        .unwrap_or(host);
++    if let Ok(ip) = bare.parse::<IpAddr>() {
++        return Ok(vec![SocketAddr::new(ip, port)]);
++    }
++    let resolver = RESOLVER.read().unwrap_or_else(|e| e.into_inner()).clone();
++    match resolver {
++        Some(resolver) => resolver(bare, port).await,
++        None => Ok(tokio::net::lookup_host((bare, port)).await?.collect()),
++    }
++}
++
++/// Same as `lookup_host` for a `host:port` string (`[v6]:port` for IPv6).
++pub async fn lookup_host_port(address: &str) -> io::Result<Vec<SocketAddr>> {
++    let invalid = || io::Error::new(io::ErrorKind::InvalidInput, format!("{address:?} is not host:port"));
++    let (host, port) = address.rsplit_once(':').ok_or_else(invalid)?;
++    let port = port.parse::<u16>().map_err(|_| invalid())?;
++    if host.is_empty() {
++        return Err(invalid());
++    }
++    lookup_host(host, port).await
++}
++
++/// The same resolver for reqwest clients (`ClientBuilder::dns_resolver`).
++#[derive(Debug, Clone, Copy, Default)]
++pub struct ReqwestResolver;
++
++impl reqwest::dns::Resolve for ReqwestResolver {
++    fn resolve(&self, name: reqwest::dns::Name) -> reqwest::dns::Resolving {
++        let host = name.as_str().to_owned();
++        Box::pin(async move {
++            // reqwest puts the URL's port (or the scheme's default) over port 0.
++            let addrs = lookup_host(&host, 0).await?;
++            Ok(Box::new(addrs.into_iter()) as reqwest::dns::Addrs)
++        })
++    }
++}
+diff -r a/librqbit-core/src/lib.rs b/librqbit-core/src/lib.rs
+--- a/librqbit-core/src/lib.rs
++++ b/librqbit-core/src/lib.rs
+@@ -1,6 +1,8 @@
+ pub mod compact_ip;
+ pub mod constants;
+ pub mod directories;
++// babidiboo: the name-lookup hook (see dns.rs).
++pub mod dns;
+ mod error;
+ pub mod hash_id;
+ pub mod lengths;
+diff -r a/librqbit-dht/src/dht.rs b/librqbit-dht/src/dht.rs
+--- a/librqbit-dht/src/dht.rs
++++ b/librqbit-dht/src/dht.rs
+@@ -995,10 +995,10 @@
+     }
+ 
+     async fn bootstrap_hostname(&self, hostname: &str) -> crate::Result<()> {
+-        let addrs = tokio::net::lookup_host(hostname)
++        // babidiboo: through the embedding program's resolver, never the system one directly.
++        let addrs = librqbit_core::dns::lookup_host_port(hostname)
+             .await
+-            .map_err(|err| Error::lookup(hostname, err))?
+-            .collect::<Vec<_>>();
++            .map_err(|err| Error::lookup(hostname, err))?;
+         let v4 = RecursiveRequest::find_node_for_routing_table(
+             self.dht.clone(),
+             self.dht.id,
+diff -r a/librqbit-tracker-comms/src/tracker_comms.rs b/librqbit-tracker-comms/src/tracker_comms.rs
+--- a/librqbit-tracker-comms/src/tracker_comms.rs
++++ b/librqbit-tracker-comms/src/tracker_comms.rs
+@@ -112,7 +112,8 @@
+ 
+             let mut v4: Option<SocketAddrV4> = None;
+             let mut v6: Option<SocketAddrV6> = None;
+-            for addr in tokio::net::lookup_host((name, port))
++            // babidiboo: through the embedding program's resolver, never the system one directly.
++            for addr in librqbit_core::dns::lookup_host(name, port)
+                 .await
+                 .with_context(|| format!("error looking up hostname {name}"))?
+             {
+diff -r a/librqbit-upnp/Cargo.toml b/librqbit-upnp/Cargo.toml
+--- a/librqbit-upnp/Cargo.toml
++++ b/librqbit-upnp/Cargo.toml
+@@ -51,6 +51,11 @@
+ [dependencies.httparse]
+ version = "1"
+ 
++# babidiboo: for librqbit_core::dns::ReqwestResolver.
++[dependencies.librqbit-core]
++version = "9.0.1"
++default-features = false
++
+ [dependencies.librqbit-dualstack-sockets]
+ version = "0.7"
+ 
+diff -r a/librqbit-upnp/src/lib.rs b/librqbit-upnp/src/lib.rs
+--- a/librqbit-upnp/src/lib.rs
++++ b/librqbit-upnp/src/lib.rs
+@@ -20,6 +20,15 @@
+ pub const SSDP_SEARCH_WAN_IPCONNECTION_ST: &str = "urn:schemas-upnp-org:service:WANIPConnection:1";
+ pub const SSDP_SEARCH_ROOT_ST: &str = "upnp:rootdevice";
+ 
++// babidiboo: device URLs come from SSDP answers and are normally LAN IP addresses (no lookup at
++// all); a host name in one goes through the embedding program's resolver, never the system one.
++fn http_client() -> anyhow::Result<Client> {
++    Client::builder()
++        .dns_resolver(librqbit_core::dns::ReqwestResolver)
++        .build()
++        .context("error building HTTP client")
++}
++
+ pub fn make_ssdp_search_request(kind: &str) -> String {
+     format!(
+         "M-SEARCH * HTTP/1.1\r\n\
+@@ -106,7 +115,7 @@
+ 
+     let url = control_url;
+ 
+-    let client = reqwest::Client::new();
++    let client = http_client()?; // babidiboo: was reqwest::Client::new()
+     let response = client
+         .post(url.clone())
+         .header("Content-Type", "text/xml")
+@@ -265,7 +274,7 @@
+ }
+ 
+ pub async fn discover_services(location: Url) -> anyhow::Result<RootDesc> {
+-    let response = Client::new()
++    let response = http_client()? // babidiboo: was Client::new()
+         .get(location.clone())
+         .send()
+         .await

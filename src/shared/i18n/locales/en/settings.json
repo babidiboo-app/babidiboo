@@ -1,0 +1,532 @@
+{
+  "title": "Settings",
+  "sub": "Everything is optional. The defaults already work.",
+  "tabs": {
+    "general": "General",
+    "languages": "Languages",
+    "download": "Downloading",
+    "updates": "Updates"
+  },
+  "cancel": "Cancel",
+  "optional": "Optional",
+  "guideCode": "(opens in your browser)",
+  "howto": {
+    "button": "I don’t know what to do",
+    "stepsTitle": "What to do",
+    "ok": "Got it",
+    "alldebrid": {
+      "title": "How to get an AllDebrid key",
+      "intro": "AllDebrid is a paid service, a few euros a month. It downloads films and shows on its own computers, then babidiboo fetches them from there. To connect it, babidiboo needs a key: a long code that lets the app use your account.",
+      "s1": "Open alldebrid.com in your browser (the first button below does it).",
+      "s2": "Click Sign up, choose a username and a password, and confirm your email address.",
+      "s3": "Buy a premium plan. The key only works while your account is premium.",
+      "s4": "Open the API keys page (the second button below). Type a name, for example babidiboo, and create the key.",
+      "s5": "Copy the key, paste it in the Your key box in babidiboo and press Check.",
+      "links": {
+        "site": "Open alldebrid.com",
+        "key": "Open the API keys page"
+      }
+    },
+    "realdebrid": {
+      "title": "How to get a Real-Debrid key",
+      "intro": "Real-Debrid is a paid service, a few euros a month. It downloads films and shows on its own computers, then babidiboo fetches them from there. To connect it, babidiboo needs a key: a long code that lets the app use your account.",
+      "s1": "Open real-debrid.com in your browser (the first button below does it).",
+      "s2": "Click Sign up, choose a username and a password, and confirm your email address.",
+      "s3": "Buy a premium plan. The key only works while your account is premium.",
+      "s4": "Open the API token page (the second button below). Your key is shown there as your private API token.",
+      "s5": "Copy it, paste it in the Your key box in babidiboo and press Check.",
+      "links": {
+        "site": "Open real-debrid.com",
+        "key": "Open the API token page"
+      }
+    },
+    "tmdbKey": {
+      "title": "How to get a TMDB key",
+      "intro": "TMDB is the free film and TV database babidiboo uses for titles, posters and details. babidiboo works without a key of your own; with one, searches are faster. The key is free.",
+      "s1": "Create a free account on themoviedb.org (the first button below), then confirm your email address.",
+      "s2": "Log in and open the API page of your settings (the second button below). Ask for a key, choose personal use and fill in the short form.",
+      "s3": "Copy the API key, or the longer API read access token. Either one works.",
+      "s4": "Paste it in the TMDB key box in babidiboo. In Settings, press Save next to it; during setup, it is saved when you finish.",
+      "links": {
+        "site": "Create a TMDB account",
+        "key": "Open the TMDB API page"
+      }
+    },
+    "fanartKey": {
+      "title": "How to get a Fanart.tv key",
+      "intro": "Fanart.tv shares artist pictures made by fans. babidiboo works without a key of your own; with one, it shows those pictures in Music. The key is free.",
+      "s1": "Create a free account on fanart.tv (the first button below), or log in.",
+      "s2": "Open the “Get an API key” page (the second button below) and create your personal key.",
+      "s3": "Copy the key and paste it in the Fanart.tv key box in babidiboo. In Settings, press Save next to it; during setup, it is saved when you finish.",
+      "links": {
+        "site": "Open fanart.tv",
+        "key": "Open the key page"
+      }
+    },
+    "c411": {
+      "title": "How to add C411",
+      "intro": "C411 is a private French site: only its members can search and download there, so babidiboo uses your own account. No account? Leave it out, the other sites still work.",
+      "s1": "Open c411.org (the first button below). If you have no account yet, sign up there. When sign-ups are closed, you need an invitation from a member.",
+      "s2": "Log in and open the API page of your account, called “Intégrations API” (the second button below).",
+      "s3": "Copy your API key there, or create a new one.",
+      "s4": "Paste it in the API key box in babidiboo and press Check and save.",
+      "note": "Private sites expect you to share back what you download. Keep Seeding on in babidiboo’s settings so your account stays in good standing.",
+      "links": {
+        "site": "Open c411.org",
+        "key": "Open the C411 API page"
+      }
+    },
+    "zlibrary": {
+      "title": "How to get a Z-Library account",
+      "intro": "Z-Library is a very large library of books. babidiboo can download about 10 free books a day from it without an account. With a free account of your own, it can go on when those are used up.",
+      "s1": "Open the Z-Library website (the button below).",
+      "s2": "Use the sign-up link on that page and create an account with your email address and a password.",
+      "s3": "If Z-Library sends you an email with a code, type that code on their page.",
+      "s4": "Come back here, type the same email address and password, and press Log in.",
+      "note": "In some countries the website does not open in a browser. You can skip this: books still download without an account.",
+      "links": {
+        "site": "Open Z-Library"
+      }
+    },
+    "site": {
+      "title": "How to add {{name}}",
+      "intro": "{{name}} is a private site: only its members can search and download there, so babidiboo needs your own account details. No account? Leave it out, the other sites still work.",
+      "s1": "Open the {{name}} website in your browser. Search for its name if you do not know the address.",
+      "s2": "Create an account there. Many private sites only accept new members at certain times, or with an invitation from a member.",
+      "s3": "Log in and open your profile or account settings. Look for a page called API, Security or Passkey.",
+      "s4": "Copy what the boxes in babidiboo ask for, such as your username and password or an API key, and paste each one in its box.",
+      "s5": "Press Check and save. babidiboo only adds the site if the details work.",
+      "note": "Private sites expect you to share back what you download. Keep Seeding on in babidiboo’s settings so your account stays in good standing."
+    }
+  },
+  "language": {
+    "title": "App language",
+    "help": "The language babidiboo itself is written in.",
+    "pickText": "Pick the language of the app. One click is enough.",
+    "current": "Current language"
+  },
+  "languages": {
+    "spoken": {
+      "title": "Spoken languages to look for",
+      "help": "When you press Auto, babidiboo searches for copies that have these spoken languages. You can change them for one download in the window that opens."
+    },
+    "subtitles": {
+      "title": "Subtitles to look for",
+      "help": "babidiboo prefers copies that already include these subtitles. They never block a search: a copy without them can still be taken, and you are told before it is.",
+      "none": "No subtitles asked for. Copies are picked on their spoken languages only."
+    },
+    "table": {
+      "language": "Language",
+      "inFile": "In the file"
+    },
+    "playsFirst": "Plays first",
+    "must": "Must have",
+    "nice": "Nice to have",
+    "original": "Original language",
+    "originalSub": "the one it was made in",
+    "originalTag": "original",
+    "origShort": "ORIG",
+    "playsFirstLabel": "{{language}} plays first",
+    "needLabel": "How much {{language}} matters",
+    "remove": "Remove {{language}}",
+    "addSpoken": "Add a spoken language",
+    "addSubtitles": "Add subtitles",
+    "legend": {
+      "playsFirstText": "the language your player starts with. Exactly one.",
+      "mustText": "Auto never takes a copy without it.",
+      "niceText": "Auto prefers copies with it, but takes one without it when nothing better turns up."
+    },
+    "ask": {
+      "title": "Before every Auto search",
+      "label": "Ask which languages, ready-filled with the choices on this tab",
+      "tip": "Show the languages window each time you press Auto",
+      "help": "Off: Auto uses the choices on this tab without asking."
+    },
+    "extra": {
+      "title": "When a download has other languages",
+      "ask": "Ask me what to keep",
+      "askSub": "A window opens with only the languages you asked for ticked. Untick, and they are removed from the file. The picture is never touched.",
+      "never": "Leave files as they are",
+      "neverSub": "Nothing is ever removed."
+    }
+  },
+  "titles": {
+    "title": "Titles and posters",
+    "original": "In their original language (recommended)",
+    "originalSub": "Movies and shows keep the title and poster they came out with. If that language is written in another alphabet, you get your own language instead. The story and the rest stay in your language.",
+    "ui": "Everything in my language",
+    "uiSub": "Titles and posters are shown in the language of the app."
+  },
+  "folders": {
+    "title": "Folders",
+    "movies": "Movies",
+    "tv": "TV Shows",
+    "music": "Music",
+    "books": "Books",
+    "change": "Change",
+    "changeLabel": "Change the {{kind}} folder"
+  },
+  "download": {
+    "title": "How to download",
+    "debrid": {
+      "title": "A debrid service",
+      "sub": "AllDebrid or Real-Debrid: paid services that download and share for you. You need no VPN."
+    },
+    "which": "Which service?",
+    "services": {
+      "realdebrid": "Real-Debrid",
+      "alldebrid": "AllDebrid"
+    },
+    "key": "Your key",
+    "keyPlaceholder": "Paste it here",
+    "keySaved": "Key saved",
+    "keyChecked": "Key checked",
+    "check": "Check",
+    "checking": "Checking…",
+    "connected": "Connected to {{service}} as {{user}}, premium until {{date}}",
+    "connectedNoEnd": "Connected to {{service}} as {{user}}, premium with no end date",
+    "fail": {
+      "badKey": "That key did not work. Try again.",
+      "expired": "Your {{service}} subscription has ended.",
+      "network": "I could not reach {{service}}. Check your connection and try again.",
+      "error": "I could not check that key. Try again."
+    },
+    "torrent": {
+      "title": "Torrent directly",
+      "sub": "Downloads straight from other people. Works without a service.",
+      "vpn": "We recommend using a VPN when you download this way.",
+      "vpnWarning": "Warn me when I don’t seem to use a VPN"
+    },
+    "why": {
+      "button": "Why do I need this?",
+      "title": "Why a debrid service or a VPN?",
+      "intro": "babidiboo finds films, shows and music that people share with each other over BitTorrent. When your computer downloads that way, it also sends pieces of the file to everyone else downloading it, and every one of them can see your internet address.",
+      "risk": "That matters because companies working for film and music studios join these downloads and write down the addresses they see. Your internet provider can then send you a warning letter, and in some countries a fine.",
+      "debridTitle": "A debrid service",
+      "debrid": "A paid service, a few euros a month, that downloads the file on its own computers and then hands it to you like an ordinary download from a website. Nobody sees your address and you share nothing. Popular titles are often ready at once and come at the full speed of your connection. You need no VPN.",
+      "vpnTitle": "Or downloading directly, with a VPN",
+      "vpn": "A VPN is an app that hides your real internet address behind one of its own. With one on, you can download torrents directly with no other service. Your computer still shares with others, and a title few people share can be slow or never start.",
+      "ok": "Got it"
+    }
+  },
+  "seeding": {
+    "title": "Seeding",
+    "help": "Sharing files back after you download them.",
+    "default": {
+      "title": "Default",
+      "sub": "Share back until the usual limit."
+    },
+    "forever": {
+      "title": "Seed forever",
+      "sub": "Keep sharing as long as the file stays in its folder."
+    },
+    "off": {
+      "title": "Off",
+      "sub": "Do not share back."
+    },
+    "warnTitle": "Turn sharing off?",
+    "warnText": "Some sites, like C411, can ban you if you download without sharing back. Your account there may end up banned.",
+    "keep": "Keep sharing",
+    "turnOff": "Turn it off anyway"
+  },
+  "sites": {
+    "title": "Sites",
+    "recommended": "Use our recommended sites",
+    "recommendedOn": "The recommended sites are on.",
+    "languagesHelp": "For films and shows in your language, we suggest a few extra sites. Click your language to see them.",
+    "savedPlaceholder": "Saved",
+    "what": {
+      "button": "What is this?",
+      "title": "What are these sites?",
+      "intro": "babidiboo downloads films, shows and music with torrents. A torrent is a file that many people share at the same time: your computer takes small pieces from everyone who has it and puts them back together.",
+      "sites": "To find those torrents, babidiboo looks on websites that list them, like a catalogue. It already looks on several big ones, so nothing on this page is needed for it to work.",
+      "languageTitle": "Sites in your language",
+      "language": "The big sites mostly list films and shows in English. Some sites focus on one language, for example French, and often have the version dubbed or subtitled in it. Add one if you watch a lot in your own language.",
+      "accountTitle": "Sites that need an account",
+      "account": "Some of these sites are private: only their members can use them. To add one, you need an account there, and babidiboo asks for your details so it can search with your account. Next to the boxes, a button explains step by step how to get them.",
+      "contentTitle": "Sites for one kind of thing",
+      "content": "Other sites specialise in one kind of thing, such as Japanese anime. They need no account: tick one and it is added. babidiboo only asks them when you search for that kind of thing.",
+      "skipTitle": "Not sure?",
+      "skip": "Skip it. Everything works without these sites, and you can add them any time in Settings, under Sites.",
+      "ok": "Got it"
+    },
+    "searchLabel": "Search sites",
+    "noResults": "No site found.",
+    "recommendedTag": "Recommended",
+    "recommendedList": "Includes {{names}}. Works for most people.",
+    "own": "Choose my own sites",
+    "ownSub": "Pick from the full list. Search it, filter it, tick what you want.",
+    "pickTitle": "Pick your own sites",
+    "pickHelp": "Tick the sites babidiboo should look on. Untick a site to stop using it.",
+    "accountTag": "Needs an account",
+    "listLabel": "Sites",
+    "loading": "Loading the list of sites…",
+    "shown": "Sites shown: {{count}}. Ticked: {{chosen}}.",
+    "filterMedia": "What it has",
+    "mediaAll": "Anything",
+    "filterLanguage": "Language",
+    "languageAll": "Any language",
+    "filterAccess": "Account",
+    "accessAll": "Any account",
+    "accessOpen": "No account needed",
+    "accessAccount": "Needs an account",
+    "media": {
+      "movie": "Movies",
+      "tv": "TV shows",
+      "music": "Music",
+      "book": "Books"
+    },
+    "accountIntro": "{{name}} needs an account. Type your details; the site is only added if they work.",
+    "optionalField": "{{label}} (optional)",
+    "fillAll": "Fill in every box for {{name}}.",
+    "checkSave": "Check and save",
+    "checking": "Checking…",
+    "checkRefused": "{{name}} did not accept these details. Check them and try again.",
+    "checkPending": "{{name}} is asking you to pass a check. Do it in the window that opened, then press Check and save again.",
+    "unsupported": "{{name}} does not work with babidiboo yet.",
+    "showTrackers": "Show sites",
+    "hideTrackers": "Hide sites",
+    "trackersHelp": "These sites need an account. Tick one and type your details to add it.",
+    "trackersLabel": "Sites for {{language}}",
+    "languagesTitle": "Your language",
+    "trackerPending": "Not added yet: {{names}}. Check your details first.",
+    "trackerLeaveOut": "Leave it out",
+    "trackerAbout": {
+      "c411": "French site for films, TV shows and music. Members only.",
+      "nyaasi": "The biggest site for Japanese anime, often with the original Japanese sound and subtitles."
+    },
+    "contentsTitle": "What you watch or listen to",
+    "contentsHelp": "Sites that specialise in one kind of thing. Click one to see its sites.",
+    "contentHelp": "No account needed. Tick a site to add it.",
+    "addedShow_one": "{{count}} added · Show sites",
+    "addedShow_other": "{{count}} added · Show sites",
+    "contentsLabel": "Sites for {{kind}}",
+    "contents": {
+      "anime": "Anime"
+    },
+    "contentAsked": {
+      "anime": "Asked only for Japanese animation."
+    }
+  },
+  "quality": {
+    "title": "Quality",
+    "video": "Video",
+    "defaults": "Use defaults",
+    "defaultsSub": "Good for most people.",
+    "customize": "Customize",
+    "codec": "Video format",
+    "codecs": {
+      "compatibility": {
+        "name": "Compatibility only (H.264)",
+        "sub": "Plays on practically any TV, computer or phone. Copies in the newer format (HEVC) are never picked."
+      },
+      "storage": {
+        "name": "Storage efficiency only (HEVC)",
+        "sub": "Same video quality in much less space, thanks to a newer format (HEVC). The older, more common format (H.264) is never picked. A few older TVs, computers and phones can't play HEVC."
+      },
+      "default": {
+        "name": "Default (H.264 preferred)",
+        "sub": "Picks the common format (H.264) first, and the newer space-saving one (HEVC) only when no H.264 copy fits."
+      },
+      "preferStorage": {
+        "name": "Prefer storage efficiency (HEVC preferred)",
+        "sub": "Picks the newer space-saving format (HEVC) first, for the same video quality in less space, and the common one (H.264) when no HEVC copy fits."
+      }
+    },
+    "videoLossless": "Allow lossless (very large files)",
+    "losslessSub": "Exact copies of the disc, with nothing removed. You will hardly see the difference. Off unless you tick it.",
+    "picks": "Video resolution",
+    "movies": "Movies",
+    "tv": "TV Shows",
+    "res": {
+      "480p": "480p (SD)",
+      "720p": "720p (HD)",
+      "1080p": "1080p (Full HD)",
+      "2160p": "4K (Ultra HD)"
+    },
+    "unsure": {
+      "title": "When a copy does not say its video format",
+      "label": "When a copy does not say its video format",
+      "ask": "Ask me each time",
+      "askSub": "Shown when the best copy does not say which video format it uses.",
+      "confirmed": "Always take a copy that says its format",
+      "confirmedSub": "Sometimes not the very best, but you know what you get. If none says it, Auto finds no match.",
+      "best": "Always take the best copy",
+      "bestSub": "Even if its format is only a guess. It may not play on every device."
+    },
+    "music": "Music",
+    "musicDefaultsSub": "Good quality, picked for you.",
+    "musicFirst": "Where music comes from first",
+    "musicFirstTorrent": "Shared copies first",
+    "musicFirstTorrentSub": "High quality MP3 320, shared by other people. YouTube Music only when none is found.",
+    "musicFirstYoutube": "YouTube Music first",
+    "musicFirstYoutubeSub": "Often quicker. Shared copies only when YouTube Music does not have it.",
+    "musicLossless": "Allow lossless (FLAC)",
+    "musicLosslessSub": "Music with nothing removed. Files are much larger. Off unless you tick it.",
+    "rankHelp": "Put your favourite kind first. MP3 320 is high quality and plays everywhere. FLAC copies become MP3 320 unless you allow lossless.",
+    "rankHelpLossless": "Put your favourite kind first. FLAC is allowed.",
+    "sources": {
+      "youtubeMusic": "YouTube Music",
+      "mp3_320": "MP3 320",
+      "flac": "FLAC (lossless)"
+    },
+    "moveUp": "Move {{source}} up",
+    "moveDown": "Move {{source}} down",
+    "autoHelp": "Auto, the one-click download, picks the best copy using these choices. Interactive lets you choose a copy yourself."
+  },
+  "extras": {
+    "title": "Extras",
+    "help": "Your own keys, from the TMDB and Fanart.tv websites, make search faster and the posters nicer. You can skip both.",
+    "placeholder": "Paste it here",
+    "keySaved": "Key saved",
+    "save": "Save",
+    "saveLabel": "Save the {{name}}",
+    "remove": "Remove",
+    "removeLabel": "Remove the {{name}}",
+    "tooLong": "That {{name}} is too long to be right.",
+    "tmdbKey": {
+      "label": "TMDB key"
+    },
+    "fanartKey": {
+      "label": "Fanart.tv key"
+    }
+  },
+  "start": {
+    "title": "Start",
+    "label": "Start babidiboo when I log in"
+  },
+  "messages": {
+    "title": "Messages",
+    "label": "Show the message bar at the bottom",
+    "help": "When it is hidden, notes pop up in the corner for a few seconds."
+  },
+  "history": {
+    "title": "Search history",
+    "help": "The search boxes suggest what you searched before. Your searches stay on this computer and are never sent anywhere.",
+    "clear": "Clear search history",
+    "cleared": "Search history cleared."
+  },
+  "tips": {
+    "zlibraryAsk": "Show a window when today’s free books are used up. When off, I take the next best copy",
+    "language": "Change the language of the app",
+    "unsure": {
+      "ask": "Show a choice whenever the best copy does not say its video format",
+      "confirmed": "Always take the best copy whose video format is stated, without asking",
+      "best": "Always take the best copy, even if its video format is only a guess, without asking"
+    },
+    "titles": {
+      "original": "Show movies and shows with the title and poster they were released with",
+      "ui": "Show every title and poster in the language of the app"
+    },
+    "folder": {
+      "movies": "Choose the folder where movies are saved",
+      "tv": "Choose the folder where TV shows are saved",
+      "music": "Choose the folder where music is saved",
+      "books": "Choose the folder where books, comics and manga are saved"
+    },
+    "method": {
+      "debrid": "Download through a paid service such as AllDebrid. Fast, and you need no VPN",
+      "torrent": "Download straight from other people, with no service. Use a VPN"
+    },
+    "service": {
+      "realdebrid": "Use your Real-Debrid account",
+      "alldebrid": "Use your AllDebrid account"
+    },
+    "check": "Check that this key works",
+    "seeding": {
+      "default": "Keep sharing each file until the usual limit, then stop",
+      "forever": "Keep sharing every file as long as it stays in its folder",
+      "off": "Stop sharing as soon as a download ends. Some sites may ban you"
+    },
+    "recommended": "Turn on the sites we recommend",
+    "video": {
+      "default": "Let the app pick good video copies for you",
+      "custom": "Show extra video choices",
+      "codec": {
+        "compatibility": "Only H.264 copies, which play almost everywhere. HEVC copies are left out",
+        "storage": "Only HEVC copies: the same video quality in much less space. H.264 copies are left out",
+        "default": "Either format, H.264 first",
+        "preferStorage": "Either format, HEVC first"
+      },
+      "lossless": "Allow untouched copies straight from the disc. They are very large"
+    },
+    "resolution": {
+      "movies": "How sharp downloaded movies look. Higher is sharper but takes more space",
+      "tv": "How sharp downloaded TV shows look. Higher is sharper but takes more space"
+    },
+    "music": {
+      "default": "Let the app pick good music copies for you",
+      "custom": "Choose where music comes from first",
+      "lossless": "Allow perfect-quality music files (FLAC). They are much larger",
+      "firstTorrent": "Look for copies other people share before trying YouTube Music",
+      "firstYoutube": "Try YouTube Music before looking for copies other people share"
+    },
+    "start": "Open babidiboo by itself when you turn on the computer",
+    "messageBar": "Show or hide the message bar at the bottom of the window",
+    "vpnWarning": "Show a warning before a torrent starts when your internet address is not a VPN’s",
+    "checkUpdates": "Look for a new version of babidiboo now",
+    "openLogs": "Open the folder with babidiboo’s log files, to send them when something goes wrong"
+  },
+  "updates": {
+    "title": "Version and updates",
+    "version": "You have babidiboo {{version}}.",
+    "auto": "babidiboo looks for a new version by itself every hour, and when you come back to it.",
+    "check": "Check for updates",
+    "checking": "Looking for a new version…",
+    "upToDate": "You have the newest version.",
+    "available": "Version {{version}} is out.",
+    "download": "Download update",
+    "downloading": "Downloading version {{version}}…",
+    "progressLabel": "Download of the new version",
+    "ready": "Version {{version}} is ready.",
+    "restart": "Restart to update",
+    "install": "Install now",
+    "installing": "Installing…",
+    "fromTo": "Updating babidiboo from {{from}} to {{to}}.",
+    "password": "Your computer asks for its password to install it.",
+    "installFailed": "The update could not be installed. Try again, or download the new version from the download page and install it like the first time.",
+    "manual": "Version {{version}} is out. babidiboo can only update itself from your Applications folder. Download the new version and drag it into Applications, like the first time.",
+    "unsupported": "This copy of babidiboo cannot update itself. Get new versions from the download page.",
+    "failed": "Couldn’t check for updates right now. Try again later.",
+    "downloadPage": "Open the download page",
+    "openLogs": "Open log folder",
+    "appLicence": "babidiboo is free software under the GNU General Public License, version 3 or later, and comes with no warranty. Copies and changed versions must say “Based on babidiboo” with a link to the original, and must not claim to be the original.",
+    "ffmpegLicence": "The video converter that comes with babidiboo (ffmpeg) includes x264, so it is licensed under the GPL. Its exact source (the official releases it is built from, plus the build script) is on the download page, next to the installers.",
+    "ffmpegSource": "Get its source"
+  },
+  "zlibrary": {
+    "title": "Z-Library",
+    "help": "Books work without this. With a free Z-Library account, you can download more of them each day.",
+    "email": "Email",
+    "password": "Password",
+    "logIn": "Log in",
+    "loggingIn": "Logging in…",
+    "loggedInAs": "Logged in as {{email}}",
+    "today": "Books downloaded today: {{today}} of {{perDay}}",
+    "logOut": "Log out",
+    "ask": "Ask for a login when the daily limit is reached",
+    "fail": {
+      "wrongLogin": "Z-Library does not know this email and password. Check them and try again.",
+      "refused": "Z-Library knows this account, but does not let babidiboo log in with it. Try another account.",
+      "unreachable": "I can’t reach Z-Library right now. Try again in a few minutes."
+    },
+    "limit": {
+      "title": "Today’s free books are used up",
+      "text": "Z-Library gives about 10 free books a day. Log in with a free account and your download goes on.",
+      "notNowText": "Without a login, I take the next best copy I can find.",
+      "notNow": "Not now",
+      "never": "Don’t ask again",
+      "neverTip": "Always take the next best copy. You can turn this question back on in Settings"
+    }
+  },
+  "contentWindow": {
+    "kicker": "New in this version",
+    "title": "Sites for what you watch or listen to",
+    "text": "babidiboo can now add sites that specialise in one kind of thing. Each one is only asked when you look for that kind of thing, so your other searches stay just as fast. All optional, and none needs an account.",
+    "later": "You can change this any time in Settings, under Sites.",
+    "notNow": "Not now",
+    "done": "Done",
+    "added": "Added: {{names}}.",
+    "nothingAdded": "Nothing added. You can add these any time in Settings, under Sites."
+  }
+}

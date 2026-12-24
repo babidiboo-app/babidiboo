@@ -1,0 +1,141 @@
+{
+  "title": "Muziek",
+  "sub": "Eén zoekvak voor nummers, albums en artiesten. Druk op Enter om te zoeken. Je kunt ook een link van Spotify, Deezer of YouTube Music plakken.",
+  "searchLabel": "Zoek een nummer, album of artiest, of plak een link",
+  "hint": "Niet de juiste? Voeg de naam van de artiest toe, bijvoorbeeld “numb linkin park”",
+  "searching": "Zoeken…",
+  "loading": "Laden…",
+  "busyRetrying": "MusicBrainz is druk, opnieuw proberen…",
+  "retry": "Opnieuw proberen",
+  "notFound": "Niets gevonden voor “{{query}}”.",
+  "open": "Openen",
+  "plays": "{{amount}} keer afgespeeld",
+  "sections": {
+    "songs": "Nummers",
+    "albums": "Albums",
+    "artists": "Artiesten"
+  },
+  "kind": {
+    "Original": "Origineel",
+    "Live": "Live",
+    "Remix": "Remix",
+    "Demo": "Demo",
+    "Other version": "Andere versie",
+    "Studio": "Studio",
+    "DJ-mix": "DJ-mix",
+    "Mixtape": "Mixtape",
+    "Soundtrack": "Soundtrack",
+    "Compilation": "Compilatie",
+    "Other": "Overig"
+  },
+  "artist": {
+    "tabs": {
+      "popular": "Populaire nummers",
+      "albums": "Albums",
+      "songs": "Nummers"
+    },
+    "loading": "De artiest wordt geladen. Bij een grote artiest kan het eerste bezoek zo'n halve minuut duren.",
+    "gathering": "Ik ben nog alles aan het verzamelen. Tot nu toe {{albums}} albums en {{songs}} nummers gevonden.",
+    "gatheringTab": "De volledige lijst wordt nog geladen. Hij is zo klaar.",
+    "similar": "Vergelijkbare artiesten",
+    "gatheringSongs": "Alle albums zijn er. De nummers komen nog binnen: tot nu toe {{songs}}.",
+    "sortBy": "Sorteren: {{sort}}",
+    "sort": {
+      "popular": "Populairst",
+      "newest": "Nieuwste",
+      "oldest": "Oudste",
+      "az": "A–Z"
+    },
+    "filter": "Filter",
+    "hidden": "{{count}} verborgen",
+    "showKinds": "Toon deze soorten",
+    "showAll": "Toon alles",
+    "showing": "{{shown}} van {{total}} getoond",
+    "more": "Scroll omlaag voor nog 10…",
+    "end": "Dat was alles.",
+    "empty": "Niets om te tonen. Open Filter en kies Toon alles."
+  },
+  "song": {
+    "download": "Downloaden",
+    "original": "origineel",
+    "firstReleased": "voor het eerst uitgebracht op {{date}}",
+    "onAlbums": "Op deze albums",
+    "onAlbumsHint": "Open een album om de andere nummers te zien.",
+    "moreAlbums": "Ik zoek de andere albums met dit nummer…",
+    "openAlbum": "{{title}} openen",
+    "noAlbums": "Dit nummer staat op geen enkel album dat ik ken, dus ik kan het niet downloaden.",
+    "pickTitle": "Van welk album moet “{{title}}” komen?",
+    "pickText": "Klik op een album. Het nummer wordt onder dat album bewaard."
+  },
+  "album": {
+    "download": "Album downloaden",
+    "songs": "Nummers",
+    "noSongs": "Nog geen nummers bekend. Met Album downloaden krijg je ze allemaal.",
+    "like": "Albums van vergelijkbare artiesten",
+    "likeLoading": "Op zoek naar albums van vergelijkbare artiesten…",
+    "downloadSong": "Dit nummer downloaden",
+    "downloadSongNamed": "{{title}} downloaden",
+    "alternatives": {
+      "title": "Albums met deze nummers die ik kan downloaden",
+      "loading": "Op zoek naar albums met dezelfde nummers…",
+      "none": "Ook geen ander album van hen met deze nummers is te krijgen.",
+      "unreachable": "Ik kon nu niet zoeken naar andere albums met deze nummers.",
+      "count": "{{shared}} van {{total}} nummers · {{source}}",
+      "source": {
+        "torrent": "torrent",
+        "youtubeMusic": "YouTube Music"
+      },
+      "more_one": "en nog {{count}}",
+      "more_other": "en nog {{count}}",
+      "download": "Downloaden",
+      "open": "Dit album openen"
+    }
+  },
+  "recommend": {
+    "forYou": "Aanbevolen voor jou",
+    "popular": "Nu populair",
+    "loading": "Ik zoek muziek voor je…",
+    "albumsLike": "Albums van vergelijkbare artiesten",
+    "artistsLike": "Vergelijkbare artiesten",
+    "albumsPopular": "Albums die deze week veel worden geluisterd",
+    "artistsPopular": "Artiesten die deze week veel worden geluisterd"
+  },
+  "link": {
+    "reading": {
+      "link": "Link wordt gelezen…",
+      "song": "Nummer wordt gelezen…",
+      "album": "Album wordt gelezen…",
+      "playlist": "Afspeellijst wordt gelezen…"
+    },
+    "matching": "Wordt gezocht in de muziekcatalogus…",
+    "busy": "De muziekcatalogus is druk. Hij wordt vanzelf opnieuw gevraagd…",
+    "gone": "De lijst van deze link is er niet meer. Plak de link opnieuw.",
+    "notFound": "„{{title}}” van {{artist}} staat niet in de muziekcatalogus. Zoek het op naam.",
+    "failed": "Kon „{{title}}” niet zoeken in de muziekcatalogus.",
+    "from_one": "Afspeellijst van {{service}} · {{count}} nummer",
+    "from_other": "Afspeellijst van {{service}} · {{count}} nummers",
+    "service": {
+      "spotify": "Spotify",
+      "deezer": "Deezer",
+      "youtubeMusic": "YouTube Music"
+    },
+    "download_one": "{{count}} nummer downloaden",
+    "download_other": "{{count}} nummers downloaden",
+    "playlistFile": "Er komt ook een afspeellijstbestand „{{name}}” in je muziekmap, onder Playlists, zodat je speler de nummers in deze volgorde afspeelt.",
+    "unread_one": "Zonder inloggen toont {{service}} alleen de eerste 100 nummers, dus het laatste nummer van deze afspeellijst ontbreekt. Plak een link naar een kortere afspeellijst, of splits hem, om de rest te krijgen.",
+    "unread_other": "Zonder inloggen toont {{service}} alleen de eerste 100 nummers, dus de laatste {{count}} nummers van deze afspeellijst ontbreken. Plak een link naar een kortere afspeellijst, of splits hem, om de rest te krijgen."
+  },
+  "choose": {
+    "title": "Kies de match voor „{{title}}” van {{artist}}",
+    "sub": "Staat hij er niet bij, zoek dan met andere woorden.",
+    "none": "Hier past niets. Zoek met andere woorden.",
+    "use": "Deze gebruiken",
+    "cancel": "Terug naar de lijst"
+  },
+  "linkProblem": {
+    "unsupported": "Deze link is geen nummer, album of afspeellijst van Spotify, Deezer of YouTube Music. Plak de link van een nummer, album of afspeellijst, of typ een naam om te zoeken.",
+    "notFound": "Er is niets gevonden op deze link. Misschien is hij verwijderd, of is de afspeellijst privé.",
+    "empty": "Deze afspeellijst heeft geen nummers om te downloaden.",
+    "untitled": "YouTube Music-afspeellijst"
+  }
+}

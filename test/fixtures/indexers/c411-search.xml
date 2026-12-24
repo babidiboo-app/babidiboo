@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written torznab answer in the shape C411's api/torznab returns; no real account was used. -->
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:torznab="http://torznab.com/schemas/2015/feed">
+<channel>
+<title>C411</title>
+<item>
+<title>Dune.Part.Two.2024.MULTi.1080p.WEB.H264-GRP</title>
+<link>https://c411.org/torrents/12345</link>
+<enclosure url="https://c411.org/api/torznab/download/12345?apikey=KEY" length="4831838208" type="application/x-bittorrent"/>
+<pubDate>Sun, 18 Jan 2026 04:05:41 +0000</pubDate>
+<size>4831838208</size>
+<torznab:attr name="category" value="2000"/>
+<torznab:attr name="seeders" value="42"/>
+<torznab:attr name="peers" value="45"/>
+<torznab:attr name="infohash" value="0123456789abcdef0123456789abcdef01234567"/>
+<torznab:attr name="imdbid" value="tt15239678"/>
+<torznab:attr name="tmdbid" value="693134"/>
+<torznab:attr name="grabs" value="310"/>
+<torznab:attr name="downloadvolumefactor" value="1"/>
+<torznab:attr name="uploadvolumefactor" value="1"/>
+</item>
+<item>
+<title>Dune.Part.Two.2024.VOSTFR.720p.WEB.H264-OTHER</title>
+<link>https://c411.org/torrents/12346</link>
+<enclosure url="https://c411.org/api/torznab/download/12346?apikey=KEY" length="1610612736" type="application/x-bittorrent"/>
+<pubDate>Sat, 17 Jan 2026 22:00:00 +0000</pubDate>
+<size>1610612736</size>
+<torznab:attr name="category" value="2000"/>
+<torznab:attr name="seeders" value="7"/>
+<torznab:attr name="peers" value="8"/>
+<torznab:attr name="infohash" value="fedcba9876543210fedcba9876543210fedcba98"/>
+<torznab:attr name="imdbid" value="tt15239678"/>
+<torznab:attr name="tmdbid" value="693134"/>
+<torznab:attr name="grabs" value="12"/>
+<torznab:attr name="downloadvolumefactor" value="1"/>
+<torznab:attr name="uploadvolumefactor" value="1"/>
+</item>
+</channel>
+</rss>

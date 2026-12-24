@@ -1,0 +1,36 @@
+{
+  "release-group-count": 6,
+  "release-group-offset": 0,
+  "release-groups": [
+    {
+      "id": "11111111-0000-4000-8000-000000000001",
+      "title": "Hybrid Theory",
+      "primary-type": "Album",
+      "secondary-types": [],
+      "first-release-date": "2000-10-24"
+    },
+    {
+      "id": "11111111-0000-4000-8000-000000000004",
+      "title": "Numb",
+      "primary-type": "Single",
+      "secondary-types": [],
+      "first-release-date": "2003-01-10"
+    },
+    {
+      "id": "11111111-0000-4000-8000-000000000003",
+      "title": "Live in Texas",
+      "primary-type": "Album",
+      "secondary-types": [
+        "Live"
+      ],
+      "first-release-date": "2003-11-18"
+    },
+    {
+      "id": "11111111-0000-4000-8000-000000000002",
+      "title": "Meteora",
+      "primary-type": "Album",
+      "secondary-types": [],
+      "first-release-date": "2003-03-25"
+    }
+  ]
+}

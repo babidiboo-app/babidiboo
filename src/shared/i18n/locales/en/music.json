@@ -1,0 +1,141 @@
+{
+  "title": "Music",
+  "sub": "One box for songs, albums and artists. Press Enter to search. You can also paste a Spotify, Deezer or YouTube Music link.",
+  "searchLabel": "Search for a song, album or artist, or paste a link",
+  "hint": "Not the one? Add the artist name, e.g. “numb linkin park”",
+  "searching": "Searching…",
+  "loading": "Loading…",
+  "busyRetrying": "MusicBrainz is busy, retrying…",
+  "retry": "Try again",
+  "notFound": "Nothing found for “{{query}}”.",
+  "open": "Open",
+  "plays": "{{amount}} plays",
+  "sections": {
+    "songs": "Songs",
+    "albums": "Albums",
+    "artists": "Artists"
+  },
+  "kind": {
+    "Original": "Original",
+    "Live": "Live",
+    "Remix": "Remix",
+    "Demo": "Demo",
+    "Other version": "Other version",
+    "Studio": "Studio",
+    "DJ-mix": "DJ mix",
+    "Mixtape": "Mixtape",
+    "Soundtrack": "Soundtrack",
+    "Compilation": "Compilation",
+    "Other": "Other"
+  },
+  "artist": {
+    "tabs": {
+      "popular": "Popular songs",
+      "albums": "Albums",
+      "songs": "Songs"
+    },
+    "loading": "Loading the artist. A first visit to a big artist can take about half a minute.",
+    "gathering": "Still gathering everything. Found {{albums}} albums and {{songs}} songs so far.",
+    "gatheringTab": "The full list is still loading. It will be here in a moment.",
+    "similar": "Similar artists",
+    "gatheringSongs": "Albums are all here. Still gathering songs: {{songs}} so far.",
+    "sortBy": "Sort: {{sort}}",
+    "sort": {
+      "popular": "Most popular",
+      "newest": "Newest",
+      "oldest": "Oldest",
+      "az": "A–Z"
+    },
+    "filter": "Filter",
+    "hidden": "{{count}} hidden",
+    "showKinds": "Show these kinds",
+    "showAll": "Show everything",
+    "showing": "Showing {{shown}} of {{total}}",
+    "more": "Scroll down for 10 more…",
+    "end": "That is everything.",
+    "empty": "Nothing to show. Open Filter and pick Show everything."
+  },
+  "song": {
+    "download": "Download",
+    "original": "original",
+    "firstReleased": "first released {{date}}",
+    "onAlbums": "On these albums",
+    "onAlbumsHint": "Open an album to see its other songs.",
+    "moreAlbums": "Looking for the other albums this song is on…",
+    "openAlbum": "Open {{title}}",
+    "noAlbums": "This song is not on any album I know, so I cannot download it.",
+    "pickTitle": "Which album should “{{title}}” come from?",
+    "pickText": "Click one. The song is filed under that album."
+  },
+  "album": {
+    "download": "Download album",
+    "songs": "Songs",
+    "noSongs": "No songs listed yet. Download album gets them all.",
+    "like": "Albums from artists like this one",
+    "likeLoading": "Looking for albums by artists like this one…",
+    "downloadSong": "Download this song",
+    "downloadSongNamed": "Download {{title}}",
+    "alternatives": {
+      "title": "Albums with these songs I can download",
+      "loading": "Looking for albums with the same songs…",
+      "none": "No other album of theirs with these songs is available either.",
+      "unreachable": "I couldn't look for other albums with these songs right now.",
+      "count": "{{shared}} of {{total}} songs · {{source}}",
+      "source": {
+        "torrent": "torrent",
+        "youtubeMusic": "YouTube Music"
+      },
+      "more_one": "and {{count}} more",
+      "more_other": "and {{count}} more",
+      "download": "Download",
+      "open": "Open this album"
+    }
+  },
+  "recommend": {
+    "forYou": "Recommended for you",
+    "popular": "Popular right now",
+    "loading": "Finding music for you…",
+    "albumsLike": "Albums from artists like yours",
+    "artistsLike": "Artists like yours",
+    "albumsPopular": "Albums people play this week",
+    "artistsPopular": "Artists people play this week"
+  },
+  "link": {
+    "reading": {
+      "link": "Reading the link…",
+      "song": "Reading the song…",
+      "album": "Reading the album…",
+      "playlist": "Reading the playlist…"
+    },
+    "matching": "Looking for it in the music catalog…",
+    "busy": "The music catalog is busy. It is asked again by itself…",
+    "gone": "This link’s list is no longer here. Paste the link again.",
+    "notFound": "Couldn’t find “{{title}}” by {{artist}} in the music catalog. Try searching for it by name.",
+    "failed": "Couldn’t look for “{{title}}” in the music catalog.",
+    "from_one": "Playlist from {{service}} · {{count}} song",
+    "from_other": "Playlist from {{service}} · {{count}} songs",
+    "service": {
+      "spotify": "Spotify",
+      "deezer": "Deezer",
+      "youtubeMusic": "YouTube Music"
+    },
+    "download_one": "Download {{count}} song",
+    "download_other": "Download {{count}} songs",
+    "playlistFile": "A playlist file named “{{name}}” is also made in your music folder, under Playlists, so your music player can play the songs in this order.",
+    "unread_one": "{{service}} shows only the first 100 songs without signing in, so the last song of this playlist isn’t here. Paste a link to a shorter playlist, or split it, to get the rest.",
+    "unread_other": "{{service}} shows only the first 100 songs without signing in, so the last {{count}} songs of this playlist aren’t here. Paste a link to a shorter playlist, or split it, to get the rest."
+  },
+  "choose": {
+    "title": "Pick the match for “{{title}}” by {{artist}}",
+    "sub": "Search again with other words if it isn’t here.",
+    "none": "Nothing here fits. Search with other words.",
+    "use": "Use this",
+    "cancel": "Back to the list"
+  },
+  "linkProblem": {
+    "unsupported": "This link isn't a song, album or playlist from Spotify, Deezer or YouTube Music. Paste the link of a song, an album or a playlist, or type a name to search.",
+    "notFound": "Nothing was found at this link. It may have been removed, or the playlist may be private.",
+    "empty": "This playlist has no songs to download.",
+    "untitled": "YouTube Music playlist"
+  }
+}

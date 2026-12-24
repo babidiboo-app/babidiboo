@@ -1,0 +1,167 @@
+{
+  "release-count": 8,
+  "release-offset": 3,
+  "releases": [
+    {
+      "id": "33333333-0000-4000-8000-000000000002",
+      "title": "Meteora",
+      "status": "Official",
+      "date": "2003-03-25",
+      "release-group": {
+        "id": "11111111-0000-4000-8000-000000000002",
+        "title": "Meteora",
+        "primary-type": "Album",
+        "secondary-types": [],
+        "first-release-date": "2003-03-25"
+      },
+      "media": [
+        {
+          "position": 1,
+          "tracks": [
+            {
+              "number": "1",
+              "title": "Somewhere I Belong",
+              "length": 180000,
+              "recording": {
+                "id": "22222222-0000-4000-8000-000000000004",
+                "title": "Somewhere I Belong",
+                "length": 180000,
+                "video": false
+              }
+            },
+            {
+              "number": "2",
+              "title": "Numb",
+              "length": 180000,
+              "recording": {
+                "id": "22222222-0000-4000-8000-000000000005",
+                "title": "Numb",
+                "length": 180000,
+                "video": false
+              }
+            },
+            {
+              "number": "3",
+              "title": "Faint",
+              "length": 180000,
+              "recording": {
+                "id": "22222222-0000-4000-8000-000000000006",
+                "title": "Faint",
+                "length": 180000,
+                "video": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "33333333-0000-4000-8000-000000000005",
+      "title": "Greatest Hits",
+      "status": "Official",
+      "date": "2010-01-01",
+      "release-group": {
+        "id": "11111111-0000-4000-8000-000000000005",
+        "title": "Greatest Hits",
+        "primary-type": "Album",
+        "secondary-types": [
+          "Compilation"
+        ],
+        "first-release-date": "2010-01-01"
+      },
+      "media": [
+        {
+          "position": 1,
+          "tracks": [
+            {
+              "number": "1",
+              "title": "Numb",
+              "length": 180000,
+              "recording": {
+                "id": "22222222-0000-4000-8000-000000000011",
+                "title": "Numb",
+                "length": 180000,
+                "video": false
+              }
+            },
+            {
+              "number": "2",
+              "title": "In the End",
+              "length": 180000,
+              "recording": {
+                "id": "22222222-0000-4000-8000-000000000012",
+                "title": "In the End",
+                "length": 180000,
+                "video": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "33333333-0000-4000-8000-000000000008",
+      "title": "Hybrid Theory",
+      "status": "Official",
+      "date": "2020-10-09",
+      "release-group": {
+        "id": "11111111-0000-4000-8000-000000000001",
+        "title": "Hybrid Theory",
+        "primary-type": "Album",
+        "secondary-types": [],
+        "first-release-date": "2000-10-24"
+      },
+      "media": [
+        {
+          "position": 1,
+          "tracks": [
+            {
+              "number": "1",
+              "title": "One Step Closer",
+              "length": 180000,
+              "recording": {
+                "id": "22222222-0000-4000-8000-000000000001",
+                "title": "One Step Closer",
+                "length": 180000,
+                "video": false
+              }
+            },
+            {
+              "number": "2",
+              "title": "Crawling",
+              "length": 180000,
+              "recording": {
+                "id": "22222222-0000-4000-8000-000000000002",
+                "title": "Crawling",
+                "length": 180000,
+                "video": false
+              }
+            },
+            {
+              "number": "3",
+              "title": "In the End",
+              "length": 180000,
+              "recording": {
+                "id": "22222222-0000-4000-8000-000000000003",
+                "title": "In the End",
+                "length": 180000,
+                "video": false
+              }
+            },
+            {
+              "number": "4",
+              "title": "Pts.OF.Athrty",
+              "length": 180000,
+              "recording": {
+                "id": "22222222-0000-4000-8000-000000000013",
+                "title": "Pts.OF.Athrty",
+                "length": 180000,
+                "video": false
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

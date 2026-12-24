@@ -1,0 +1,110 @@
+[
+ {
+  "recording_mbid": "9d70086c-5d7a-4e7f-b1ed-c53c4b11310f",
+  "recording_name": "In the End",
+  "release_name": "Hybrid Theory",
+  "release_mbid": "a92e8636-a48c-4ad1-8a5f-4f8a968a50ac",
+  "length": 216293,
+  "total_listen_count": 2907326,
+  "artist_name": "Linkin Park"
+ },
+ {
+  "recording_mbid": "352dd518-23cd-4c5a-9551-ba02097b177b",
+  "recording_name": "Numb",
+  "release_name": "Meteora",
+  "release_mbid": "e9b5c5ad-d91e-39d0-89fc-b8ac312bcc55",
+  "length": 187520,
+  "total_listen_count": 2615621,
+  "artist_name": "Linkin Park"
+ },
+ {
+  "recording_mbid": "54a3c21c-5395-44a2-b90b-b7fab8095c20",
+  "recording_name": "Faint",
+  "release_name": "Meteora",
+  "release_mbid": "e9b5c5ad-d91e-39d0-89fc-b8ac312bcc55",
+  "length": 162106,
+  "total_listen_count": 2199401,
+  "artist_name": "Linkin Park"
+ },
+ {
+  "recording_mbid": "50347f42-2a40-4df6-b358-07f994af7a3f",
+  "recording_name": "What I’ve Done",
+  "release_name": "Minutes to Midnight",
+  "release_mbid": "127e18cd-99ad-3193-ad4f-441bee3c6e3b",
+  "length": 205506,
+  "total_listen_count": 2172833,
+  "artist_name": "Linkin Park"
+ },
+ {
+  "recording_mbid": "c46464b2-ee6e-448c-8d22-871b139a0e38",
+  "recording_name": "Breaking the Habit",
+  "release_name": "Meteora",
+  "release_mbid": "e9b5c5ad-d91e-39d0-89fc-b8ac312bcc55",
+  "length": 196133,
+  "total_listen_count": 2024062,
+  "artist_name": "Linkin Park"
+ },
+ {
+  "recording_mbid": "c6111171-bb92-4401-9053-f165863547f2",
+  "recording_name": "One Step Closer",
+  "release_name": "Hybrid Theory",
+  "release_mbid": "a92e8636-a48c-4ad1-8a5f-4f8a968a50ac",
+  "length": 156000,
+  "total_listen_count": 1981692,
+  "artist_name": "Linkin Park"
+ },
+ {
+  "recording_mbid": "d342506d-8f07-4ed7-a06f-cfebd44be1dc",
+  "recording_name": "Somewhere I Belong",
+  "release_name": "Meteora",
+  "release_mbid": "e9b5c5ad-d91e-39d0-89fc-b8ac312bcc55",
+  "length": 213933,
+  "total_listen_count": 1904264,
+  "artist_name": "Linkin Park"
+ },
+ {
+  "recording_mbid": "9aa621e1-46f2-4c91-8111-741583985612",
+  "recording_name": "Papercut",
+  "release_name": "Hybrid Theory",
+  "release_mbid": "a92e8636-a48c-4ad1-8a5f-4f8a968a50ac",
+  "length": 185000,
+  "total_listen_count": 1879436,
+  "artist_name": "Linkin Park"
+ },
+ {
+  "recording_mbid": "f401a492-38ed-4117-a294-2cedc7ab5189",
+  "recording_name": "Crawling",
+  "release_name": "Hybrid Theory",
+  "release_mbid": "a92e8636-a48c-4ad1-8a5f-4f8a968a50ac",
+  "length": 209000,
+  "total_listen_count": 1873744,
+  "artist_name": "Linkin Park"
+ },
+ {
+  "recording_mbid": "36ae7941-b60f-4eb1-8391-d1e3e1eda72d",
+  "recording_name": "Leave Out All the Rest",
+  "release_name": "Minutes to Midnight",
+  "release_mbid": "127e18cd-99ad-3193-ad4f-441bee3c6e3b",
+  "length": 209306,
+  "total_listen_count": 1842353,
+  "artist_name": "Linkin Park"
+ },
+ {
+  "recording_mbid": "5bbf09b5-2bf4-4c19-8228-36dc1f7e2f16",
+  "recording_name": "Bleed It Out",
+  "release_name": "Minutes to Midnight",
+  "release_mbid": "127e18cd-99ad-3193-ad4f-441bee3c6e3b",
+  "length": 164426,
+  "total_listen_count": 1718663,
+  "artist_name": "Linkin Park"
+ },
+ {
+  "recording_mbid": "511529d3-54a0-4433-b4e0-ca90cb4c42f6",
+  "recording_name": "From the Inside",
+  "release_name": "Meteora",
+  "release_mbid": "e9b5c5ad-d91e-39d0-89fc-b8ac312bcc55",
+  "length": 175506,
+  "total_listen_count": 1457981,
+  "artist_name": "Linkin Park"
+ }
+]

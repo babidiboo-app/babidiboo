@@ -1,0 +1,141 @@
+{
+  "title": "Musik",
+  "sub": "Ein Feld für Songs, Alben und Künstler. Drück Enter zum Suchen. Du kannst auch einen Link von Spotify, Deezer oder YouTube Music einfügen.",
+  "searchLabel": "Nach einem Song, Album oder Künstler suchen oder einen Link einfügen",
+  "hint": "Nicht der richtige? Füg den Namen des Künstlers hinzu, z. B. „numb linkin park“",
+  "searching": "Ich suche…",
+  "loading": "Lädt…",
+  "busyRetrying": "MusicBrainz ist ausgelastet, ich frage erneut…",
+  "retry": "Nochmal versuchen",
+  "notFound": "Zu „{{query}}“ wurde nichts gefunden.",
+  "open": "Öffnen",
+  "plays": "{{amount}} Wiedergaben",
+  "sections": {
+    "songs": "Songs",
+    "albums": "Alben",
+    "artists": "Künstler"
+  },
+  "kind": {
+    "Original": "Original",
+    "Live": "Live",
+    "Remix": "Remix",
+    "Demo": "Demo",
+    "Other version": "Andere Version",
+    "Studio": "Studio",
+    "DJ-mix": "DJ-Mix",
+    "Mixtape": "Mixtape",
+    "Soundtrack": "Soundtrack",
+    "Compilation": "Sampler",
+    "Other": "Sonstiges"
+  },
+  "artist": {
+    "tabs": {
+      "popular": "Beliebte Songs",
+      "albums": "Alben",
+      "songs": "Songs"
+    },
+    "loading": "Der Künstler wird geladen. Beim ersten Besuch bei einem großen Künstler kann das etwa eine halbe Minute dauern.",
+    "gathering": "Ich sammle noch alles zusammen. Bisher gefunden: {{albums}} Alben und {{songs}} Songs.",
+    "gatheringTab": "Die komplette Liste lädt noch. Gleich ist sie da.",
+    "similar": "Ähnliche Künstler",
+    "gatheringSongs": "Alle Alben sind da. Die Songs kommen noch: bisher {{songs}}.",
+    "sortBy": "Sortierung: {{sort}}",
+    "sort": {
+      "popular": "Beliebteste zuerst",
+      "newest": "Neueste zuerst",
+      "oldest": "Älteste zuerst",
+      "az": "A–Z"
+    },
+    "filter": "Filtern",
+    "hidden": "{{count}} ausgeblendet",
+    "showKinds": "Diese Arten anzeigen",
+    "showAll": "Alles anzeigen",
+    "showing": "{{shown}} von {{total}} angezeigt",
+    "more": "Runterscrollen für 10 weitere…",
+    "end": "Das war alles.",
+    "empty": "Nichts zu zeigen. Öffne „Filtern“ und wähl „Alles anzeigen“."
+  },
+  "song": {
+    "download": "Herunterladen",
+    "original": "Original",
+    "firstReleased": "zuerst erschienen am {{date}}",
+    "onAlbums": "Auf diesen Alben",
+    "onAlbumsHint": "Öffne ein Album, um die anderen Songs darauf zu sehen.",
+    "moreAlbums": "Ich suche die anderen Alben mit diesem Song…",
+    "openAlbum": "{{title}} öffnen",
+    "noAlbums": "Dieser Song ist auf keinem Album, das ich kenne. Deshalb kann ich ihn nicht herunterladen.",
+    "pickTitle": "Von welchem Album soll „{{title}}“ kommen?",
+    "pickText": "Klick auf eins. Der Song wird unter diesem Album abgelegt."
+  },
+  "album": {
+    "download": "Album herunterladen",
+    "songs": "Songs",
+    "noSongs": "Noch keine Songs aufgelistet. Mit „Album herunterladen“ bekommst du alle.",
+    "like": "Alben von ähnlichen Künstlern",
+    "likeLoading": "Ich suche Alben von ähnlichen Künstlern…",
+    "downloadSong": "Diesen Song herunterladen",
+    "downloadSongNamed": "{{title}} herunterladen",
+    "alternatives": {
+      "title": "Alben mit diesen Songs, die ich herunterladen kann",
+      "loading": "Ich suche Alben mit denselben Songs…",
+      "none": "Auch kein anderes Album von ihnen mit diesen Songs ist zu haben.",
+      "unreachable": "Ich konnte gerade nicht nach anderen Alben mit diesen Songs suchen.",
+      "count": "{{shared}} von {{total}} Songs · {{source}}",
+      "source": {
+        "torrent": "Torrent",
+        "youtubeMusic": "YouTube Music"
+      },
+      "more_one": "und {{count}} weiterer",
+      "more_other": "und {{count}} weitere",
+      "download": "Herunterladen",
+      "open": "Dieses Album öffnen"
+    }
+  },
+  "recommend": {
+    "forYou": "Für dich empfohlen",
+    "popular": "Gerade beliebt",
+    "loading": "Ich suche Musik für dich…",
+    "albumsLike": "Alben von ähnlichen Künstlern",
+    "artistsLike": "Ähnliche Künstler",
+    "albumsPopular": "Diese Woche viel gehörte Alben",
+    "artistsPopular": "Diese Woche viel gehörte Künstler"
+  },
+  "link": {
+    "reading": {
+      "link": "Link wird gelesen…",
+      "song": "Song wird gelesen…",
+      "album": "Album wird gelesen…",
+      "playlist": "Playlist wird gelesen…"
+    },
+    "matching": "Wird im Musikkatalog gesucht…",
+    "busy": "Der Musikkatalog ist ausgelastet. Er wird von selbst erneut gefragt…",
+    "gone": "Die Liste zu diesem Link gibt es nicht mehr. Füge den Link erneut ein.",
+    "notFound": "„{{title}}“ von {{artist}} ist nicht im Musikkatalog. Such ihn am besten über den Namen.",
+    "failed": "„{{title}}“ konnte nicht im Musikkatalog gesucht werden.",
+    "from_one": "Playlist von {{service}} · {{count}} Song",
+    "from_other": "Playlist von {{service}} · {{count}} Songs",
+    "service": {
+      "spotify": "Spotify",
+      "deezer": "Deezer",
+      "youtubeMusic": "YouTube Music"
+    },
+    "download_one": "{{count}} Song herunterladen",
+    "download_other": "{{count}} Songs herunterladen",
+    "playlistFile": "Außerdem wird in deinem Musikordner unter Playlists eine Playlist-Datei namens „{{name}}“ angelegt, damit dein Player die Songs in dieser Reihenfolge abspielt.",
+    "unread_one": "Ohne Anmeldung zeigt {{service}} nur die ersten 100 Songs, daher fehlt der letzte Song dieser Playlist. Füge den Link zu einer kürzeren Playlist ein oder teile sie auf, um den Rest zu bekommen.",
+    "unread_other": "Ohne Anmeldung zeigt {{service}} nur die ersten 100 Songs, daher fehlen die letzten {{count}} Songs dieser Playlist. Füge den Link zu einer kürzeren Playlist ein oder teile sie auf, um den Rest zu bekommen."
+  },
+  "choose": {
+    "title": "Wähle den Treffer für „{{title}}“ von {{artist}}",
+    "sub": "Ist er nicht dabei, suche mit anderen Wörtern.",
+    "none": "Hier passt nichts. Suche mit anderen Wörtern.",
+    "use": "Diesen nehmen",
+    "cancel": "Zurück zur Liste"
+  },
+  "linkProblem": {
+    "unsupported": "Dieser Link ist kein Song, kein Album und keine Playlist von Spotify, Deezer oder YouTube Music. Füge den Link zu einem Song, einem Album oder einer Playlist ein oder gib einen Namen ein, um zu suchen.",
+    "notFound": "Unter diesem Link wurde nichts gefunden. Vielleicht wurde er entfernt, oder die Playlist ist privat.",
+    "empty": "Diese Playlist enthält keine Songs zum Herunterladen.",
+    "untitled": "YouTube-Music-Playlist"
+  }
+}

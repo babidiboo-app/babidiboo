@@ -1,0 +1,29 @@
+{
+  "title": "Bücher",
+  "sub": "Such nach einem Buch, Comic oder Manga und drück dann auf den Pfeil zum Herunterladen oder auf die Liste, um eine Version auszuwählen. Öffne einen Treffer für mehr Infos.",
+  "searchLabel": "Nach einem Buch, Comic oder Manga suchen",
+  "loading": "Ich suche…",
+  "empty": "Zu „{{query}}“ wurde nichts gefunden.",
+  "retry": "Nochmal versuchen",
+  "stillLooking": "Ich suche noch: Gleich können weitere Bücher erscheinen.",
+  "incomplete": "Vielleicht fehlen Bücher: Ein Teil der Suche hat nicht geantwortet.",
+  "start": "Was möchtest du lesen? Gib oben einen Titel oder einen Autor ein.",
+  "open": "{{title}} öffnen",
+  "openSeries": "Öffnen und auswählen, was du herunterladen willst",
+  "kind": {
+    "book": "Buch",
+    "comic": "Comic",
+    "manga": "Manga"
+  },
+  "authors_one": "Autor",
+  "authors_other": "Autoren",
+  "year": "Zuerst erschienen",
+  "otherTitles": "Auch bekannt als",
+  "volumeCount_one": "{{count}} Band",
+  "volumeCount_other": "{{count}} Bände",
+  "wholeSeries": "Ganze Reihe",
+  "wholeSeriesTip": "Alle Bände herunterladen",
+  "story": "Handlung",
+  "volumes": "Bände",
+  "volume": "Band {{number}}"
+}

@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "status_message": "Query was successful",
+ "data": {
+  "movie_count": 1,
+  "limit": 50,
+  "page_number": 1,
+  "movies": [
+   {
+    "id": 11307,
+    "url": "https://yts.gg/movies/dragon-ball-z-ginga-giri-giri-butchigiri-no-sugoi-yatsu-1993",
+    "imdb_code": "tt0142238",
+    "title": "Dragon Ball Z: Ginga Giri-Giri!! Butchigiri no Sugoi Yatsu",
+    "title_english": "Dragon Ball Z: Ginga Giri-Giri!! Butchigiri no Sugoi Yatsu",
+    "title_long": "Dragon Ball Z: Ginga Giri-Giri!! Butchigiri no Sugoi Yatsu (1993)",
+    "slug": "dragon-ball-z-ginga-giri-giri-butchigiri-no-sugoi-yatsu-1993",
+    "year": 1993,
+    "rating": 6.3,
+    "runtime": 52,
+    "genres": [
+     "Action",
+     "Animation"
+    ],
+    "language": "ja",
+    "state": "ok",
+    "large_cover_image": "https://yts.gg/assets/images/movies/dbz_1993/large-cover.jpg",
+    "torrents": [
+     {
+      "url": "https://yts.gg/torrent/download/A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1",
+      "hash": "A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1",
+      "quality": "720p",
+      "type": "bluray",
+      "is_repack": "0",
+      "video_codec": "x264",
+      "bit_depth": "8",
+      "audio_channels": "2.0",
+      "seeds": 11,
+      "peers": 2,
+      "size": "",
+      "size_bytes": 485575557,
+      "date_uploaded": "2019-02-02 10:00:00",
+      "date_uploaded_unix": 1549101600
+     },
+     {
+      "url": "https://yts.gg/torrent/download/B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2",
+      "hash": "B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2B2",
+      "quality": "1080p",
+      "type": "bluray",
+      "is_repack": "0",
+      "video_codec": "x264",
+      "bit_depth": "8",
+      "audio_channels": "5.1",
+      "seeds": 19,
+      "peers": 2,
+      "size": "",
+      "size_bytes": 997060853,
+      "date_uploaded": "2019-02-02 10:00:00",
+      "date_uploaded_unix": 1549101600
+     }
+    ]
+   }
+  ]
+ }
+}

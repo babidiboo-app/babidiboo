@@ -1,0 +1,98 @@
+{
+ "data": {
+  "Page": {
+   "media": [
+    {
+     "id": 130385,
+     "format": "MANGA",
+     "title": {
+      "romaji": "Aomanyu Pianjian",
+      "english": null,
+      "native": "傲慢與偏見"
+     },
+     "synonyms": [
+      "Pride and Prejudice"
+     ],
+     "volumes": 1,
+     "status": "FINISHED",
+     "startDate": {
+      "year": 2015
+     },
+     "popularity": 19,
+     "isAdult": false,
+     "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx130385-eF4gema6vG7y.jpg"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Fangyu Lin",
+          "native": "林芳宇"
+         }
+        }
+       },
+       {
+        "role": "Original Story",
+        "node": {
+         "name": {
+          "full": "Jane Austen",
+          "native": null
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": 70237,
+     "format": "MANGA",
+     "title": {
+      "romaji": "Kouman to Henken",
+      "english": null,
+      "native": "高慢と偏見"
+     },
+     "synonyms": [
+      "Pride and Prejudice",
+      "Orgoglio e pregiudizio",
+      "Orgueil et Préjugés"
+     ],
+     "volumes": 2,
+     "status": "FINISHED",
+     "startDate": {
+      "year": 2009
+     },
+     "popularity": 83,
+     "isAdult": false,
+     "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx70237-btatvUQRT6cm.png"
+     },
+     "staff": {
+      "edges": [
+       {
+        "role": "Story & Art",
+        "node": {
+         "name": {
+          "full": "Reiko Mochizuki",
+          "native": "望月玲子"
+         }
+        }
+       },
+       {
+        "role": "Original Story",
+        "node": {
+         "name": {
+          "full": "Jane Austen",
+          "native": null
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

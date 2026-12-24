@@ -1,0 +1,86 @@
+{
+  "id": "22222222-0000-4000-8000-000000000005",
+  "title": "Numb",
+  "length": 185000,
+  "first-release-date": "2003-03-25",
+  "artist-credit": [
+    {
+      "name": "Linkin Park",
+      "joinphrase": "",
+      "artist": {
+        "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+        "name": "Linkin Park"
+      }
+    }
+  ],
+  "releases": [
+    {
+      "id": "33333333-0000-4000-8000-000000000002",
+      "title": "Meteora",
+      "status": "Official",
+      "date": "2003-03-25",
+      "release-group": {
+        "id": "11111111-0000-4000-8000-000000000002",
+        "title": "Meteora",
+        "primary-type": "Album",
+        "secondary-types": [],
+        "first-release-date": "2003-03-25"
+      }
+    },
+    {
+      "id": "33333333-0000-4000-8000-000000000004",
+      "title": "Numb",
+      "status": "Official",
+      "date": "2003-01-10",
+      "release-group": {
+        "id": "11111111-0000-4000-8000-000000000004",
+        "title": "Numb",
+        "primary-type": "Single",
+        "secondary-types": [],
+        "first-release-date": "2003-01-10"
+      }
+    },
+    {
+      "id": "33333333-0000-4000-8000-000000000005",
+      "title": "Greatest Hits",
+      "status": "Official",
+      "date": "2010-01-01",
+      "release-group": {
+        "id": "11111111-0000-4000-8000-000000000005",
+        "title": "Greatest Hits",
+        "primary-type": "Album",
+        "secondary-types": [
+          "Compilation"
+        ],
+        "first-release-date": "2010-01-01"
+      }
+    },
+    {
+      "id": "33333333-0000-4000-8000-000000000003",
+      "title": "Live in Texas",
+      "status": "Official",
+      "date": "2003-11-18",
+      "release-group": {
+        "id": "11111111-0000-4000-8000-000000000003",
+        "title": "Live in Texas",
+        "primary-type": "Album",
+        "secondary-types": [
+          "Live"
+        ],
+        "first-release-date": "2003-11-18"
+      }
+    },
+    {
+      "id": "33333333-0000-4000-8000-000000000007",
+      "title": "TV broadcast",
+      "status": "Official",
+      "date": "2003-05-05",
+      "release-group": {
+        "id": "11111111-0000-4000-8000-000000000007",
+        "title": "TV broadcast",
+        "primary-type": "Other",
+        "secondary-types": []
+      }
+    }
+  ]
+}

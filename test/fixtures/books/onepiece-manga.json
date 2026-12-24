@@ -1,0 +1,108 @@
+{
+ "data": {
+  "Media": {
+   "id": 30013,
+   "format": "MANGA",
+   "title": {
+    "romaji": "ONE PIECE",
+    "english": "One Piece",
+    "native": "ONE PIECE"
+   },
+   "synonyms": [
+    "원피스",
+    "וואן פיס ",
+    "One Piece - Большой куш",
+    "ワンピース",
+    "ONE PIECE～航海王～",
+    "วันพีซ"
+   ],
+   "volumes": null,
+   "status": "RELEASING",
+   "startDate": {
+    "year": 1997
+   },
+   "popularity": 239977,
+   "isAdult": false,
+   "coverImage": {
+    "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30013-BeslEMqiPhlk.jpg"
+   },
+   "staff": {
+    "edges": [
+     {
+      "role": "Story & Art",
+      "node": {
+       "name": {
+        "full": "Eiichirou Oda",
+        "native": "尾田栄一郎"
+       }
+      }
+     },
+     {
+      "role": "Assistant (Former)",
+      "node": {
+       "name": {
+        "full": "Ryou Ishiyama",
+        "native": "石山諒"
+       }
+      }
+     },
+     {
+      "role": "Assistant (Former)",
+      "node": {
+       "name": {
+        "full": "Haruto Ikezawa",
+        "native": "池沢春人"
+       }
+      }
+     },
+     {
+      "role": "Assistant (former)",
+      "node": {
+       "name": {
+        "full": "Yuusaku Shibata",
+        "native": "芝田優作  "
+       }
+      }
+     },
+     {
+      "role": "Assistant (former)",
+      "node": {
+       "name": {
+        "full": "Tatsuma Eijiri",
+        "native": "江尻立真"
+       }
+      }
+     },
+     {
+      "role": "Assistant (former)",
+      "node": {
+       "name": {
+        "full": "Katsunori Matsui",
+        "native": "松井勝法"
+       }
+      }
+     },
+     {
+      "role": "Assistant (former)",
+      "node": {
+       "name": {
+        "full": "Ei Andou",
+        "native": "安藤英"
+       }
+      }
+     },
+     {
+      "role": "Assistant (former)",
+      "node": {
+       "name": {
+        "full": "Yoshikazu Amami",
+        "native": "天望良一"
+       }
+      }
+     }
+    ]
+   },
+   "description": "As a child, Monkey D. Luffy was inspired to become a pirate by listening to the tales of the buccaneer \"Red-Haired\" Shanks. But his life changed when Luffy accidentally ate the Gum-Gum Devil Fruit and gained the power to stretch like rubber...at the cost of never being able to swim again! Years later, still vowing to become the king of the pirates, Luffy sets out on his adventure...one guy alone in a rowboat, in search of the legendary \"One Piece,\" said to be the greatest treasure in the world...\n<br><br>\n(Source: VIZ Media)"
+  }
+ }
+}

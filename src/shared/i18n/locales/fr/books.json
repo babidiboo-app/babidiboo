@@ -1,0 +1,29 @@
+{
+  "title": "Livres",
+  "sub": "Cherchez un livre, une BD ou un manga, puis appuyez sur la flèche pour le télécharger ou sur la liste pour choisir une copie. Ouvrez-en un pour en savoir plus.",
+  "searchLabel": "Chercher un livre, une BD ou un manga",
+  "loading": "Je cherche…",
+  "empty": "Rien trouvé pour « {{query}} ».",
+  "retry": "Réessayer",
+  "stillLooking": "Je cherche encore : d’autres livres peuvent apparaître dans un instant.",
+  "incomplete": "Il manque peut-être des livres : une partie de la recherche n’a pas répondu.",
+  "start": "Que voulez-vous lire ? Saisissez un titre ou un auteur ci-dessus.",
+  "open": "Ouvrir {{title}}",
+  "openSeries": "Ouvrir pour choisir quoi télécharger",
+  "kind": {
+    "book": "Livre",
+    "comic": "BD",
+    "manga": "Manga"
+  },
+  "authors_one": "Auteur",
+  "authors_other": "Auteurs",
+  "year": "Première parution",
+  "otherTitles": "Aussi appelé",
+  "volumeCount_one": "{{count}} tome",
+  "volumeCount_other": "{{count}} tomes",
+  "wholeSeries": "Toute la série",
+  "wholeSeriesTip": "Télécharger tous les tomes",
+  "story": "Histoire",
+  "volumes": "Tomes",
+  "volume": "Tome {{number}}"
+}

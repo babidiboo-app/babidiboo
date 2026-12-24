@@ -1,0 +1,343 @@
+{
+ "cast": [
+  {
+   "adult": false,
+   "id": 890228,
+   "media_type": "movie",
+   "title": "A Man Named Scott",
+   "original_title": "A Man Named Scott",
+   "original_language": "en",
+   "release_date": "2021-11-05",
+   "poster_path": "/sihn5PoMqS4EvVOqO5zRtPKJjns.jpg",
+   "vote_average": 7.167,
+   "vote_count": 33,
+   "popularity": 2.8009,
+   "genre_ids": [
+    99,
+    10402
+   ],
+   "character": "Self"
+  },
+  {
+   "adult": false,
+   "id": 157336,
+   "media_type": "movie",
+   "title": "Interstellar",
+   "original_title": "Interstellar",
+   "original_language": "en",
+   "release_date": "2014-11-04",
+   "poster_path": "/yQvGrMoipbRoddT0ZR8tPoR7NfX.jpg",
+   "vote_average": 8.491,
+   "vote_count": 41593,
+   "popularity": 73.1379,
+   "genre_ids": [
+    12,
+    18,
+    878
+   ],
+   "character": "Tom (15 Yrs.)"
+  },
+  {
+   "adult": false,
+   "id": 1170608,
+   "media_type": "movie",
+   "title": "Dune: Part Three",
+   "original_title": "Dune: Part Three",
+   "original_language": "en",
+   "release_date": "2026-12-15",
+   "poster_path": "/d43fvHQsIMa4kpyhKXw0haEJIvI.jpg",
+   "vote_average": 0.0,
+   "vote_count": 0,
+   "popularity": 109.9538,
+   "genre_ids": [
+    878,
+    12
+   ],
+   "character": "Paul Atreides"
+  },
+  {
+   "adult": false,
+   "id": 1317288,
+   "media_type": "movie",
+   "title": "Marty Supreme",
+   "original_title": "Marty Supreme",
+   "original_language": "en",
+   "release_date": "2025-12-19",
+   "poster_path": "/lYWEXbQgRTR4ZQleSXAgRbxAjvq.jpg",
+   "vote_average": 7.373,
+   "vote_count": 2317,
+   "popularity": 29.4182,
+   "genre_ids": [
+    18,
+    53
+   ],
+   "character": "Marty Mauser"
+  },
+  {
+   "adult": false,
+   "id": 331482,
+   "media_type": "movie",
+   "title": "Little Women",
+   "original_title": "Little Women",
+   "original_language": "en",
+   "release_date": "2019-12-25",
+   "poster_path": "/yn5ihODtZ7ofn8pDYfxCmxh8AXI.jpg",
+   "vote_average": 7.845,
+   "vote_count": 7069,
+   "popularity": 27.4835,
+   "genre_ids": [
+    18,
+    10749
+   ],
+   "character": "Laurie"
+  },
+  {
+   "adult": false,
+   "id": 438631,
+   "media_type": "movie",
+   "title": "Dune",
+   "original_title": "Dune",
+   "original_language": "en",
+   "release_date": "2021-09-15",
+   "poster_path": "/v1tRXZ4JtD2Iv6fjkPvT4GiwslV.jpg",
+   "vote_average": 7.785,
+   "vote_count": 15778,
+   "popularity": 46.2254,
+   "genre_ids": [
+    878,
+    12
+   ],
+   "character": "Paul Atreides"
+  },
+  {
+   "adult": false,
+   "id": 693134,
+   "media_type": "movie",
+   "title": "Dune: Part Two",
+   "original_title": "Dune: Part Two",
+   "original_language": "en",
+   "release_date": "2024-02-27",
+   "poster_path": "/6izwz7rsy95ARzTR3poZ8H6c5pp.jpg",
+   "vote_average": 8.142,
+   "vote_count": 8798,
+   "popularity": 61.0291,
+   "genre_ids": [
+    878,
+    12
+   ],
+   "character": "Paul Atreides"
+  },
+  {
+   "adult": false,
+   "id": 787699,
+   "media_type": "movie",
+   "title": "Wonka",
+   "original_title": "Wonka",
+   "original_language": "en",
+   "release_date": "2023-12-06",
+   "poster_path": "/qhb1qOilapbapxWQn9jtRCMwXJF.jpg",
+   "vote_average": 7.032,
+   "vote_count": 4605,
+   "popularity": 16.5983,
+   "genre_ids": [
+    35,
+    10751,
+    14
+   ],
+   "character": "Willy Wonka"
+  },
+  {
+   "adult": false,
+   "id": 1525240,
+   "media_type": "movie",
+   "title": "High Side",
+   "original_title": "High Side",
+   "original_language": "en",
+   "release_date": "",
+   "poster_path": null,
+   "vote_average": 0.0,
+   "vote_count": 0,
+   "popularity": 0.8496,
+   "genre_ids": [
+    80,
+    53
+   ],
+   "character": "Billy"
+  },
+  {
+   "adult": false,
+   "id": 1667,
+   "media_type": "tv",
+   "name": "Saturday Night Live",
+   "original_name": "Saturday Night Live",
+   "original_language": "en",
+   "first_air_date": "1975-10-11",
+   "poster_path": "/s1cZBqbMwAF3w8S3Yo0j5nr2Yuo.jpg",
+   "vote_average": 6.869,
+   "vote_count": 541,
+   "popularity": 151.4982,
+   "genre_ids": [
+    35,
+    10763
+   ],
+   "character": "Self - Host",
+   "episode_count": 2
+  },
+  {
+   "adult": false,
+   "id": 1407,
+   "media_type": "tv",
+   "name": "Homeland",
+   "original_name": "Homeland",
+   "original_language": "en",
+   "first_air_date": "2011-10-02",
+   "poster_path": "/6GAvS2e6VIRsms9FpVt33PsCoEW.jpg",
+   "vote_average": 7.593,
+   "vote_count": 2750,
+   "popularity": 114.5487,
+   "genre_ids": [
+    18,
+    10768,
+    80
+   ],
+   "character": "Finn Walden",
+   "episode_count": 8
+  },
+  {
+   "adult": false,
+   "id": 549,
+   "media_type": "tv",
+   "name": "Law & Order",
+   "original_name": "Law & Order",
+   "original_language": "en",
+   "first_air_date": "1990-09-13",
+   "poster_path": "/hmd2tEtjolLWpNLCTvXS2PO5VCi.jpg",
+   "vote_average": 7.285,
+   "vote_count": 738,
+   "popularity": 1412.7416,
+   "genre_ids": [
+    80,
+    18
+   ],
+   "character": "Eric Foley",
+   "episode_count": 1
+  },
+  {
+   "adult": false,
+   "id": 59941,
+   "media_type": "tv",
+   "name": "The Tonight Show Starring Jimmy Fallon",
+   "original_name": "The Tonight Show Starring Jimmy Fallon",
+   "original_language": "en",
+   "first_air_date": "2014-02-17",
+   "poster_path": "/1N4o5PmmqhlVDrcdJ2RlCFWbLGX.jpg",
+   "vote_average": 5.789,
+   "vote_count": 395,
+   "popularity": 403.1938,
+   "genre_ids": [
+    35,
+    10767
+   ],
+   "character": "Self - Guest",
+   "episode_count": 3
+  },
+  {
+   "adult": false,
+   "id": 1667,
+   "media_type": "tv",
+   "name": "Saturday Night Live",
+   "original_name": "Saturday Night Live",
+   "original_language": "en",
+   "first_air_date": "1975-10-11",
+   "poster_path": "/s1cZBqbMwAF3w8S3Yo0j5nr2Yuo.jpg",
+   "vote_average": 6.869,
+   "vote_count": 541,
+   "popularity": 151.4982,
+   "genre_ids": [
+    35,
+    10763
+   ],
+   "character": "Self - Cameo (uncredited)",
+   "episode_count": 1
+  },
+  {
+   "adult": false,
+   "id": 88713,
+   "media_type": "tv",
+   "name": "We Are Who We Are",
+   "original_name": "We Are Who We Are",
+   "original_language": "en",
+   "first_air_date": "2020-09-14",
+   "poster_path": "/33btSKKmjmc24hK9Vj1sRWQGfyh.jpg",
+   "vote_average": 7.7,
+   "vote_count": 394,
+   "popularity": 10.0872,
+   "genre_ids": [
+    18
+   ],
+   "character": "Passerby (uncredited)",
+   "episode_count": 1
+  },
+  {
+   "adult": false,
+   "id": 1667,
+   "media_type": "tv",
+   "name": "Saturday Night Live",
+   "original_name": "Saturday Night Live",
+   "original_language": "en",
+   "first_air_date": "1975-10-11",
+   "poster_path": "/s1cZBqbMwAF3w8S3Yo0j5nr2Yuo.jpg",
+   "vote_average": 6.869,
+   "vote_count": 541,
+   "popularity": 151.4982,
+   "genre_ids": [
+    35,
+    10763
+   ],
+   "character": "Self - Host & Musical Guest",
+   "episode_count": 1
+  }
+ ],
+ "crew": [
+  {
+   "adult": false,
+   "id": 791177,
+   "media_type": "movie",
+   "title": "Bones and All",
+   "original_title": "Bones and All",
+   "original_language": "en",
+   "release_date": "2022-11-18",
+   "poster_path": "/dBQuk2LkHjrDsSjueirPQg96GCc.jpg",
+   "vote_average": 6.986,
+   "vote_count": 1730,
+   "popularity": 11.4876,
+   "genre_ids": [
+    27,
+    10749,
+    18
+   ],
+   "job": "Producer",
+   "department": "Production"
+  },
+  {
+   "adult": false,
+   "id": 1317288,
+   "media_type": "movie",
+   "title": "Marty Supreme",
+   "original_title": "Marty Supreme",
+   "original_language": "en",
+   "release_date": "2025-12-19",
+   "poster_path": "/lYWEXbQgRTR4ZQleSXAgRbxAjvq.jpg",
+   "vote_average": 7.373,
+   "vote_count": 2317,
+   "popularity": 29.4182,
+   "genre_ids": [
+    18,
+    53
+   ],
+   "job": "Producer",
+   "department": "Production"
+  }
+ ],
+ "id": 1190668
+}

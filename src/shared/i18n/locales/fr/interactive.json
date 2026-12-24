@@ -1,0 +1,98 @@
+{
+  "title": "Choisissez une copie",
+  "sub": "Pour {{title}}. La meilleure est en haut.",
+  "subSorted": "Pour {{title}}. Tri par « {{column}} ». Le meilleur choix reste repéré.",
+  "subPending": "Pour {{title}}. D'autres copies peuvent encore arriver, l'ordre peut donc changer.",
+  "subSortedPending": "Pour {{title}}. Tri par « {{column}} ». D'autres copies peuvent encore arriver.",
+  "sortBy": "Trier par : {{column}}",
+  "loading": "Je cherche des copies…",
+  "empty": "Je n'ai trouvé aucune copie.",
+  "searchingMore": "Recherche en cours sur {{sites}}… d'autres copies peuvent apparaître.",
+  "waiting_one": "{{sites}} attend encore la vérification « je suis humain ». D'autres copies peuvent apparaître une fois qu'elle est passée.",
+  "waiting_other": "{{sites}} attendent encore leur vérification « je suis humain ». D'autres copies peuvent apparaître une fois qu'elles sont passées.",
+  "joined": "{{site}} a rejoint la recherche",
+  "joinedNothing": "{{site}} a rejoint la recherche, mais n'a rien pour celui-ci.",
+  "retry": "Réessayer",
+  "badTarget": "Je ne sais pas quoi chercher. Revenez en arrière et réessayez.",
+  "quality": "Qualité",
+  "format": "Format",
+  "formatNotStated": "Format non précisé",
+  "size": "Taille",
+  "language": "Langue",
+  "source": "Source",
+  "site": "Site",
+  "trustHeading": "Confiance",
+  "details": "Détails",
+  "download": "Télécharger cette copie",
+  "getEpisode": "Prendre l'ép. {{episode}}",
+  "getEpisodeTip": "Télécharger cette copie de l'épisode {{episode}}",
+  "aboutSize": "environ {{size}}",
+  "packSize": "pack : {{size}}",
+  "lang": {
+    "notStated": "Non précisé",
+    "probably": "sans doute {{language}}",
+    "why": {
+      "originalFilm": "le film a été tourné dans cette langue",
+      "originalShow": "la série a été tournée dans cette langue",
+      "site": "{{site}} est un site en {{language}}",
+      "multi": "MULTi veut souvent dire Français + {{original}}",
+      "dual": "Dual Audio veut souvent dire {{original}} + English"
+    },
+    "theOriginal": "la VO",
+    "lacks": "pas de {{language}}"
+  },
+  "bestMatch": "Meilleur choix",
+  "smallerFile": "même qualité vidéo, moins de place",
+  "guessTip": {
+    "high": "Notre estimation d’après la taille : le nom ne le dit pas, mais une copie de cette taille est le plus souvent du {{codec}}.",
+    "medium": "Difficile à dire : le nom ne l’indique pas, et cette taille pourrait être du {{codec}}."
+  },
+  "becomesMp3": "devient du MP3 320",
+  "fileName": "Nom du fichier :",
+  "foundOn": "Trouvé sur :",
+  "trust": {
+    "veryPopular": "Très populaire",
+    "popular": "Populaire",
+    "few": "Peu de partageurs",
+    "risky": "Risqué"
+  },
+  "sources": {
+    "torrent": "Torrent",
+    "youtubeMusic": "YouTube Music",
+    "zlibrary": "Z-Library"
+  },
+  "filters": {
+    "quality": "Qualité",
+    "spoken": "Langues parlées",
+    "must": "indispensable",
+    "any": "Toutes",
+    "uhd": "4K",
+    "original": "VO",
+    "originalUnknown": "Version originale",
+    "reset": "Revenir à mes réglages",
+    "hidden_one": "{{count}} copie de plus masquée par vos filtres",
+    "hidden_other": "{{count}} copies de plus masquées par vos filtres",
+    "allHidden_one": "Aucune copie ne correspond à ces filtres. {{count}} copie est masquée : l'afficher",
+    "allHidden_other": "Aucune copie ne correspond à ces filtres. {{count}} copies sont masquées : tout afficher",
+    "clearTip": "Affiche toutes les qualités de cette liste. Vos réglages ne changent pas.",
+    "chipTip": "Activé : les copies qui n'ont clairement pas cette langue sont masquées. Les copies qui ne disent pas leur langue restent toujours.",
+    "lacking_one": "{{count}} copie masquée : il lui manque {{languages}}.",
+    "lacking_other": "{{count}} copies masquées : il leur manque {{languages}}.",
+    "showLacking_one": "L'afficher",
+    "showLacking_other": "Les afficher",
+    "hideLacking_one": "La masquer à nouveau",
+    "hideLacking_other": "Les masquer à nouveau"
+  },
+  "fits": {
+    "fromSeason": "Du pack de la saison {{season}}",
+    "fromSeasons": "Du pack des saisons {{seasons}}",
+    "fromShow": "Du pack de la série entière",
+    "onlyEpisode": "Seul l'épisode {{episode}} est téléchargé, les autres sont ignorés.",
+    "tag": {
+      "episodes_one": "Épisode {{list}} seul",
+      "episodes_other": "Épisodes {{list}} seuls",
+      "multiForSeason": "Pack de plusieurs saisons : seule la saison {{season}} est téléchargée",
+      "seasonForShow": "Saison {{season}} seule"
+    }
+  }
+}

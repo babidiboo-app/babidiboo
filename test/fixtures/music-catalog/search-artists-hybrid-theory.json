@@ -1,0 +1,146 @@
+{
+ "artists": [
+  {
+   "id": "544cbe31-9a92-4175-a0b6-f208322d21df",
+   "name": "Hybrid Theory",
+   "score": 100,
+   "type": "Group",
+   "country": "GB",
+   "disambiguation": "UK Production Duo",
+   "area": {
+    "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+    "type": "Country",
+    "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de",
+    "name": "United Kingdom",
+    "sort-name": "United Kingdom",
+    "life-span": {
+     "ended": null
+    }
+   }
+  },
+  {
+   "id": "48a0d4d4-8f13-4e47-95ac-54dd2499f3d6",
+   "name": "Hybrid Theory",
+   "score": 96,
+   "type": "Person",
+   "country": "FR",
+   "disambiguation": "Jumpstyle & Techno DJ",
+   "area": {
+    "id": "08310658-51eb-3801-80de-5a0739207115",
+    "type": "Country",
+    "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de",
+    "name": "France",
+    "sort-name": "France",
+    "life-span": {
+     "ended": null
+    }
+   }
+  },
+  {
+   "id": "62176edd-3ced-4a3c-8238-41db07350bb6",
+   "name": "Hybrid Theory",
+   "score": 96,
+   "type": "Group",
+   "country": "US",
+   "disambiguation": "United States Linkin Park tribute",
+   "area": {
+    "id": "489ce91b-6658-3307-9877-795b68554c98",
+    "type": "Country",
+    "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de",
+    "name": "United States",
+    "sort-name": "United States",
+    "life-span": {
+     "ended": null
+    }
+   }
+  },
+  {
+   "id": "b5209f48-95cc-41b1-9692-8c0922052668",
+   "name": "Hybrid Theory",
+   "score": 96,
+   "type": "Group",
+   "country": "PT",
+   "disambiguation": "Portuguese Linkin Park tribute",
+   "area": {
+    "id": "781b0c54-3d54-362d-a941-8a617def4992",
+    "type": "Country",
+    "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de",
+    "name": "Portugal",
+    "sort-name": "Portugal",
+    "life-span": {
+     "ended": null
+    }
+   }
+  },
+  {
+   "id": "37cbb2d1-a478-41d0-a3ce-0be858ba691c",
+   "name": "Projekt: Hybrid Theory",
+   "score": 83,
+   "type": "Group",
+   "country": "US",
+   "area": {
+    "id": "489ce91b-6658-3307-9877-795b68554c98",
+    "type": "Country",
+    "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de",
+    "name": "United States",
+    "sort-name": "United States",
+    "life-span": {
+     "ended": null
+    }
+   }
+  },
+  {
+   "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+   "name": "Linkin Park",
+   "score": 72,
+   "type": "Group",
+   "country": "US",
+   "disambiguation": "American rock band",
+   "area": {
+    "id": "489ce91b-6658-3307-9877-795b68554c98",
+    "type": "Country",
+    "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de",
+    "name": "United States",
+    "sort-name": "United States",
+    "life-span": {
+     "ended": null
+    }
+   }
+  },
+  {
+   "id": "9f2524e1-cda1-4304-941e-ebb448d32a16",
+   "name": "Hybrid",
+   "score": 56,
+   "type": "Group",
+   "country": "GB",
+   "disambiguation": "progressive breakbeat group from Swansea, South Wales",
+   "area": {
+    "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+    "type": "Country",
+    "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de",
+    "name": "United Kingdom",
+    "sort-name": "United Kingdom",
+    "life-span": {
+     "ended": null
+    }
+   }
+  },
+  {
+   "id": "e96da474-8dc5-4608-a5ff-43c15efd900a",
+   "name": "Hybrid",
+   "score": 46,
+   "type": "Person",
+   "disambiguation": "Ben Watts; Zenon Records; Psytrance; Australia",
+   "area": {
+    "id": "b4e9352c-8edf-4911-8fa3-e852afa30501",
+    "type": "City",
+    "type-id": "6fd8f29a-3d0a-32fc-980d-ea697b69da78",
+    "name": "Melbourne",
+    "sort-name": "Melbourne",
+    "life-span": {
+     "ended": null
+    }
+   }
+  }
+ ]
+}

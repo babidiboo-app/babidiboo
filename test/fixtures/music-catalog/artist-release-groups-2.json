@@ -1,0 +1,23 @@
+{
+  "release-group-count": 6,
+  "release-group-offset": 4,
+  "release-groups": [
+    {
+      "id": "11111111-0000-4000-8000-000000000005",
+      "title": "Greatest Hits",
+      "primary-type": "Album",
+      "secondary-types": [
+        "Compilation"
+      ],
+      "first-release-date": "2010-01-01"
+    },
+    {
+      "id": "11111111-0000-4000-8000-000000000006",
+      "title": "Rare Demo",
+      "primary-type": "EP",
+      "secondary-types": [
+        "Demo"
+      ]
+    }
+  ]
+}

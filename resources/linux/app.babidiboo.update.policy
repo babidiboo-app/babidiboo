@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!--
+  The password window for installing a babidiboo update (deb, rpm and pacman packages). The packages
+  install this file in /usr/share/polkit-1/actions (fpm in electron-builder.yml), so the package
+  manager adds, replaces and removes it with the app. pkexec matches the action by the program it
+  runs: exec.path is install-update.sh as the packages install it (UPDATE_HELPER_PATH in
+  src/main/services/updater/plan.ts). The administrator password is asked every time.
+-->
+<policyconfig>
+  <vendor>babidiboo</vendor>
+  <action id="app.babidiboo.update">
+    <description>Install a babidiboo update</description>
+    <description xml:lang="fr">Installer une mise à jour de babidiboo</description>
+    <description xml:lang="de">Ein Update von babidiboo installieren</description>
+    <description xml:lang="nl">Een update van babidiboo installeren</description>
+    <message>babidiboo wants to install its update</message>
+    <message xml:lang="fr">babidiboo veut installer sa mise à jour</message>
+    <message xml:lang="de">babidiboo möchte sein Update installieren</message>
+    <message xml:lang="nl">babidiboo wil zijn update installeren</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/opt/babidiboo/resources/install-update.sh</annotate>
+  </action>
+</policyconfig>

@@ -1,0 +1,60 @@
+{
+  "title": "Welkom bij babidiboo",
+  "sub": "Nog een paar vragen en je bent klaar. Bij elke stap staat al een goed antwoord klaar: Volgende is genoeg.",
+  "back": "Terug",
+  "next": "Volgende",
+  "done": "Klaar",
+  "progress": "Stap {{n}} van {{total}}",
+  "needKey": "Plak je sleutel en druk op Controleren om verder te gaan, of kies Direct via torrent.",
+  "steps": {
+    "language": {
+      "title": "Taal",
+      "sub": "In welke taal wil je de app gebruiken?"
+    },
+    "folders": {
+      "title": "Mappen",
+      "sub": "Waar moeten je films, series, muziek en boeken worden opgeslagen?"
+    },
+    "method": {
+      "title": "Hoe downloaden",
+      "sub": "Torrents werken meteen, zonder account waar dan ook. Een debrid-dienst is een betaald alternatief dat voor je downloadt, zodat je geen VPN nodig hebt."
+    },
+    "sites": {
+      "title": "Sites",
+      "sub": "babidiboo zoekt voor je op meerdere sites. Neem de onze of kies je eigen sites."
+    },
+    "trackers": {
+      "title": "Sites voor wat je kijkt",
+      "sub": "Niet verplicht. Een paar extra sites voor films in jouw taal, of voor één soort inhoud die je vaak kijkt. Past er niets, druk dan gewoon op Volgende."
+    },
+    "video": {
+      "title": "Videokwaliteit",
+      "sub": "Auto, de download met één klik, kiest met deze keuzes de beste versie voor je."
+    },
+    "resolution": {
+      "title": "Videoresolutie",
+      "sub": "Hoe scherp films en series eruitzien. Hoger is scherper, maar neemt meer ruimte in beslag. 1080p is een mooie middenweg."
+    },
+    "audio": {
+      "title": "Gesproken talen",
+      "sub": "In welke talen wil je je films en series horen? De meeste mensen houden de originele taal. Je kunt er meer toevoegen en dit altijd wijzigen in Instellingen › Talen."
+    },
+    "music": {
+      "title": "Muziekkwaliteit",
+      "sub": "De standaardinstellingen zijn voor de meeste mensen goed."
+    },
+    "extras": {
+      "title": "Extra's",
+      "sub": "Niet verplicht. Je mag dit overslaan."
+    },
+    "start": {
+      "title": "Starten",
+      "sub": "Nog één ding. Daarna kun je beginnen."
+    }
+  },
+  "noSites": "Zonder sites vindt de zoekopdracht niets.",
+  "noSitesBack": "Sites kiezen",
+  "noSitesGo": "Doorgaan zonder sites",
+  "trackerPending": "Nog niet toegevoegd: {{names}}. Controleer eerst je gegevens.",
+  "trackerSkip": "Verder zonder"
+}

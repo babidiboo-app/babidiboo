@@ -1,0 +1,532 @@
+{
+  "title": "Einstellungen",
+  "sub": "Alles ist optional. Die Standardwerte funktionieren schon.",
+  "tabs": {
+    "general": "Allgemein",
+    "languages": "Sprachen",
+    "download": "Herunterladen",
+    "updates": "Updates"
+  },
+  "cancel": "Abbrechen",
+  "optional": "Optional",
+  "guideCode": "(öffnet sich im Browser)",
+  "howto": {
+    "button": "Ich weiß nicht, was ich tun soll",
+    "stepsTitle": "Was du tun musst",
+    "ok": "Verstanden",
+    "alldebrid": {
+      "title": "So bekommst du einen AllDebrid-Schlüssel",
+      "intro": "AllDebrid ist ein bezahlter Dienst, ein paar Euro im Monat. Er lädt Filme und Serien auf seinen eigenen Computern herunter, und babidiboo holt sie dann dort ab. Damit babidiboo sich damit verbinden kann, braucht es einen Schlüssel: einen langen Code, mit dem die App dein Konto nutzen darf.",
+      "s1": "Öffne alldebrid.com in deinem Browser (der erste Button unten macht das).",
+      "s2": "Erstell ein Konto: Wähl einen Benutzernamen und ein Passwort und bestätige deine E-Mail-Adresse.",
+      "s3": "Kauf ein Premium-Abo. Der Schlüssel funktioniert nur, solange dein Konto Premium ist.",
+      "s4": "Öffne die Seite mit den API-Schlüsseln (der zweite Button unten). Gib einen Namen ein, zum Beispiel babidiboo, und erstelle den Schlüssel.",
+      "s5": "Kopiere den Schlüssel, füge ihn in babidiboo ins Feld „Dein Schlüssel“ ein und drück auf „Prüfen“.",
+      "links": {
+        "site": "alldebrid.com öffnen",
+        "key": "Seite mit den API-Schlüsseln öffnen"
+      }
+    },
+    "realdebrid": {
+      "title": "So bekommst du einen Real-Debrid-Schlüssel",
+      "intro": "Real-Debrid ist ein bezahlter Dienst, ein paar Euro im Monat. Er lädt Filme und Serien auf seinen eigenen Computern herunter, und babidiboo holt sie dann dort ab. Damit babidiboo sich damit verbinden kann, braucht es einen Schlüssel: einen langen Code, mit dem die App dein Konto nutzen darf.",
+      "s1": "Öffne real-debrid.com in deinem Browser (der erste Button unten macht das).",
+      "s2": "Erstell ein Konto: Wähl einen Benutzernamen und ein Passwort und bestätige deine E-Mail-Adresse.",
+      "s3": "Kauf ein Premium-Abo. Der Schlüssel funktioniert nur, solange dein Konto Premium ist.",
+      "s4": "Öffne die Seite mit dem API-Token (der zweite Button unten). Dort steht dein Schlüssel als dein privater API-Token.",
+      "s5": "Kopiere ihn, füge ihn in babidiboo ins Feld „Dein Schlüssel“ ein und drück auf „Prüfen“.",
+      "links": {
+        "site": "real-debrid.com öffnen",
+        "key": "Seite mit dem API-Token öffnen"
+      }
+    },
+    "tmdbKey": {
+      "title": "So bekommst du einen TMDB-Schlüssel",
+      "intro": "TMDB ist die kostenlose Film- und Seriendatenbank, die babidiboo für Titel, Poster und Details nutzt. babidiboo funktioniert auch ohne eigenen Schlüssel; mit einem geht die Suche schneller. Der Schlüssel ist kostenlos.",
+      "s1": "Erstell ein kostenloses Konto auf themoviedb.org (der erste Button unten) und bestätige dann deine E-Mail-Adresse.",
+      "s2": "Melde dich an und öffne die API-Seite in deinen Einstellungen (der zweite Button unten). Beantrage einen Schlüssel, wähl die private Nutzung und füll das kurze Formular aus.",
+      "s3": "Kopiere den API-Schlüssel oder das längere API-Lesezugriffstoken. Beides funktioniert.",
+      "s4": "Füge ihn in babidiboo ins Feld „TMDB-Schlüssel“ ein. In den Einstellungen drückst du daneben auf „Speichern“; bei der Einrichtung wird er gespeichert, wenn du fertig bist.",
+      "links": {
+        "site": "TMDB-Konto erstellen",
+        "key": "TMDB-API-Seite öffnen"
+      }
+    },
+    "fanartKey": {
+      "title": "So bekommst du einen Fanart.tv-Schlüssel",
+      "intro": "Fanart.tv teilt Bilder von Künstlern, die Fans gemacht haben. babidiboo funktioniert auch ohne eigenen Schlüssel; mit einem zeigt es diese Bilder unter Musik. Der Schlüssel ist kostenlos.",
+      "s1": "Erstell ein kostenloses Konto auf fanart.tv (der erste Button unten) oder melde dich an.",
+      "s2": "Öffne die Seite „Get an API key“ (der zweite Button unten) und erstelle deinen persönlichen Schlüssel.",
+      "s3": "Kopiere den Schlüssel und füge ihn in babidiboo ins Feld „Fanart.tv-Schlüssel“ ein. In den Einstellungen drückst du daneben auf „Speichern“; bei der Einrichtung wird er gespeichert, wenn du fertig bist.",
+      "links": {
+        "site": "fanart.tv öffnen",
+        "key": "Schlüsselseite öffnen"
+      }
+    },
+    "c411": {
+      "title": "So fügst du C411 hinzu",
+      "intro": "C411 ist eine private französische Seite: Nur Mitglieder können dort suchen und herunterladen, deshalb nutzt babidiboo dein eigenes Konto. Kein Konto? Lass sie weg, die anderen Seiten funktionieren trotzdem.",
+      "s1": "Öffne c411.org (der erste Button unten). Wenn du noch kein Konto hast, registriere dich dort. Wenn die Registrierung geschlossen ist, brauchst du eine Einladung von einem Mitglied.",
+      "s2": "Melde dich an und öffne die API-Seite deines Kontos, die „Intégrations API“ heißt (der zweite Button unten).",
+      "s3": "Kopiere dort deinen API-Schlüssel oder erstelle einen neuen.",
+      "s4": "Füge ihn in babidiboo ins Feld für den API-Schlüssel ein und drück auf „Prüfen und speichern“.",
+      "note": "Private Seiten erwarten, dass du weitergibst, was du herunterlädst. Lass „Teilen“ in den Einstellungen von babidiboo eingeschaltet, damit dein Konto einen guten Stand behält.",
+      "links": {
+        "site": "c411.org öffnen",
+        "key": "C411-API-Seite öffnen"
+      }
+    },
+    "zlibrary": {
+      "title": "So bekommst du ein Z-Library-Konto",
+      "intro": "Z-Library ist eine sehr große Bücherei. babidiboo kann dort ohne Konto etwa 10 kostenlose Bücher am Tag herunterladen. Mit einem eigenen kostenlosen Konto geht es weiter, wenn die aufgebraucht sind.",
+      "s1": "Öffne die Website von Z-Library (der Button unten).",
+      "s2": "Nutze dort den Link zum Registrieren und erstell ein Konto mit deiner E-Mail-Adresse und einem Passwort.",
+      "s3": "Wenn Z-Library dir einen Code per E-Mail schickt, gib ihn auf der Website ein.",
+      "s4": "Komm hierher zurück, gib dieselbe E-Mail-Adresse und dasselbe Passwort ein und drück auf „Anmelden“.",
+      "note": "In manchen Ländern lässt sich die Website nicht im Browser öffnen. Du kannst das weglassen: Bücher werden auch ohne Konto heruntergeladen.",
+      "links": {
+        "site": "Z-Library öffnen"
+      }
+    },
+    "site": {
+      "title": "So fügst du {{name}} hinzu",
+      "intro": "{{name}} ist eine private Seite: Nur Mitglieder können dort suchen und herunterladen, deshalb braucht babidiboo die Zugangsdaten deines eigenen Kontos. Kein Konto? Lass sie weg, die anderen Seiten funktionieren trotzdem.",
+      "s1": "Öffne die Website von {{name}} in deinem Browser. Such nach dem Namen, wenn du die Adresse nicht kennst.",
+      "s2": "Erstell dort ein Konto. Viele private Seiten nehmen neue Mitglieder nur zu bestimmten Zeiten auf oder mit einer Einladung von einem Mitglied.",
+      "s3": "Melde dich an und öffne dein Profil oder deine Kontoeinstellungen. Such nach einer Seite namens API, Sicherheit oder Passkey.",
+      "s4": "Kopiere, was die Felder in babidiboo verlangen, zum Beispiel deinen Benutzernamen und dein Passwort oder einen API-Schlüssel, und füge alles ins passende Feld ein.",
+      "s5": "Drück auf „Prüfen und speichern“. babidiboo fügt die Seite nur hinzu, wenn die Daten funktionieren.",
+      "note": "Private Seiten erwarten, dass du weitergibst, was du herunterlädst. Lass „Teilen“ in den Einstellungen von babidiboo eingeschaltet, damit dein Konto einen guten Stand behält."
+    }
+  },
+  "language": {
+    "title": "App-Sprache",
+    "help": "Die Sprache, in der babidiboo selbst geschrieben ist.",
+    "pickText": "Wähl die Sprache der App. Ein Klick genügt.",
+    "current": "Aktuelle Sprache"
+  },
+  "languages": {
+    "spoken": {
+      "title": "Gesprochene Sprachen, nach denen gesucht wird",
+      "help": "Wenn du Auto drückst, sucht babidiboo nach Kopien mit diesen gesprochenen Sprachen. Für einen einzelnen Download kannst du sie in dem Fenster ändern, das sich dann öffnet."
+    },
+    "subtitles": {
+      "title": "Untertitel, nach denen gesucht wird",
+      "help": "babidiboo bevorzugt Kopien, die diese Untertitel schon enthalten. Sie blockieren nie eine Suche: Eine Kopie ohne sie kann trotzdem genommen werden, und du erfährst es vorher.",
+      "none": "Keine Untertitel gewünscht. Kopien werden nur nach ihren gesprochenen Sprachen gewählt."
+    },
+    "table": {
+      "language": "Sprache",
+      "inFile": "In der Datei"
+    },
+    "playsFirst": "Läuft zuerst",
+    "must": "Muss sein",
+    "nice": "Wäre schön",
+    "original": "Originalsprache",
+    "originalSub": "die, in der er gemacht wurde",
+    "originalTag": "Original",
+    "origShort": "OV",
+    "playsFirstLabel": "{{language}} läuft zuerst",
+    "needLabel": "Wie wichtig {{language}} ist",
+    "remove": "{{language}} entfernen",
+    "addSpoken": "Gesprochene Sprache hinzufügen",
+    "addSubtitles": "Untertitel hinzufügen",
+    "legend": {
+      "playsFirstText": "die Sprache, mit der dein Player startet. Genau eine.",
+      "mustText": "Auto nimmt nie eine Kopie ohne sie.",
+      "niceText": "Auto bevorzugt Kopien mit ihr, nimmt aber eine ohne sie, wenn nichts Besseres auftaucht."
+    },
+    "ask": {
+      "title": "Vor jeder Auto-Suche",
+      "label": "Fragen, welche Sprachen, schon ausgefüllt mit den Einstellungen in diesem Tab",
+      "tip": "Das Sprachenfenster jedes Mal zeigen, wenn du Auto drückst",
+      "help": "Aus: Auto nutzt die Einstellungen in diesem Tab, ohne zu fragen."
+    },
+    "extra": {
+      "title": "Wenn ein Download weitere Sprachen enthält",
+      "ask": "Mich fragen, was bleibt",
+      "askSub": "Ein Fenster öffnet sich, nur die gewünschten Sprachen sind angehakt. Hakst du eine ab, wird sie aus der Datei entfernt. Das Bild wird nie angefasst.",
+      "never": "Dateien so lassen, wie sie sind",
+      "neverSub": "Es wird nie etwas entfernt."
+    }
+  },
+  "titles": {
+    "title": "Titel und Poster",
+    "original": "In der Originalsprache (empfohlen)",
+    "originalSub": "Filme und Serien behalten ihren Originaltitel und ihr Original-Poster. Wird die Originalsprache in einer anderen Schrift geschrieben, bekommst du stattdessen deine Sprache. Die Handlung und alles andere bleibt in deiner Sprache.",
+    "ui": "Alles in meiner Sprache",
+    "uiSub": "Titel und Poster erscheinen in der Sprache der App."
+  },
+  "folders": {
+    "title": "Ordner",
+    "movies": "Filme",
+    "tv": "Serien",
+    "music": "Musik",
+    "books": "Bücher",
+    "change": "Ändern",
+    "changeLabel": "Ordner „{{kind}}“ ändern"
+  },
+  "download": {
+    "title": "So lädst du herunter",
+    "debrid": {
+      "title": "Ein Debrid-Dienst",
+      "sub": "AllDebrid oder Real-Debrid: bezahlte Dienste, die für dich herunterladen und teilen. Du brauchst kein VPN."
+    },
+    "which": "Welcher Dienst?",
+    "services": {
+      "realdebrid": "Real-Debrid",
+      "alldebrid": "AllDebrid"
+    },
+    "key": "Dein Schlüssel",
+    "keyPlaceholder": "Hier einfügen",
+    "keySaved": "Schlüssel gespeichert",
+    "keyChecked": "Schlüssel geprüft",
+    "check": "Prüfen",
+    "checking": "Ich prüfe…",
+    "connected": "Verbunden mit {{service}} als {{user}}, Premium bis {{date}}",
+    "connectedNoEnd": "Verbunden mit {{service}} als {{user}}, Premium ohne Enddatum",
+    "fail": {
+      "badKey": "Dieser Schlüssel hat nicht funktioniert. Versuch es noch einmal.",
+      "expired": "Dein Abo bei {{service}} ist abgelaufen.",
+      "network": "Ich konnte {{service}} nicht erreichen. Prüf deine Verbindung und versuch es noch einmal.",
+      "error": "Ich konnte diesen Schlüssel nicht prüfen. Versuch es noch einmal."
+    },
+    "torrent": {
+      "title": "Direkt per Torrent",
+      "sub": "Lädt direkt von anderen Leuten herunter. Funktioniert ohne Dienst.",
+      "vpn": "Wir empfehlen ein VPN, wenn du auf diese Weise herunterlädst.",
+      "vpnWarning": "Warne mich, wenn ich kein VPN zu nutzen scheine"
+    },
+    "why": {
+      "button": "Wozu brauche ich das?",
+      "title": "Warum ein Debrid-Dienst oder ein VPN?",
+      "intro": "babidiboo findet Filme, Serien und Musik, die Menschen über BitTorrent miteinander teilen. Wenn dein Computer so herunterlädt, schickt er auch Teile der Datei an alle anderen, die sie herunterladen, und jeder von ihnen kann deine Internetadresse sehen.",
+      "risk": "Das ist wichtig, weil Firmen im Auftrag von Film- und Musikstudios sich an diesen Downloads beteiligen und die Adressen notieren, die sie sehen. Dein Internetanbieter kann dir dann ein Warnschreiben schicken, und in manchen Ländern droht eine Strafe.",
+      "debridTitle": "Ein Debrid-Dienst",
+      "debrid": "Ein bezahlter Dienst, ein paar Euro im Monat, der die Datei auf seinen eigenen Computern herunterlädt und sie dir dann wie einen normalen Download von einer Website gibt. Niemand sieht deine Adresse und du teilst nichts. Beliebte Titel sind oft sofort bereit und kommen mit der vollen Geschwindigkeit deiner Verbindung. Du brauchst kein VPN.",
+      "vpnTitle": "Oder direkt herunterladen, mit einem VPN",
+      "vpn": "Ein VPN ist eine App, die deine echte Internetadresse hinter einer eigenen versteckt. Damit kannst du Torrents direkt herunterladen, ohne weiteren Dienst. Dein Computer teilt trotzdem mit anderen, und ein Titel, den wenige teilen, kann langsam sein oder nie starten.",
+      "ok": "Verstanden"
+    }
+  },
+  "seeding": {
+    "title": "Teilen",
+    "help": "Dateien nach dem Herunterladen an andere weitergeben.",
+    "default": {
+      "title": "Standard",
+      "sub": "Bis zur üblichen Grenze weiter teilen."
+    },
+    "forever": {
+      "title": "Dauerhaft teilen",
+      "sub": "Weiter teilen, solange die Datei in ihrem Ordner liegt."
+    },
+    "off": {
+      "title": "Aus",
+      "sub": "Nicht weiter teilen."
+    },
+    "warnTitle": "Teilen ausschalten?",
+    "warnText": "Manche Seiten, zum Beispiel C411, können dich sperren, wenn du herunterlädst, ohne zu teilen. Dein Konto dort könnte gesperrt werden.",
+    "keep": "Weiter teilen",
+    "turnOff": "Trotzdem ausschalten"
+  },
+  "sites": {
+    "title": "Seiten",
+    "recommended": "Unsere empfohlenen Seiten nutzen",
+    "recommendedOn": "Die empfohlenen Seiten sind eingeschaltet.",
+    "languagesHelp": "Für Filme und Serien in deiner Sprache schlagen wir ein paar zusätzliche Seiten vor. Klick auf deine Sprache, um sie zu sehen.",
+    "savedPlaceholder": "Gespeichert",
+    "what": {
+      "button": "Was ist das?",
+      "title": "Was sind das für Seiten?",
+      "intro": "babidiboo lädt Filme, Serien und Musik per Torrent herunter. Ein Torrent ist eine Datei, die viele Leute gleichzeitig teilen: Dein Computer holt sich kleine Stücke von allen, die sie haben, und setzt sie wieder zusammen.",
+      "sites": "Um diese Torrents zu finden, sucht babidiboo auf Websites, die sie auflisten, wie ein Katalog. Es sucht schon auf mehreren großen, also ist nichts auf dieser Seite nötig, damit es funktioniert.",
+      "languageTitle": "Seiten in deiner Sprache",
+      "language": "Die großen Seiten listen vor allem Filme und Serien auf Englisch. Manche Seiten konzentrieren sich auf eine Sprache, zum Beispiel Französisch, und haben oft die Fassung, die in dieser Sprache synchronisiert oder untertitelt ist. Füg eine hinzu, wenn du viel in deiner eigenen Sprache schaust.",
+      "accountTitle": "Seiten, die ein Konto brauchen",
+      "account": "Manche dieser Seiten sind privat: Nur ihre Mitglieder können sie nutzen. Um eine hinzuzufügen, brauchst du dort ein Konto, und babidiboo fragt nach deinen Zugangsdaten, damit es mit deinem Konto suchen kann. Neben den Feldern erklärt ein Button Schritt für Schritt, wie du sie bekommst.",
+      "contentTitle": "Seiten für eine bestimmte Art von Inhalt",
+      "content": "Andere Seiten sind auf eine Art von Inhalt spezialisiert, zum Beispiel japanische Anime. Sie brauchen kein Konto: Hak eine an, und sie ist hinzugefügt. babidiboo fragt sie nur, wenn du nach dieser Art von Inhalt suchst.",
+      "skipTitle": "Unsicher?",
+      "skip": "Überspring es. Alles funktioniert ohne diese Seiten, und du kannst sie jederzeit in den Einstellungen unter Seiten hinzufügen.",
+      "ok": "Verstanden"
+    },
+    "searchLabel": "Seiten durchsuchen",
+    "noResults": "Keine Seite gefunden.",
+    "recommendedTag": "Empfohlen",
+    "recommendedList": "Dabei: {{names}}. Passt für die meisten.",
+    "own": "Meine eigenen Seiten wählen",
+    "ownSub": "Such dir aus der ganzen Liste aus, was du willst. Durchsuchen, filtern, anhaken.",
+    "pickTitle": "Eigene Seiten wählen",
+    "pickHelp": "Hak die Seiten an, auf denen babidiboo suchen soll. Nimm den Haken raus, um eine Seite nicht mehr zu nutzen.",
+    "accountTag": "Konto nötig",
+    "listLabel": "Seiten",
+    "loading": "Liste der Seiten wird geladen…",
+    "shown": "Angezeigte Seiten: {{count}}. Angehakt: {{chosen}}.",
+    "filterMedia": "Was sie hat",
+    "mediaAll": "Alles",
+    "filterLanguage": "Sprache",
+    "languageAll": "Jede Sprache",
+    "filterAccess": "Konto",
+    "accessAll": "Jedes Konto",
+    "accessOpen": "Ohne Konto",
+    "accessAccount": "Konto nötig",
+    "media": {
+      "movie": "Filme",
+      "tv": "Serien",
+      "music": "Musik",
+      "book": "Bücher"
+    },
+    "accountIntro": "{{name}} braucht ein Konto. Gib deine Daten ein; die Seite wird nur hinzugefügt, wenn sie stimmen.",
+    "optionalField": "{{label}} (optional)",
+    "fillAll": "Füll alle Felder für {{name}} aus.",
+    "checkSave": "Prüfen und speichern",
+    "checking": "Wird geprüft…",
+    "checkRefused": "{{name}} hat diese Daten nicht akzeptiert. Prüf sie und versuch es nochmal.",
+    "checkPending": "{{name}} verlangt eine Prüfung. Mach sie im Fenster, das sich geöffnet hat, und tippe dann nochmal auf Prüfen und speichern.",
+    "unsupported": "{{name}} funktioniert noch nicht mit babidiboo.",
+    "showTrackers": "Seiten zeigen",
+    "hideTrackers": "Seiten ausblenden",
+    "trackersHelp": "Für diese Seiten brauchst du ein Konto. Hak eine an und gib deine Zugangsdaten ein.",
+    "trackersLabel": "Seiten auf {{language}}",
+    "languagesTitle": "Deine Sprache",
+    "trackerPending": "Noch nicht hinzugefügt: {{names}}. Prüf zuerst deine Zugangsdaten.",
+    "trackerLeaveOut": "Nicht hinzufügen",
+    "trackerAbout": {
+      "c411": "Französische Seite für Filme, Serien und Musik. Nur für Mitglieder.",
+      "nyaasi": "Die größte Seite für japanische Anime, oft mit japanischem Originalton und Untertiteln."
+    },
+    "contentsTitle": "Was du schaust oder hörst",
+    "contentsHelp": "Seiten, die sich auf eine Art von Inhalt spezialisieren. Klick auf eine, um ihre Seiten zu sehen.",
+    "contentHelp": "Kein Konto nötig. Hak eine Seite an, um sie hinzuzufügen.",
+    "addedShow_one": "{{count}} hinzugefügt · Seiten zeigen",
+    "addedShow_other": "{{count}} hinzugefügt · Seiten zeigen",
+    "contentsLabel": "Seiten für {{kind}}",
+    "contents": {
+      "anime": "Anime"
+    },
+    "contentAsked": {
+      "anime": "Wird nur bei japanischer Animation gefragt."
+    }
+  },
+  "quality": {
+    "title": "Qualität",
+    "video": "Video",
+    "defaults": "Standardwerte nutzen",
+    "defaultsSub": "Passt für die meisten.",
+    "customize": "Anpassen",
+    "codec": "Videoformat",
+    "codecs": {
+      "compatibility": {
+        "name": "Nur Kompatibilität (H.264)",
+        "sub": "Läuft auf fast jedem Fernseher, Computer und Handy. Kopien im neueren Format (HEVC) werden nie gewählt."
+      },
+      "storage": {
+        "name": "Nur Speichereffizienz (HEVC)",
+        "sub": "Gleiche Videoqualität mit viel weniger Platz dank eines neueren Formats (HEVC). Das ältere, verbreitetere Format (H.264) wird nie gewählt. Ein paar ältere Fernseher, Computer und Handys können HEVC nicht abspielen."
+      },
+      "default": {
+        "name": "Standard (H.264 bevorzugt)",
+        "sub": "Wählt zuerst das verbreitete Format (H.264) und das neuere, platzsparende (HEVC) nur, wenn keine H.264-Kopie passt."
+      },
+      "preferStorage": {
+        "name": "Speichereffizienz bevorzugt (HEVC)",
+        "sub": "Wählt zuerst das neuere, platzsparende Format (HEVC), für dieselbe Videoqualität mit weniger Platz, und das verbreitete (H.264), wenn keine HEVC-Kopie passt."
+      }
+    },
+    "videoLossless": "Verlustfrei zulassen (sehr große Dateien)",
+    "losslessSub": "Exakte Kopien der Disc, bei denen nichts entfernt wurde. Den Unterschied siehst du kaum. Aus, solange du es nicht ankreuzt.",
+    "picks": "Videoauflösung",
+    "movies": "Filme",
+    "tv": "Serien",
+    "res": {
+      "480p": "480p (SD)",
+      "720p": "720p (HD)",
+      "1080p": "1080p (Full HD)",
+      "2160p": "4K (Ultra HD)"
+    },
+    "unsure": {
+      "title": "Wenn eine Kopie ihr Videoformat nicht verrät",
+      "label": "Wenn eine Kopie ihr Videoformat nicht verrät",
+      "ask": "Jedes Mal fragen",
+      "askSub": "Du bekommst eine Auswahl, wenn die beste Kopie nicht verrät, welches Videoformat sie nutzt.",
+      "confirmed": "Immer eine Kopie nehmen, die ihr Format verrät",
+      "confirmedSub": "Manchmal nicht die allerbeste, aber du weißt, was du bekommst. Verrät keine ihr Format, findet Auto nichts.",
+      "best": "Immer die beste Kopie nehmen",
+      "bestSub": "Auch wenn ihr Format nur geschätzt ist. Sie läuft vielleicht nicht auf jedem Gerät."
+    },
+    "music": "Musik",
+    "musicDefaultsSub": "Gute Qualität, für dich ausgesucht.",
+    "musicFirst": "Woher die Musik zuerst kommt",
+    "musicFirstTorrent": "Zuerst geteilte Versionen",
+    "musicFirstTorrentSub": "MP3 320 in hoher Qualität, von anderen Leuten geteilt. YouTube Music nur, wenn keine gefunden wird.",
+    "musicFirstYoutube": "Zuerst YouTube Music",
+    "musicFirstYoutubeSub": "Oft schneller. Geteilte Versionen nur, wenn YouTube Music es nicht hat.",
+    "musicLossless": "Verlustfrei zulassen (FLAC)",
+    "musicLosslessSub": "Musik, bei der nichts entfernt wurde. Die Dateien sind deutlich größer. Aus, solange du es nicht ankreuzt.",
+    "rankHelp": "Setz deine liebste Art nach oben. MP3 320 hat hohe Qualität und läuft überall. FLAC-Versionen werden zu MP3 320, solange du verlustfrei nicht zulässt.",
+    "rankHelpLossless": "Setz deine liebste Art nach oben. FLAC ist erlaubt.",
+    "sources": {
+      "youtubeMusic": "YouTube Music",
+      "mp3_320": "MP3 320",
+      "flac": "FLAC (verlustfrei)"
+    },
+    "moveUp": "{{source}} nach oben",
+    "moveDown": "{{source}} nach unten",
+    "autoHelp": "Auto, der Download mit einem Klick, wählt mit diesen Einstellungen die beste Version aus. Mit „Selbst wählen“ suchst du dir selbst eine Version aus."
+  },
+  "extras": {
+    "title": "Extras",
+    "help": "Mit eigenen Schlüsseln von den Websites TMDB und Fanart.tv wird die Suche schneller und die Poster werden schöner. Beide kannst du auch weglassen.",
+    "placeholder": "Hier einfügen",
+    "keySaved": "Schlüssel gespeichert",
+    "save": "Speichern",
+    "saveLabel": "{{name}} speichern",
+    "remove": "Entfernen",
+    "removeLabel": "{{name}} entfernen",
+    "tooLong": "Dieser {{name}} ist zu lang, um richtig zu sein.",
+    "tmdbKey": {
+      "label": "TMDB-Schlüssel"
+    },
+    "fanartKey": {
+      "label": "Fanart.tv-Schlüssel"
+    }
+  },
+  "start": {
+    "title": "Start",
+    "label": "babidiboo beim Anmelden starten"
+  },
+  "messages": {
+    "title": "Nachrichten",
+    "label": "Nachrichtenleiste unten anzeigen",
+    "help": "Wenn sie ausgeblendet ist, erscheinen Hinweise ein paar Sekunden lang in der Ecke."
+  },
+  "history": {
+    "title": "Suchverlauf",
+    "help": "Die Suchfelder schlagen vor, wonach du schon gesucht hast. Deine Suchen bleiben auf diesem Computer und werden nirgendwohin gesendet.",
+    "clear": "Suchverlauf löschen",
+    "cleared": "Suchverlauf gelöscht."
+  },
+  "tips": {
+    "zlibraryAsk": "Ein Fenster zeigen, wenn die kostenlosen Bücher für heute aufgebraucht sind. Sonst nehme ich die nächstbeste Kopie",
+    "language": "Die Sprache der App ändern",
+    "unsure": {
+      "ask": "Eine Auswahl zeigen, wenn die beste Kopie ihr Videoformat nicht verrät",
+      "confirmed": "Immer die beste Kopie mit angegebenem Videoformat nehmen, ohne zu fragen",
+      "best": "Immer die beste Kopie nehmen, auch wenn ihr Videoformat nur geschätzt ist, ohne zu fragen"
+    },
+    "titles": {
+      "original": "Filme und Serien mit dem Titel und Poster ihrer Erstveröffentlichung zeigen",
+      "ui": "Alle Titel und Poster in der Sprache der App zeigen"
+    },
+    "folder": {
+      "movies": "Den Ordner wählen, in dem Filme gespeichert werden",
+      "tv": "Den Ordner wählen, in dem Serien gespeichert werden",
+      "music": "Den Ordner wählen, in dem Musik gespeichert wird",
+      "books": "Den Ordner wählen, in dem Bücher, Comics und Mangas gespeichert werden"
+    },
+    "method": {
+      "debrid": "Über einen kostenpflichtigen Dienst wie AllDebrid herunterladen. Schnell, und du brauchst kein VPN",
+      "torrent": "Direkt von anderen Leuten herunterladen, ohne Dienst. Nutz dabei ein VPN"
+    },
+    "service": {
+      "realdebrid": "Dein Real-Debrid-Konto nutzen",
+      "alldebrid": "Dein AllDebrid-Konto nutzen"
+    },
+    "check": "Prüfen, ob dieser Schlüssel funktioniert",
+    "seeding": {
+      "default": "Jede Datei bis zur üblichen Grenze weiter teilen, dann aufhören",
+      "forever": "Jede Datei weiter teilen, solange sie in ihrem Ordner liegt",
+      "off": "Sofort aufhören zu teilen, wenn ein Download fertig ist. Manche Seiten sperren dich dann vielleicht"
+    },
+    "recommended": "Die Seiten einschalten, die wir empfehlen",
+    "video": {
+      "default": "Die App passende Videoversionen für dich aussuchen lassen",
+      "custom": "Zusätzliche Videooptionen anzeigen",
+      "codec": {
+        "compatibility": "Nur H.264-Kopien, die fast überall laufen. HEVC-Kopien bleiben außen vor",
+        "storage": "Nur HEVC-Kopien: gleiche Videoqualität, viel weniger Platz. H.264-Kopien bleiben außen vor",
+        "default": "Beide Formate, H.264 zuerst",
+        "preferStorage": "Beide Formate, HEVC zuerst"
+      },
+      "lossless": "Unveränderte Kopien direkt von der Disc zulassen. Sie sind sehr groß"
+    },
+    "resolution": {
+      "movies": "Wie scharf heruntergeladene Filme aussehen. Höher ist schärfer, braucht aber mehr Platz",
+      "tv": "Wie scharf heruntergeladene Serien aussehen. Höher ist schärfer, braucht aber mehr Platz"
+    },
+    "music": {
+      "default": "Die App passende Musikversionen für dich aussuchen lassen",
+      "custom": "Festlegen, woher die Musik zuerst kommen soll",
+      "lossless": "Musikdateien in perfekter Qualität (FLAC) zulassen. Sie sind deutlich größer",
+      "firstTorrent": "Erst nach Versionen suchen, die andere Leute teilen, dann YouTube Music versuchen",
+      "firstYoutube": "Erst YouTube Music versuchen, dann nach Versionen suchen, die andere Leute teilen"
+    },
+    "start": "babidiboo von selbst öffnen, wenn du den Computer einschaltest",
+    "messageBar": "Die Nachrichtenleiste unten im Fenster ein- oder ausblenden",
+    "vpnWarning": "Vor dem Start eines Torrents warnen, wenn deine Internetadresse nicht zu einem VPN gehört",
+    "checkUpdates": "Jetzt nach einer neuen Version von babidiboo suchen",
+    "openLogs": "Den Ordner mit den Protokolldateien von babidiboo öffnen, um sie zu schicken, wenn etwas nicht klappt"
+  },
+  "updates": {
+    "title": "Version und Updates",
+    "version": "Du hast babidiboo {{version}}.",
+    "auto": "babidiboo sucht jede Stunde von selbst nach einer neuen Version, und wenn du zurückkommst.",
+    "check": "Nach Updates suchen",
+    "checking": "Suche nach einer neuen Version…",
+    "upToDate": "Du hast die neueste Version.",
+    "available": "Version {{version}} ist erschienen.",
+    "download": "Update herunterladen",
+    "downloading": "Version {{version}} wird heruntergeladen…",
+    "progressLabel": "Download der neuen Version",
+    "ready": "Version {{version}} ist bereit.",
+    "restart": "Neu starten und aktualisieren",
+    "install": "Jetzt installieren",
+    "installing": "Wird installiert…",
+    "fromTo": "babidiboo wird von {{from}} auf {{to}} aktualisiert.",
+    "password": "Dein Computer fragt nach seinem Passwort, um sie zu installieren.",
+    "installFailed": "Das Update konnte nicht installiert werden. Versuch es noch einmal, oder lade die neue Version auf der Download-Seite herunter und installiere sie wie beim ersten Mal.",
+    "manual": "Version {{version}} ist da. babidiboo kann sich nur im Ordner Programme selbst aktualisieren. Lade die neue Version herunter und zieh sie in Programme, wie beim ersten Mal.",
+    "unsupported": "Diese Kopie von babidiboo kann sich nicht selbst aktualisieren. Neue Versionen gibt es auf der Download-Seite.",
+    "failed": "Gerade kann nicht nach Updates gesucht werden. Versuch es später noch einmal.",
+    "downloadPage": "Download-Seite öffnen",
+    "openLogs": "Protokollordner öffnen",
+    "appLicence": "babidiboo ist freie Software unter der GNU General Public License, Version 3 oder neuer, und kommt ohne jede Gewährleistung. Kopien und veränderte Versionen müssen „Basiert auf babidiboo“ mit einem Link zum Original angeben und dürfen sich nicht als das Original ausgeben.",
+    "ffmpegLicence": "Der mit babidiboo gelieferte Videokonverter (ffmpeg) enthält x264 und steht deshalb unter der GPL. Sein genauer Quellcode (die offiziellen Archive, aus denen er gebaut wird, plus das Build-Skript) liegt auf der Download-Seite, neben den Installationsdateien.",
+    "ffmpegSource": "Quellcode holen"
+  },
+  "zlibrary": {
+    "title": "Z-Library",
+    "help": "Bücher gehen auch ohne das hier. Mit einem kostenlosen Z-Library-Konto kannst du jeden Tag mehr herunterladen.",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "logIn": "Anmelden",
+    "loggingIn": "Anmeldung läuft…",
+    "loggedInAs": "Angemeldet als {{email}}",
+    "today": "Heute heruntergeladene Bücher: {{today}} von {{perDay}}",
+    "logOut": "Abmelden",
+    "ask": "Nach der Anmeldung fragen, wenn das Tageslimit erreicht ist",
+    "fail": {
+      "wrongLogin": "Z-Library kennt diese E-Mail-Adresse und dieses Passwort nicht. Prüf beides und versuch es noch einmal.",
+      "refused": "Z-Library kennt dieses Konto, lässt babidiboo sich damit aber nicht anmelden. Versuch es mit einem anderen Konto.",
+      "unreachable": "Ich erreiche Z-Library gerade nicht. Versuch es in ein paar Minuten noch einmal."
+    },
+    "limit": {
+      "title": "Die kostenlosen Bücher für heute sind aufgebraucht",
+      "text": "Z-Library gibt etwa 10 kostenlose Bücher am Tag. Melde dich mit einem kostenlosen Konto an, dann geht dein Download weiter.",
+      "notNowText": "Ohne Anmeldung nehme ich die nächstbeste Kopie, die ich finde.",
+      "notNow": "Nicht jetzt",
+      "never": "Nicht mehr fragen",
+      "neverTip": "Immer die nächstbeste Kopie nehmen. Du kannst die Frage in den Einstellungen wieder einschalten"
+    }
+  },
+  "contentWindow": {
+    "kicker": "Neu in dieser Version",
+    "title": "Seiten für das, was du schaust oder hörst",
+    "text": "babidiboo kann jetzt Seiten hinzufügen, die sich auf eine Art von Inhalt spezialisieren. Jede wird nur gefragt, wenn du genau so etwas suchst, deine anderen Suchen bleiben also genauso schnell. Alles freiwillig, und keine braucht ein Konto.",
+    "later": "Du kannst das jederzeit in den Einstellungen unter „Seiten“ ändern.",
+    "notNow": "Nicht jetzt",
+    "done": "Fertig",
+    "added": "Hinzugefügt: {{names}}.",
+    "nothingAdded": "Nichts hinzugefügt. Du kannst sie jederzeit in den Einstellungen unter „Seiten“ hinzufügen."
+  }
+}

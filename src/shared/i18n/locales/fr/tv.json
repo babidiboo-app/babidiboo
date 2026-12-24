@@ -1,0 +1,32 @@
+{
+  "title": "Séries",
+  "sub": "Cherchez une série, puis appuyez sur la flèche pour la télécharger ou sur la liste pour choisir une copie. Ouvrez une série pour choisir des saisons ou des épisodes.",
+  "searchLabel": "Chercher une série",
+  "loading": "Je cherche…",
+  "empty": "Rien trouvé pour « {{query}} ».",
+  "retry": "Réessayer",
+  "open": "Ouvrir {{title}}",
+  "notRated": "Pas encore notée",
+  "outOf": "sur 10",
+  "seasons_one": "{{count}} saison",
+  "seasons_other": "{{count}} saisons",
+  "episodes_one": "{{count}} épisode",
+  "episodes_other": "{{count}} épisodes",
+  "network": "Chaîne",
+  "createdBy": "Créée par",
+  "genres": "Genres",
+  "story": "Histoire",
+  "seasonsHeading": "Saisons",
+  "cast": "Distribution",
+  "likeThis": "Si vous aimez cette série",
+  "likeThisLoading": "Recherche de séries du même genre…",
+  "aired": "Diffusé le {{date}}",
+  "comesOut": "Diffusion le {{date}}",
+  "recommend": {
+    "forYou": "Recommandé pour vous",
+    "popular": "Populaire en ce moment",
+    "loading": "Je cherche des idées pour vous…",
+    "forYouNote": "Choisies d’après les dernières séries que vous avez téléchargées.",
+    "popularNote": "Ce que les gens regardent cette semaine."
+  }
+}

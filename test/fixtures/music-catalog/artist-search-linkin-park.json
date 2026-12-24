@@ -1,0 +1,79 @@
+{
+  "created": "2026-10-20T08:00:00.000Z",
+  "count": 9,
+  "offset": 0,
+  "artists": [
+    {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park",
+      "score": 100,
+      "type": "Group",
+      "country": "US",
+      "area": {
+        "name": "United States"
+      },
+      "disambiguation": ""
+    },
+    {
+      "id": "aaaaaaaa-0000-4000-8000-000000000001",
+      "name": "Linkin Park Tribute 1",
+      "score": 80,
+      "type": "Group",
+      "country": "DE",
+      "disambiguation": "cover band"
+    },
+    {
+      "id": "aaaaaaaa-0000-4000-8000-000000000002",
+      "name": "Linkin Park Tribute 2",
+      "score": 80,
+      "type": "Group",
+      "country": "DE",
+      "disambiguation": "cover band"
+    },
+    {
+      "id": "aaaaaaaa-0000-4000-8000-000000000003",
+      "name": "Linkin Park Tribute 3",
+      "score": 80,
+      "type": "Group",
+      "country": "DE",
+      "disambiguation": "cover band"
+    },
+    {
+      "id": "aaaaaaaa-0000-4000-8000-000000000004",
+      "name": "Linkin Park Tribute 4",
+      "score": 80,
+      "type": "Group",
+      "country": "DE",
+      "disambiguation": "cover band"
+    },
+    {
+      "id": "aaaaaaaa-0000-4000-8000-000000000005",
+      "name": "Linkin Park Tribute 5",
+      "score": 80,
+      "type": "Group",
+      "country": "DE",
+      "disambiguation": "cover band"
+    },
+    {
+      "id": "aaaaaaaa-0000-4000-8000-000000000006",
+      "name": "Linkin Park Tribute 6",
+      "score": 80,
+      "type": "Group",
+      "country": "DE",
+      "disambiguation": "cover band"
+    },
+    {
+      "id": "bbbbbbbb-0000-4000-8000-000000000001",
+      "name": "The Beatles",
+      "score": 60,
+      "type": "Group",
+      "country": "GB"
+    },
+    {
+      "id": "bbbbbbbb-0000-4000-8000-000000000002",
+      "name": "Linkin Pork",
+      "score": 55,
+      "type": "Person"
+    }
+  ]
+}

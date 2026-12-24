@@ -1,0 +1,19 @@
+/* Pick a copy: the spoken-language chips, what a copy speaks, and the episode share of a pack. */
+.list-filters .spoken{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--mute);font-size:15px}
+.chiprow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.lchip{display:inline-flex;gap:6px;align-items:center;padding:4px 8px;background:var(--panel2);border:2px solid var(--line);font:inherit;font-size:15px;color:var(--mute);cursor:pointer}
+.lchip[aria-pressed=true]{border-color:var(--accent);color:var(--ink)}
+.lchip:focus-visible{outline:2px solid var(--edge);outline-offset:2px}
+.lchip em{font-style:normal;color:var(--mute);font-size:13px}
+.shop-r .langlist{display:inline-flex;gap:6px;align-items:center}
+.shop-r .ns{color:var(--mute)}
+.shop-r .likely{display:flex;flex-direction:column;gap:2px}
+.shop-r .likely small,.shop-r .size2 small{font-size:13px;color:var(--mute)}
+.shop-r .miss{font-size:13px;color:var(--warn)}
+.shop-r .size2{display:flex;flex-direction:column;gap:2px;min-width:0}
+/* an episode list: the size column holds "about 640 MB", the button says which episode it gets */
+.shop-h.site.ep,.shop-r.site.ep{grid-template-columns:minmax(120px,1.4fr) 92px minmax(104px,1fr) minmax(70px,.8fr) minmax(118px,1.1fr) 84px max-content}
+.shop-r .dl:not(.ib){width:auto;padding:0 12px;white-space:nowrap}
+@media (max-width:1100px){
+  .shop-h.site.ep,.shop-r.site.ep{grid-template-columns:minmax(100px,1.3fr) 84px minmax(90px,1fr) minmax(60px,.8fr) minmax(104px,1.1fr) 76px max-content}
+}

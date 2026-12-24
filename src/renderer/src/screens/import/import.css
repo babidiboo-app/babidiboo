@@ -1,0 +1,37 @@
+/* Import from another service: the three steps, the service cards, the how-to box, the drop zone, and the checklist's status words. */
+.import-steps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.step{padding:6px 12px;border:3px solid var(--line);background:var(--panel2);color:var(--mute);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.step[aria-current=step]{border-color:var(--edge);background:var(--accent);color:var(--on-accent)}
+.step:disabled{opacity:.5;cursor:default}
+.step:focus-visible{outline:2px solid var(--edge);outline-offset:2px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.pick{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px 14px 12px 28px;border:3px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;text-align:left}
+button.pick{cursor:pointer}
+.pick span{color:var(--mute);font-size:15px}
+.pick.on{border-color:var(--accent)}
+.pick.on .cur{visibility:visible}
+.pick:focus-visible{outline:2px solid var(--edge);outline-offset:2px}
+.pick.off{opacity:.55}
+.pick .wait{margin-top:6px;padding:1px 8px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);font-size:14px}
+.pick .wait.soon{color:var(--mute)}
+
+.how{padding:14px 18px;border:3px solid var(--line);background:var(--panel2);margin-bottom:16px}
+.how ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.how .btn.sm{margin-left:4px}
+
+.drop{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center;min-height:120px;padding:20px;border:3px dashed var(--edge);background:var(--panel);margin-bottom:12px}
+.drop .note{margin:0}
+.import-problem{border-color:var(--warn)}
+
+.import-sum{margin-bottom:10px}
+.import-filters{margin-top:14px}
+.import .row input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.import .st{flex:none;font-size:15px;color:var(--mute);white-space:nowrap}
+.import .st.ok{color:var(--accent)}
+.import .st.fz{color:var(--live)}
+.import .st.no{color:var(--warn)}
+
+.import-foot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:flex-end;margin-top:20px;padding-top:14px;border-top:3px solid var(--line)}
+.import-foot p{margin:0;margin-right:auto}
+.import-foot>.mute{margin-left:auto}

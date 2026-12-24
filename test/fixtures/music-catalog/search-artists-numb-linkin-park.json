@@ -1,0 +1,123 @@
+{
+ "artists": [
+  {
+   "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+   "name": "Linkin Park",
+   "score": 100,
+   "type": "Group",
+   "country": "US",
+   "disambiguation": "American rock band",
+   "area": {
+    "id": "489ce91b-6658-3307-9877-795b68554c98",
+    "type": "Country",
+    "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de",
+    "name": "United States",
+    "sort-name": "United States",
+    "life-span": {
+     "ended": null
+    }
+   }
+  },
+  {
+   "id": "dd07eac1-d363-4560-9e89-d20b73c65d5a",
+   "name": "Linkin Park",
+   "score": 79,
+   "disambiguation": "parody"
+  },
+  {
+   "id": "bb054ef1-4d81-4a3c-bd45-0d0021c1d39b",
+   "name": "Numb",
+   "score": 69,
+   "type": "Group",
+   "country": "CA",
+   "disambiguation": "Vancouver coldwave/electro-industrial band",
+   "area": {
+    "id": "71bbafaa-e825-3e15-8ca9-017dcad1748b",
+    "type": "Country",
+    "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de",
+    "name": "Canada",
+    "sort-name": "Canada",
+    "life-span": {
+     "ended": null
+    }
+   }
+  },
+  {
+   "id": "a8225494-3059-4c49-8559-a40b6d4a84a7",
+   "name": "1StepKloser",
+   "score": 67,
+   "type": "Group",
+   "country": "HU",
+   "disambiguation": "Hungarian Linkin Park tribute band",
+   "area": {
+    "id": "312bc5bb-7e43-3e63-81c6-b4d712b37b2c",
+    "type": "Country",
+    "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de",
+    "name": "Hungary",
+    "sort-name": "Hungary",
+    "life-span": {
+     "ended": null
+    }
+   }
+  },
+  {
+   "id": "7a65a3b1-7265-4163-9840-086c9d1e2993",
+   "name": "Linkin Back",
+   "score": 67,
+   "disambiguation": "german Linkin Park tribute"
+  },
+  {
+   "id": "e8941c7e-9c24-420b-ba66-b3e7c2f5d27e",
+   "name": "Numb",
+   "score": 64,
+   "type": "Person",
+   "country": "JP",
+   "disambiguation": "Japanese IDM producer Takashi Kizawa",
+   "area": {
+    "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+    "type": "Country",
+    "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de",
+    "name": "Japan",
+    "sort-name": "Japan",
+    "life-span": {
+     "ended": null
+    }
+   }
+  },
+  {
+   "id": "8cae5fe8-97a5-47e1-baed-f00cb29d345a",
+   "name": "NUMB",
+   "score": 64,
+   "type": "Group",
+   "disambiguation": "Japanese punk band",
+   "area": {
+    "id": "8dc97297-ac95-4d33-82bc-e07fab26fb5f",
+    "type": "Subdivision",
+    "type-id": "fd3d44c5-80a1-3842-9745-2c4972d35afa",
+    "name": "Tokyo",
+    "sort-name": "Tokyo",
+    "life-span": {
+     "ended": null
+    }
+   }
+  },
+  {
+   "id": "6062fb34-f9a9-437c-8412-7269100be20e",
+   "name": "Numb",
+   "score": 63,
+   "type": "Group",
+   "country": "AU",
+   "disambiguation": "Australian band",
+   "area": {
+    "id": "106e0bec-b638-3b37-b731-f53d507dc00e",
+    "type": "Country",
+    "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de",
+    "name": "Australia",
+    "sort-name": "Australia",
+    "life-span": {
+     "ended": null
+    }
+   }
+  }
+ ]
+}

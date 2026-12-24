@@ -1,0 +1,254 @@
+{
+  "app": {
+    "brandStart": "babidi",
+    "brandEnd": "boo",
+    "menuLabel": "Menu principal"
+  },
+  "menu": {
+    "movies": "Films",
+    "moviesSub": "trouver un film",
+    "tv": "Séries",
+    "tvSub": "trouver une série",
+    "music": "Musique",
+    "musicSub": "trouver un morceau",
+    "books": "Livres",
+    "booksSub": "trouver un livre",
+    "downloads": "Téléchargements",
+    "downloadsSub": "journal de quête",
+    "downloadsActive_one": "Téléchargements, {{count}} en cours",
+    "downloadsActive_other": "Téléchargements, {{count}} en cours",
+    "import": "Importer",
+    "importSub": "depuis un autre service",
+    "settings": "Réglages",
+    "settingsSub": "options"
+  },
+  "bar": {
+    "who": "Babi",
+    "keysMove": "Les flèches déplacent",
+    "keysChoose": "Entrée choisit",
+    "hide": "Masquer",
+    "hideLabel": "Masquer la barre de messages",
+    "hidden": "Barre masquée. Les notes s'affichent ici. Réactivez la barre dans les Réglages.",
+    "shown": "La barre de messages est de retour.",
+    "seeDownloads": "Voir les téléchargements",
+    "openSettings": "Ouvrir les Réglages",
+    "openList": "Ouvrir la liste",
+    "close": "Fermer",
+    "restartToUpdate": "Redémarrer pour mettre à jour"
+  },
+  "back": {
+    "to": "Retour à {{place}}",
+    "tip": "Revenir à la page précédente",
+    "places": {
+      "movies": "la liste des films",
+      "movie": "le film",
+      "tv": "la liste des séries",
+      "show": "la série",
+      "music": "la recherche",
+      "artist": "l'artiste",
+      "song": "le morceau",
+      "album": "l'album",
+      "books": "la recherche",
+      "book": "le livre",
+      "interactive": "la liste des copies",
+      "import": "la liste à importer"
+    }
+  },
+  "actions": {
+    "auto": "Auto",
+    "interactive": "Interactif",
+    "autoTip": "Auto : télécharger la meilleure copie",
+    "interactiveTip": "Interactif : choisir une copie vous-même",
+    "search": "Chercher",
+    "cancel": "Annuler",
+    "busy": "En cours…"
+  },
+  "searchHistory": {
+    "title": "Recherches récentes",
+    "remove": "Retirer « {{query}} » des recherches récentes",
+    "hint": "Les recherches récentes s’affichent sous la case. Les flèches haut et bas en choisissent une, Entrée la lance, Suppr la retire."
+  },
+  "marks": {
+    "downloaded": "Téléchargé",
+    "partly": "En partie téléchargé",
+    "notOut": "Pas encore sorti"
+  },
+  "grab": {
+    "queued": "« {{title}} » ajouté, meilleure copie.",
+    "alreadyQueued": "« {{title}} » est déjà en route.",
+    "again": "Vous l'avez déjà téléchargé. Le reprendre ?",
+    "againYes": "Oui, le reprendre",
+    "againNo": "Non",
+    "nothingAdded": "D'accord, rien n'a été ajouté.",
+    "leftNoMatch": "Pas de bonne copie pour « {{title}} », essayez Interactif.",
+    "leftNoMatchWaiting_one": "Pas encore de bonne copie pour « {{title}} ». {{sites}} attend la vérification « je suis humain » ; dès qu'elle est passée, je réessaie.",
+    "leftNoMatchWaiting_other": "Pas encore de bonne copie pour « {{title}} ». {{sites}} attendent leur vérification « je suis humain » ; dès qu'elles sont passées, je réessaie.",
+    "needsAnswer": "« {{title}} » attend votre réponse avant de se télécharger.",
+    "answerNow": "Répondre maintenant",
+    "leftFailed": "Un téléchargement demandé n'a pas été ajouté : {{reason}}",
+    "noMatch": "Pas de bonne copie, essayez Interactif",
+    "noMatchWaiting_one": "Pas de bonne copie pour l'instant. {{sites}} attend la vérification « je suis humain » ; dès qu'elle est passée, je réessaie.",
+    "noMatchWaiting_other": "Pas de bonne copie pour l'instant. {{sites}} attendent leur vérification « je suis humain » ; dès qu'elles sont passées, je réessaie.",
+    "notOut": "{{title}} n'est pas encore sorti. Sortie le {{date}}.",
+    "partlyTitle": "{{title}} est en partie téléchargé",
+    "partlyText": "Vous en avez déjà téléchargé {{have}} sur {{total}} {{unit}}. Je ne regarde jamais dans vos dossiers, donc je ne sais pas si vous les avez encore.",
+    "missing_one": "Seulement celui qui manque",
+    "missing_other": "Seulement les {{count}} qui manquent",
+    "missingSub": "Sauter ce que vous avez déjà téléchargé",
+    "all": "Les {{count}} à nouveau",
+    "allSub": "Au cas où vous en auriez supprimé ou perdu",
+    "bookLanguage": {
+      "title": "Dans quelle langue voulez-vous le lire ?",
+      "text": "Je ne cherche que des copies dans la langue choisie."
+    },
+    "languages": {
+      "title": "Quelles langues pour {{title}} ?",
+      "madeIn": "Tourné en {{language}}.",
+      "madeInUnknown": "La langue de tournage n’est pas connue.",
+      "previousSeason": "La saison {{season}} a été téléchargée avec {{languages}}, {{first}} en premier. Vos réglages disent {{mine}}.",
+      "previousShow": "Cette série a été téléchargée la dernière fois avec {{languages}}, {{first}} en premier. Vos réglages disent {{mine}}.",
+      "sameAs": "Comme la saison {{season}}",
+      "sameAsLast": "Comme la dernière fois",
+      "mine": "Mes réglages",
+      "spoken": "Langues parlées",
+      "subtitles": "Sous-titres",
+      "subtitlesLegend": "Préférés, jamais exigés : une copie sans eux peut quand même être prise, et vous êtes prévenu avant.",
+      "packs": "Les packs de plusieurs saisons sont cherchés aussi. Dans un pack, seule la saison {{season}} est téléchargée.",
+      "search": "Chercher"
+    },
+    "unlikely": {
+      "title": "Cette recherche ne trouvera probablement rien",
+      "many": "Vous demandez des copies avec {{languages}}, toutes dans le même fichier. Les copies avec autant de langues parlées sont très rares : la plupart en ont une ou deux.",
+      "rare": "Vous demandez des voix en {{languages}}, obligatoires. Peu de copies de ce titre sont doublées dans cette langue, et aucun des sites que vous utilisez n’est dans cette langue.",
+      "suggestion": "Suggestion : gardez {{keep}} en obligatoire, et passez {{relax}} en souhaité. babidiboo prend quand même une copie qui les a, s’il en existe une.",
+      "suggestionAlone": "Suggestion : passez {{relax}} en souhaité. babidiboo prend quand même une copie qui les a, s’il en existe une.",
+      "back": "Retour",
+      "anyway": "Chercher quand même",
+      "useSuggestion": "Suivre la suggestion et chercher"
+    },
+    "closest": {
+      "title": "Rien n’a exactement ce que vous demandez",
+      "lede": "{{title}} · vous demandez {{languages}}, obligatoire.",
+      "heading": "Les copies les plus proches",
+      "copy": "{{languages}}, en {{quality}}",
+      "best": "La plus proche",
+      "noVoices": "Pas de voix en {{language}}",
+      "more_one": "et 1 autre copie pour les autres épisodes",
+      "more_other": "et {{count}} autres copies pour les autres épisodes",
+      "change": "Changer les langues"
+    },
+    "subtitles": {
+      "title": "Cette copie n’a pas de sous-titres {{languages}}",
+      "text": "babidiboo a trouvé une très bonne copie de « {{title}} », en {{quality}}, avec les voix demandées. Elle n’inclut simplement pas de sous-titres {{languages}}, et aucune copie trouvée n’en a.",
+      "others": "Voir d’autres copies",
+      "without": "La prendre sans"
+    },
+    "versions": {
+      "title": "Plusieurs versions de « {{title}} » existent",
+      "text": "Laquelle voulez-vous chercher ?",
+      "found_one": "{{count}} copie · jusqu'à {{quality}}",
+      "found_other": "{{count}} copies · jusqu'à {{quality}}",
+      "names": {
+        "standard": "Standard (cinéma)",
+        "extended": "Version longue",
+        "directorsCut": "Director's Cut",
+        "uncut": "Non coupée",
+        "unrated": "Non classée",
+        "imax": "IMAX",
+        "openMatte": "Open Matte",
+        "criterion": "Criterion",
+        "remastered": "Remasterisée"
+      }
+    },
+    "nearMiss": {
+      "title": "Télécharger cette copie de « {{title}} » ?",
+      "intro": "Aucune copie ne correspond à tous vos réglages. Celle-ci s’en approche.",
+      "hasAudio": "Langue audio : {{language}}.",
+      "fewSharers": "Peu de personnes la partagent, le téléchargement peut être lent.",
+      "tooBig": "Elle prend plus de place que d’habitude ({{size}}).",
+      "extraAudio": "Autres langues audio : {{languages}}. Vous pourrez les retirer une fois téléchargé.",
+      "download": "Télécharger",
+      "interactiveSub": "Voir toutes les copies trouvées et choisir vous-même",
+      "notNow": "Pas maintenant"
+    },
+    "unsure": {
+      "title": "{{title}} : quelle copie voulez-vous ?",
+      "text": "La meilleure copie n’indique pas quel format vidéo elle utilise : elle peut ne pas se lire sur tous les appareils. L’autre est moins bonne, mais son format est sûr.",
+      "textAlone": "La meilleure copie n’indique pas quel format vidéo elle utilise : elle peut ne pas se lire sur tous les appareils. Aucune autre copie ne l’indique non plus.",
+      "more_one": "1 autre épisode est dans le même cas. Votre choix vaut aussi pour lui.",
+      "more_other": "{{count}} autres épisodes sont dans le même cas. Votre choix vaut aussi pour eux.",
+      "safeHeading": "Le choix sûr",
+      "bestHeading": "La meilleure copie",
+      "quality": "Qualité",
+      "size": "Taille",
+      "sharers": "Partageurs",
+      "sizeUnknown": "Inconnue",
+      "formatConfirmed": "Format confirmé : {{codec}}",
+      "formatConfirmedPlain": "Format confirmé",
+      "formatGuessed": "Format estimé : probablement du {{codec}}. Elle peut ne pas se lire sur tous les appareils.",
+      "formatUnknown": "Format inconnu. Elle peut ne pas se lire sur tous les appareils.",
+      "takeConfirmed": "Prendre la copie sûre",
+      "takeBest": "Prendre la meilleure copie",
+      "remember": "Retenir mon choix et ne plus me demander",
+      "rememberSub": "Vous pourrez le réactiver dans les Réglages."
+    },
+    "units": {
+      "episodes": "épisodes",
+      "songs": "morceaux",
+      "volumes": "tomes"
+    }
+  },
+  "vpn": {
+    "title": "Vous ne semblez pas utiliser de VPN",
+    "text": "Les autres personnes qui partagent ce fichier peuvent voir votre adresse internet. Un VPN la cache. Vous pouvez continuer quand même ou annuler.",
+    "continue": "Continuer quand même",
+    "never": "Ne plus me montrer ce message",
+    "neverSub": "Vous pourrez le réactiver dans les Réglages."
+  },
+  "dns": {
+    "unreachable": "babidiboo n’arrive pas à joindre ses serveurs DNS privés, donc les sites ne se chargent pas. Votre réseau les bloque peut-être : essayez un autre réseau (un autre Wi-Fi ou le partage de connexion de votre téléphone), ou désactivez le filtre qui les bloque."
+  },
+  "errors": {
+    "generic": "Quelque chose s'est mal passé. Réessayez.",
+    "network": "Je n'arrive pas à joindre Internet. Vérifiez votre connexion et réessayez.",
+    "busy": "Ce service est occupé pour le moment. Réessayez dans quelques minutes.",
+    "notBuilt": "Cette partie de babidiboo n'est pas encore prête."
+  },
+  "tray": {
+    "open": "Ouvrir babidiboo",
+    "quit": "Quitter babidiboo",
+    "tooltip": "babidiboo"
+  },
+  "placeholder": {
+    "building": "Cet écran est en cours de construction."
+  },
+  "pickFolder": {
+    "movies": "Choisissez votre dossier Films",
+    "tv": "Choisissez votre dossier Séries",
+    "music": "Choisissez votre dossier Musique",
+    "books": "Choisissez votre dossier Livres"
+  },
+  "update": {
+    "ready": "babidiboo {{version}} est prête. Redémarrez babidiboo pour l’utiliser.",
+    "availableTitle": "Une nouvelle version est disponible",
+    "availableText": "babidiboo {{version}} est sortie. Vous avez la version {{current}}. La télécharger maintenant ? Vous pouvez continuer à utiliser babidiboo pendant le téléchargement.",
+    "download": "Télécharger la mise à jour",
+    "later": "Me le rappeler plus tard",
+    "ignore": "Ignorer cette mise à jour",
+    "downloadingTitle": "Téléchargement de la mise à jour",
+    "downloadingText": "Téléchargement de babidiboo {{version}}. Vous pouvez masquer cette fenêtre : une nouvelle s’ouvre quand c’est fini.",
+    "downloadFailed": "Le téléchargement n’a pas marché. babidiboo réessaiera plus tard tout seul.",
+    "hide": "Masquer",
+    "close": "Fermer",
+    "readyTitle": "Mise à jour prête",
+    "readyText": "babidiboo {{version}} est téléchargée. L’installer maintenant ? babidiboo se ferme puis se rouvre sur la nouvelle version.",
+    "fromTo": "babidiboo passe de la version {{from}} à la version {{to}}.",
+    "password": "Votre ordinateur demande d’abord son mot de passe : celui que vous utilisez pour vous connecter.",
+    "install": "Installer maintenant",
+    "installing": "Installation…",
+    "installFailed": "La mise à jour n’a pas été installée. Réessayez, ou téléchargez la nouvelle version sur la page de téléchargement et installez-la comme la première fois.",
+    "manualText": "babidiboo {{version}} est sortie. Vous avez la version {{current}}. babidiboo ne peut se mettre à jour que depuis votre dossier Applications : téléchargez la nouvelle version et glissez-la dans Applications, comme la première fois.",
+    "downloadPage": "Ouvrir la page de téléchargement",
+    "guideCode": "La page s’ouvre dans votre navigateur et demande votre code de téléchargement."
+  }
+}

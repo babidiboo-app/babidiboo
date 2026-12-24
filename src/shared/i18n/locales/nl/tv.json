@@ -1,0 +1,32 @@
+{
+  "title": "Series",
+  "sub": "Zoek een serie en druk op de pijl om te downloaden, of op de lijst om zelf een versie te kiezen. Open een serie om seizoenen of afleveringen te kiezen.",
+  "searchLabel": "Zoek een serie",
+  "loading": "Zoeken…",
+  "empty": "Niets gevonden voor “{{query}}”.",
+  "retry": "Opnieuw proberen",
+  "open": "{{title}} openen",
+  "notRated": "Nog geen beoordeling",
+  "outOf": "van de 10",
+  "seasons_one": "{{count}} seizoen",
+  "seasons_other": "{{count}} seizoenen",
+  "episodes_one": "{{count}} aflevering",
+  "episodes_other": "{{count}} afleveringen",
+  "network": "Zender",
+  "createdBy": "Bedacht door",
+  "genres": "Genres",
+  "story": "Verhaal",
+  "seasonsHeading": "Seizoenen",
+  "cast": "Acteurs",
+  "likeThis": "Als je dit leuk vindt",
+  "likeThisLoading": "Op zoek naar series zoals deze…",
+  "aired": "Uitgezonden op {{date}}",
+  "comesOut": "Verschijnt op {{date}}",
+  "recommend": {
+    "forYou": "Aanbevolen voor jou",
+    "popular": "Nu populair",
+    "loading": "Ik zoek iets voor je…",
+    "forYouNote": "Gekozen op basis van de series die je het laatst hebt gedownload.",
+    "popularNote": "Wat mensen deze week kijken."
+  }
+}

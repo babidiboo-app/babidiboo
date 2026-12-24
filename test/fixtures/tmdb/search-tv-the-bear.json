@@ -1,0 +1,37 @@
+{
+  "page": 1,
+  "results": [
+    {
+      "vote_count": 1981,
+      "vote_average": 8.156,
+      "genre_ids": [
+        18,
+        35
+      ],
+      "id": 136315,
+      "poster_path": "/eKfVzzEazSIjJMrw9ADa2x8ksLz.jpg",
+      "first_air_date": "2022-06-23",
+      "original_name": "The Bear",
+      "overview": "Carmy, a young fine-dining chef, comes home to Chicago to run his family sandwich shop. As he fights to transform the shop and himself, he works alongside a rough-around-the-edges crew that ultimately reveal themselves as his chosen family.",
+      "name": "The Bear"
+    },
+    {
+      "vote_count": 424,
+      "vote_average": 6.8,
+      "genre_ids": [
+        16,
+        10751,
+        10762,
+        35
+      ],
+      "id": 46080,
+      "poster_path": "/wPkeRunw71Mm10xQYKAwGG0NLgt.jpg",
+      "first_air_date": "2009-01-07",
+      "original_name": "Маша и Медведь",
+      "overview": "Masha is an energetic three-year-old who can’t seem to keep herself out of trouble. Bear is a warm, fatherly figure that does his best to guide his friend and keep her from harm, often ending up the unintended victim of her misadventures.",
+      "name": "Masha and the Bear"
+    }
+  ],
+  "total_pages": 5,
+  "total_results": 87
+}

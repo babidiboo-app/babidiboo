@@ -1,0 +1,69 @@
+{
+  "sites": [
+    {
+      "id": "1337x",
+      "name": "1337x",
+      "music": true,
+      "video": true,
+      "books": true
+    },
+    {
+      "id": "limetorrents",
+      "name": "LimeTorrents",
+      "music": true,
+      "video": true,
+      "books": true
+    },
+    {
+      "id": "knaben",
+      "name": "Knaben",
+      "music": true,
+      "video": true,
+      "books": true
+    },
+    {
+      "id": "yts",
+      "name": "YTS",
+      "music": false,
+      "video": true,
+      "books": false
+    },
+    {
+      "id": "eztv",
+      "name": "EZTV",
+      "music": false,
+      "video": true,
+      "books": false
+    }
+  ],
+  "languages": [
+    {
+      "language": "fr",
+      "trackers": [
+        {
+          "id": "c411",
+          "name": "C411",
+          "fields": [
+            {
+              "name": "apikey",
+              "label": "API key",
+              "kind": "text"
+            }
+          ],
+          "help": "c411"
+        }
+      ]
+    }
+  ],
+  "contents": [
+    {
+      "kind": "anime",
+      "sites": [
+        {
+          "id": "nyaasi",
+          "name": "Nyaa"
+        }
+      ]
+    }
+  ]
+}

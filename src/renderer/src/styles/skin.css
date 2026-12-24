@@ -1,0 +1,63 @@
+/* Ported verbatim from design-proposals/q-stone/skin.css (Quest Stone). Only font paths changed.
+   Imported after quest.css: these tokens and rules win. */
+/* Quest Stone: calm grey stone, one sea-green accent. Thinner, quieter frames. */
+:root{
+  --bg:#1c1f21;--remote:#7c9fd6;--panel:#262a2d;--panel2:#2f3437;--ink:#e6e9ea;--mute:#a3adb1;
+  --edge:#7d898e;--line:#3d4448;--accent:#6fb7a8;--on-accent:#0f1a18;--warn:#ef6f62;--on-warn:#1a0806;
+  --grey:#3a4044;--live:#d9955b;--remix:#a493d6;--demo:#6aa6d9;--other:#98a2a6;--on-chip:#14181a;
+}
+/* thin single-step window frame */
+.win{box-shadow:-2px 0 0 0 var(--edge),2px 0 0 0 var(--edge),0 -2px 0 0 var(--edge),0 2px 0 0 var(--edge),inset 0 0 0 2px var(--panel),inset 0 0 0 3px var(--line)}
+.btn{border-width:2px;box-shadow:0 3px 0 0 var(--edge)}
+.btn:hover{box-shadow:0 4px 0 0 var(--edge)}
+.btn:active{box-shadow:0 1px 0 0 var(--edge)}
+.btn.warn{box-shadow:0 3px 0 0 var(--warn)}
+.btn.sm{border-width:1px;box-shadow:0 2px 0 0 var(--edge)}
+.btn[disabled]{box-shadow:0 3px 0 0 var(--edge)}
+.cv{border-width:2px;box-shadow:2px 2px 0 0 var(--line)}
+.field{border-width:2px;box-shadow:inset 2px 2px 0 0 var(--line)}
+#scroll::-webkit-scrollbar{width:12px}
+#scroll::-webkit-scrollbar-track{border-left-width:2px}
+#scroll::-webkit-scrollbar-thumb{background:var(--edge);border-width:2px}
+/* readable plain text everywhere you read; the pixel face only on titles, headings, menu labels and the brand */
+@font-face{font-family:"Fira Sans";font-weight:400;font-style:normal;font-display:swap;src:url(../assets/fonts/FiraSans-Regular.ttf) format("truetype")}
+@font-face{font-family:"Fira Sans";font-weight:500;font-style:normal;font-display:swap;src:url(../assets/fonts/FiraSans-Medium.ttf) format("truetype")}
+@font-face{font-family:"Fira Sans";font-weight:600;font-style:normal;font-display:swap;src:url(../assets/fonts/FiraSans-SemiBold.ttf) format("truetype")}
+body{font-family:"Fira Sans",system-ui,sans-serif;font-size:16px;line-height:1.5}
+.title,.mi b,#dialog .who{font-family:"Pixelify Sans",system-ui,sans-serif;font-weight:600;text-transform:none;letter-spacing:.01em}
+.brand{font-size:20px}
+.ph h1{font-size:28px}
+.hero h1,.artist h1{font-size:30px;line-height:1.15}
+.mi b{font-size:18px}
+/* French "Téléchargements" is longer than the pixel font fits at 18px in the 248px menu column. */
+@media (min-width:1100px){:lang(fr) .mi b{font-size:16px}}
+/* active downloads: a filled stamp on the corner of the Downloads icon, so no label in any language loses room; flipped on the lit entry so it never melts into it */
+.mi .icobox{position:relative;display:flex;flex:none}
+.mi .count{position:absolute;top:-9px;left:6px;min-width:16px;padding:0 2px;border:2px solid var(--accent);background:var(--accent);color:var(--on-accent);font-weight:700;font-size:12px;line-height:13px;text-align:center;box-shadow:2px 2px 0 0 var(--bg)}
+.mi.on .count{border-color:var(--on-accent);background:var(--on-accent);color:var(--accent);box-shadow:none}
+.tagline{font-style:normal;color:var(--mute)}
+.ov-full{font-size:17px;line-height:1.6}
+.facts{gap:6px 24px}
+.facts dt{min-width:96px}
+.btn{font-weight:600}
+/* fewer frames: list items are quiet blocks; a frame only appears on the item you point at or have chosen */
+.card,.row,.slot,.tile,.trk,.qrow,.season,.ep,.person,.shop-r,.grp,.note,.opt2{border-color:transparent;background:var(--panel2)}
+.eps{border-top-color:transparent;background:var(--panel)}
+.ep{background:var(--panel2)}
+.opt2{background:var(--panel)}
+.card:focus-within,.row:focus-within,.slot:focus-within,.trk:focus-within,.qrow:focus-within,.ep:focus-within,.shop-r:focus-within,.season.open{border-color:var(--edge)}
+.opt2:has(input:checked),.shop-r.best,.note.tip{border-color:var(--accent)}
+.tab{border-color:transparent}
+.tab[aria-selected="true"]{border-color:var(--accent)}
+.cv{border:0;box-shadow:none}
+/* status marks are quiet text, never button-shaped */
+.mark,.mark.dl,.mark.part{border:0;padding:0;background:none;color:var(--accent);font-weight:600;font-size:14px}
+/* kind badges: a stamp, coloured frame and coloured capital letters, not a square with backgroundless text beside it */
+.chip{border:2px solid var(--c,var(--mute));padding:0 6px;background:var(--panel)!important;color:var(--c,var(--mute))!important;font-weight:700;font-size:12px;line-height:18px;letter-spacing:.06em;text-transform:uppercase;gap:4px;width:max-content;vertical-align:middle}
+.slot .cvwrap{align-self:stretch}
+.slot .badges .chip{background:var(--bg)!important}
+.chip.live{--c:var(--live)}.chip.remix{--c:var(--remix)}.chip.demo{--c:var(--demo)}.chip.other,.chip.kind{--c:var(--other)}
+.chip.rec,.chip.best{--c:var(--accent)}
+.chip.warn{--c:var(--warn)}
+/* album covers fill their tile */
+.slot .cv,.tile .cv{width:100%!important;height:auto!important;aspect-ratio:1;align-self:stretch}

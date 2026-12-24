@@ -1,0 +1,416 @@
+{
+  "season/1": {
+    "air_date": "2022-06-23",
+    "name": "Season 1",
+    "overview": "",
+    "poster_path": "/i6sJI3O1874FBdDtM0jn6fpPE0x.jpg",
+    "season_number": 1,
+    "episodes": [
+      {
+        "air_date": "2022-06-23",
+        "episode_number": 1,
+        "name": "System",
+        "runtime": 28,
+        "still_path": "/dLZ1TQH5fQsWZFw1E6ku7C7nyJR.jpg",
+        "season_number": 1
+      },
+      {
+        "air_date": "2022-06-23",
+        "episode_number": 2,
+        "name": "Hands",
+        "runtime": 32,
+        "still_path": "/3Z0ML8dU4BMuwZIv6aSUsckBGJr.jpg",
+        "season_number": 1
+      },
+      {
+        "air_date": "2022-06-23",
+        "episode_number": 3,
+        "name": "Brigade",
+        "runtime": 30,
+        "still_path": "/fSopyZWB9cfVkN5ZElm4HyNboU9.jpg",
+        "season_number": 1
+      },
+      {
+        "air_date": "2022-06-23",
+        "episode_number": 4,
+        "name": "Dogs",
+        "runtime": 31,
+        "still_path": "/i9UekfTojvrbEgtfNNRG7I9SJZZ.jpg",
+        "season_number": 1
+      },
+      {
+        "air_date": "2022-06-23",
+        "episode_number": 5,
+        "name": "Sheridan",
+        "runtime": 26,
+        "still_path": "/5WL2XOyj0qApQtKPbMCGJHfk0Xq.jpg",
+        "season_number": 1
+      },
+      {
+        "air_date": "2022-06-23",
+        "episode_number": 6,
+        "name": "Ceres",
+        "runtime": 31,
+        "still_path": "/zwjxMrViyKE1BztLFwWm5YDgbCK.jpg",
+        "season_number": 1
+      },
+      {
+        "air_date": "2022-06-23",
+        "episode_number": 7,
+        "name": "Review",
+        "runtime": 21,
+        "still_path": "/74UV7WHDPoHW20GfF2fgoVZvbJn.jpg",
+        "season_number": 1
+      },
+      {
+        "air_date": "2022-06-23",
+        "episode_number": 8,
+        "name": "Braciole",
+        "runtime": 48,
+        "still_path": "/yU4KuhaRqwTRqEl2GrQULGPBJCN.jpg",
+        "season_number": 1
+      }
+    ]
+  },
+  "season/2": {
+    "air_date": "2023-06-22",
+    "name": "Season 2",
+    "overview": "In season two, Carmen 'Carmy' Berzatto, Sydney Adamu and Richard 'Richie' Jerimovich work to transform their grimy sandwich joint into a next-level spot. As they strip the restaurant down to its bones, the crew undertakes transformational journeys of their own, each forced to confront the past and reckon with who they want to be in the future.",
+    "poster_path": "/3MVHF64rlvH1eofKefIoazXwOK0.jpg",
+    "season_number": 2,
+    "episodes": [
+      {
+        "air_date": "2023-06-22",
+        "episode_number": 1,
+        "name": "Beef",
+        "runtime": 30,
+        "still_path": "/bV51sdguQRlPyXGnvYXrQ6vqfeL.jpg",
+        "season_number": 2
+      },
+      {
+        "air_date": "2023-06-22",
+        "episode_number": 2,
+        "name": "Pasta",
+        "runtime": 31,
+        "still_path": "/qolqC6exsNzIWEXKxdtzJUP6fTa.jpg",
+        "season_number": 2
+      },
+      {
+        "air_date": "2023-06-22",
+        "episode_number": 3,
+        "name": "Sundae",
+        "runtime": 27,
+        "still_path": "/nX3Ss4VHQzI9VkjgbcrCMpu9Q1.jpg",
+        "season_number": 2
+      },
+      {
+        "air_date": "2023-06-22",
+        "episode_number": 4,
+        "name": "Honeydew",
+        "runtime": 30,
+        "still_path": "/iLEWUEG5nOZQeNeUY6dKPjuxdOn.jpg",
+        "season_number": 2
+      },
+      {
+        "air_date": "2023-06-22",
+        "episode_number": 5,
+        "name": "Pop",
+        "runtime": 34,
+        "still_path": "/gohsyAFvncNUy04R4KAH51BVxHm.jpg",
+        "season_number": 2
+      },
+      {
+        "air_date": "2023-06-22",
+        "episode_number": 6,
+        "name": "Fishes",
+        "runtime": 67,
+        "still_path": "/50p0dmUPIW1apDiirprhS0YvNch.jpg",
+        "season_number": 2
+      },
+      {
+        "air_date": "2023-06-22",
+        "episode_number": 7,
+        "name": "Forks",
+        "runtime": 36,
+        "still_path": "/6RGWaBn8dMmPDGToFoVBzsLoE3C.jpg",
+        "season_number": 2
+      },
+      {
+        "air_date": "2023-06-22",
+        "episode_number": 8,
+        "name": "Bolognese",
+        "runtime": 33,
+        "still_path": "/nrvMFbf0IOkFP553zVv0eXAlc6d.jpg",
+        "season_number": 2
+      },
+      {
+        "air_date": "2023-06-22",
+        "episode_number": 9,
+        "name": "Omelette",
+        "runtime": 40,
+        "still_path": "/1YfjQ6wSrVtstkEfRlebfr9ioYr.jpg",
+        "season_number": 2
+      },
+      {
+        "air_date": "2023-06-22",
+        "episode_number": 10,
+        "name": "The Bear",
+        "runtime": 41,
+        "still_path": "/zIx4VN6SyupkpEVXA5dQsGsysNa.jpg",
+        "season_number": 2
+      }
+    ]
+  },
+  "season/3": {
+    "air_date": "2024-06-26",
+    "name": "Season 3",
+    "overview": "In season three, Carmen 'Carmy' Berzatto, Sydney Adamu, and Richard 'Richie' Jerimovich do what it takes to elevate The Bear, their beef stand turned fine dining establishment, to the highest level, all while doing their best just to stay in business. Our chefs have learned that every second counts, but this season we'll find out if they have what it takes to make it to tomorrow.",
+    "poster_path": "/kmKOXOC6txne2tXjcnZPHNtsY9E.jpg",
+    "season_number": 3,
+    "episodes": [
+      {
+        "air_date": "2024-06-26",
+        "episode_number": 1,
+        "name": "Tomorrow",
+        "runtime": 37,
+        "still_path": "/ihAiadFBWBY4sewnHrgOQCJ2shk.jpg",
+        "season_number": 3
+      },
+      {
+        "air_date": "2024-06-26",
+        "episode_number": 2,
+        "name": "Next",
+        "runtime": 28,
+        "still_path": "/hlug9DOeWxLxgDRBUwbxTxP7OKB.jpg",
+        "season_number": 3
+      },
+      {
+        "air_date": "2024-06-26",
+        "episode_number": 3,
+        "name": "Doors",
+        "runtime": 30,
+        "still_path": "/oRC2kS3mq5bkkbeM4n7FPEYjbfg.jpg",
+        "season_number": 3
+      },
+      {
+        "air_date": "2024-06-26",
+        "episode_number": 4,
+        "name": "Violet",
+        "runtime": 34,
+        "still_path": "/vA3d0gv1oDV8RccCLOGpx9O6WVw.jpg",
+        "season_number": 3
+      },
+      {
+        "air_date": "2024-06-26",
+        "episode_number": 5,
+        "name": "Children",
+        "runtime": 35,
+        "still_path": "/tOjHP16v4FrhZFQiu4x7bYCyzvG.jpg",
+        "season_number": 3
+      },
+      {
+        "air_date": "2024-06-26",
+        "episode_number": 6,
+        "name": "Napkins",
+        "runtime": 34,
+        "still_path": "/qV5psqLKdjfjLLUsmjdNEiXy66U.jpg",
+        "season_number": 3
+      },
+      {
+        "air_date": "2024-06-26",
+        "episode_number": 7,
+        "name": "Legacy",
+        "runtime": 29,
+        "still_path": "/oQ39TOKpDP9r2yjeCe5gvGfHHNJ.jpg",
+        "season_number": 3
+      },
+      {
+        "air_date": "2024-06-26",
+        "episode_number": 8,
+        "name": "Ice Chips",
+        "runtime": 40,
+        "still_path": "/1VBZwYeSNeIvB1XL2NAG22MTr2m.jpg",
+        "season_number": 3
+      },
+      {
+        "air_date": "2024-06-26",
+        "episode_number": 9,
+        "name": "Apologies",
+        "runtime": 44,
+        "still_path": "/tgNl79QlylvHBLrI6ochOS6T0pq.jpg",
+        "season_number": 3
+      },
+      {
+        "air_date": "2024-06-26",
+        "episode_number": 10,
+        "name": "Forever",
+        "runtime": 44,
+        "still_path": "/fWdF68jK1AzIol7yyYrznOfD7F8.jpg",
+        "season_number": 3
+      }
+    ]
+  },
+  "season/4": {
+    "air_date": "2025-06-25",
+    "name": "Season 4",
+    "overview": "Season four finds Carmen \"Carmy\" Berzatto, Sydney Adamu and Richard \"Richie\" Jerimovich pushing forward, determined not only to survive, but also to take The Bear to the next level. With new challenges around every corner, the team must adapt, adjust and overcome. This season, the pursuit of excellence isn't just about getting better - it's about deciding what's worth holding on to.",
+    "poster_path": "/eKfVzzEazSIjJMrw9ADa2x8ksLz.jpg",
+    "season_number": 4,
+    "episodes": [
+      {
+        "air_date": "2025-06-25",
+        "episode_number": 1,
+        "name": "Groundhogs",
+        "runtime": 32,
+        "still_path": "/qjQGe5PcatlIULgBGMOhjrZK8gA.jpg",
+        "season_number": 4
+      },
+      {
+        "air_date": "2025-06-25",
+        "episode_number": 2,
+        "name": "Soubise",
+        "runtime": 32,
+        "still_path": "/xKav4hoCJnZ7iVpQdTOKylI3uLk.jpg",
+        "season_number": 4
+      },
+      {
+        "air_date": "2025-06-25",
+        "episode_number": 3,
+        "name": "Scallop",
+        "runtime": 38,
+        "still_path": "/fpAheff7OTI1Ezfn7BF8pNgav5O.jpg",
+        "season_number": 4
+      },
+      {
+        "air_date": "2025-06-25",
+        "episode_number": 4,
+        "name": "Worms",
+        "runtime": 32,
+        "still_path": "/12Uv8zb093yoQP92pEmooNzJFwM.jpg",
+        "season_number": 4
+      },
+      {
+        "air_date": "2025-06-25",
+        "episode_number": 5,
+        "name": "Replicants",
+        "runtime": 34,
+        "still_path": "/nKwVtzPm1IKel3PXJsZFGp4ppvH.jpg",
+        "season_number": 4
+      },
+      {
+        "air_date": "2025-06-25",
+        "episode_number": 6,
+        "name": "Sophie",
+        "runtime": 30,
+        "still_path": "/paSCuHgcpjuscZTbIxQyxeC3E2z.jpg",
+        "season_number": 4
+      },
+      {
+        "air_date": "2025-06-25",
+        "episode_number": 7,
+        "name": "Bears",
+        "runtime": 70,
+        "still_path": "/j7eQmi2eFLbBRFT0KoWZeOfUrG7.jpg",
+        "season_number": 4
+      },
+      {
+        "air_date": "2025-06-25",
+        "episode_number": 8,
+        "name": "Green",
+        "runtime": 37,
+        "still_path": "/fZzxujnUh6xu5NDxSW1nVIHGw4m.jpg",
+        "season_number": 4
+      },
+      {
+        "air_date": "2025-06-25",
+        "episode_number": 9,
+        "name": "Tonnato",
+        "runtime": 39,
+        "still_path": "/gnRoRP5WiRJig2OkckeIRXhwLN3.jpg",
+        "season_number": 4
+      },
+      {
+        "air_date": "2025-06-25",
+        "episode_number": 10,
+        "name": "Goodbye",
+        "runtime": 34,
+        "still_path": "/15SHizNHlCOjnOmNYNVdxPhZDUQ.jpg",
+        "season_number": 4
+      }
+    ]
+  },
+  "season/5": {
+    "air_date": "2026-06-25",
+    "name": "Season 5",
+    "overview": "The fifth and final season picks up the morning after Sydney, Richie and Natalie 'Sugar' discover that Carmy has quit the food industry, leaving the restaurant to them. With no money, the threat of a sale and a torrential storm in their way, the new partners must band together with the rest of the team to achieve one last service, hoping they'll finally earn a Michelin star. Ultimately, they learn that what makes a restaurant \"perfect\" might not be the food, but the people.",
+    "poster_path": "/slheIKz2Xxw6ISUhRqlaT7q1Tpn.jpg",
+    "season_number": 5,
+    "episodes": [
+      {
+        "air_date": "2026-06-25",
+        "episode_number": 1,
+        "name": "Soda",
+        "runtime": 22,
+        "still_path": "/kBb0ki9vZBeS2avkLa1gVsYQgcd.jpg",
+        "season_number": 5
+      },
+      {
+        "air_date": "2026-06-25",
+        "episode_number": 2,
+        "name": "Lamb",
+        "runtime": 26,
+        "still_path": "/g6pOB6c8olu9xc6UxKIStlSZjiw.jpg",
+        "season_number": 5
+      },
+      {
+        "air_date": "2026-06-25",
+        "episode_number": 3,
+        "name": "Mint",
+        "runtime": 24,
+        "still_path": "/3XINZP9HTJYSzOlSpzPDFaSXFIp.jpg",
+        "season_number": 5
+      },
+      {
+        "air_date": "2026-06-25",
+        "episode_number": 4,
+        "name": "Ribs",
+        "runtime": 39,
+        "still_path": "/ctgMhatSZTPSGlHXm3vfr3itdJ0.jpg",
+        "season_number": 5
+      },
+      {
+        "air_date": "2026-06-25",
+        "episode_number": 5,
+        "name": "Raspberries",
+        "runtime": 29,
+        "still_path": "/Apd7rfZpRBHqdp6OZpdkSEDdbnU.jpg",
+        "season_number": 5
+      },
+      {
+        "air_date": "2026-06-25",
+        "episode_number": 6,
+        "name": "Focaccia",
+        "runtime": 29,
+        "still_path": "/n1K3hZThLDFXGVH8ZA6kk04VoDX.jpg",
+        "season_number": 5
+      },
+      {
+        "air_date": "2026-06-25",
+        "episode_number": 7,
+        "name": "Caramel",
+        "runtime": 53,
+        "still_path": "/5HTwTXrZBJCzlpGjEG2wvaP42LR.jpg",
+        "season_number": 5
+      },
+      {
+        "air_date": "2026-06-25",
+        "episode_number": 8,
+        "name": "The Original Beef of Chicagoland",
+        "runtime": 62,
+        "still_path": "/sOcD9c7I4vBckT5jaqCvU8ySDW2.jpg",
+        "season_number": 5
+      }
+    ]
+  },
+  "id": 136315
+}

@@ -1,0 +1,33 @@
+/* Language tables: language | plays first | must / nice | remove; subtitles: language | remove.
+   The table sizes itself to its own box (a container), not the window: a narrow column (Settings, a small window)
+   puts Must / Nice on a second line under the language, so nothing ever sticks out of the row. */
+.ltab{display:flex;flex-direction:column;gap:6px;container-type:inline-size;min-width:0}
+.ltab-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ltab-h,.ltab-r{display:grid;grid-template-columns:minmax(0,1fr) 80px 200px 34px;grid-template-areas:'nm pf need rm';gap:10px;align-items:center}
+.ltab-h>:nth-child(1),.ltab-nm{grid-area:nm}
+.ltab .pf{grid-area:pf;display:flex;justify-content:center}
+.ltab-infile,.ltab-need{grid-area:need}
+.ltab-rm{grid-area:rm;justify-self:end}
+.ltab.subs .ltab-r{grid-template-columns:minmax(0,1fr) 34px;grid-template-areas:'nm rm'}
+.ltab-h{color:var(--mute);font-size:14px;text-transform:uppercase;padding:0 13px}
+.ltab-r{background:var(--panel2);padding:8px 10px;border:3px solid transparent}
+.ltab-r.first{border-color:var(--accent)}
+.ltab-nm{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.ltab-nm small{font-weight:400;color:var(--mute)}
+.ltab-nm>.flag.txt+span+small{flex-basis:100%}
+.langlabel{display:inline-flex;gap:8px;align-items:center;min-width:0}
+.flag.txt{width:auto;height:auto;padding:0 3px;font-size:11px;line-height:14px;font-weight:600;color:var(--ink)}
+.ltab-need{display:inline-flex;border:2px solid var(--edge);justify-self:start;max-width:100%}
+.ltab-need button{font:inherit;font-size:14px;padding:4px 10px;border:0;background:var(--bg);color:var(--mute);cursor:pointer;white-space:nowrap}
+.ltab-need button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:600}
+.ltab-add{margin-top:6px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.ltab-pick{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.legend{font-size:14px;color:var(--mute);margin-top:8px}
+.legend b{color:var(--ink)}
+/* Too narrow for four columns: language, plays first and remove on the first line, Must / Nice under the language. */
+@container (max-width:560px){
+  .ltab-h,.ltab-r{grid-template-columns:minmax(0,1fr) 72px 34px;grid-template-areas:'nm pf rm' 'need need need';row-gap:8px}
+  .ltab-h{grid-template-areas:'nm pf rm'}
+  .ltab-infile{display:none}
+  .ltab-h .pf{font-size:12px;text-align:center}
+}

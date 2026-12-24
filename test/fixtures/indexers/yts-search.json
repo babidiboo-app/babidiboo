@@ -1,0 +1,203 @@
+{
+ "status": "ok",
+ "status_message": "Query was successful",
+ "data": {
+  "movie_count": 3,
+  "limit": 50,
+  "page_number": 1,
+  "movies": [
+   {
+    "id": 69450,
+    "url": "https://yts.gg/movies/a-lecole-de-luniversel-germaine-le-goff-lhistoire-dune-pionniere-2024",
+    "imdb_code": "tt35969257",
+    "title": "À l'école de l'universel: Germaine Le Goff, l'histoire d'une pionnière",
+    "title_english": "À l'école de l'universel: Germaine Le Goff, l'histoire d'une pionnière",
+    "title_long": "À l'école de l'universel: Germaine Le Goff, l'histoire d'une pionnière (2024)",
+    "slug": "a-lecole-de-luniversel-germaine-le-goff-lhistoire-dune-pionniere-2024",
+    "year": 2024,
+    "rating": 7.8,
+    "runtime": 53,
+    "genres": [
+     "Action",
+     "Biography",
+     "Documentary",
+     "History"
+    ],
+    "yt_trailer_code": "",
+    "language": "fr",
+    "mpa_rating": "Tous publi",
+    "background_image": "https://yts.gg/assets/images/movies/a_lecole_de_luniversel_germaine_le_goff_lhistoire_dune_pionniere_2024/background.jpg",
+    "background_image_original": "https://yts.gg/assets/images/movies/a_lecole_de_luniversel_germaine_le_goff_lhistoire_dune_pionniere_2024/background.jpg",
+    "small_cover_image": "https://yts.gg/assets/images/movies/a_lecole_de_luniversel_germaine_le_goff_lhistoire_dune_pionniere_2024/small-cover.jpg",
+    "medium_cover_image": "https://yts.gg/assets/images/movies/a_lecole_de_luniversel_germaine_le_goff_lhistoire_dune_pionniere_2024/medium-cover.jpg",
+    "large_cover_image": "https://yts.gg/assets/images/movies/a_lecole_de_luniversel_germaine_le_goff_lhistoire_dune_pionniere_2024/large-cover.jpg",
+    "state": "ok",
+    "torrents": [
+     {
+      "url": "https://yts.gg/torrent/download/DEB6929BEEB09ADCBD14DC4D6081F7E6B297B88C",
+      "hash": "DEB6929BEEB09ADCBD14DC4D6081F7E6B297B88C",
+      "quality": "720p",
+      "type": "web",
+      "is_repack": "0",
+      "video_codec": "x264",
+      "bit_depth": "8",
+      "audio_channels": "2.0",
+      "seeds": 0,
+      "peers": 2,
+      "size": "490.29 MB",
+      "size_bytes": 514106327,
+      "date_uploaded": "2025-06-02 10:30:15",
+      "date_uploaded_unix": 1748853015
+     },
+     {
+      "url": "https://yts.gg/torrent/download/4F9DC6D4ADC38D55380596BBA9786E00632F50A0",
+      "hash": "4F9DC6D4ADC38D55380596BBA9786E00632F50A0",
+      "quality": "1080p",
+      "type": "web",
+      "is_repack": "0",
+      "video_codec": "x264",
+      "bit_depth": "8",
+      "audio_channels": "2.0",
+      "seeds": 2,
+      "peers": 1,
+      "size": "908.52 MB",
+      "size_bytes": 952652268,
+      "date_uploaded": "2025-06-02 11:04:31",
+      "date_uploaded_unix": 1748855071
+     }
+    ],
+    "date_uploaded": "2025-06-02 10:30:15",
+    "date_uploaded_unix": 1748853015
+   },
+   {
+    "id": 60929,
+    "url": "https://yts.gg/movies/dune-part-two-2024",
+    "imdb_code": "tt15239678",
+    "title": "Dune: Part Two",
+    "title_english": "Dune: Part Two",
+    "title_long": "Dune: Part Two (2024)",
+    "slug": "dune-part-two-2024",
+    "year": 2024,
+    "rating": 8.4,
+    "runtime": 166,
+    "genres": [
+     "Action",
+     "Adventure",
+     "Drama",
+     "Sci-Fi"
+    ],
+    "yt_trailer_code": "U2Qp5pL3ovA",
+    "language": "en",
+    "mpa_rating": "PG-13",
+    "background_image": "https://yts.gg/assets/images/movies/dune_part_two_2024/background.jpg",
+    "background_image_original": "https://yts.gg/assets/images/movies/dune_part_two_2024/background.jpg",
+    "small_cover_image": "https://yts.gg/assets/images/movies/dune_part_two_2024/small-cover.jpg",
+    "medium_cover_image": "https://yts.gg/assets/images/movies/dune_part_two_2024/medium-cover.jpg",
+    "large_cover_image": "https://yts.gg/assets/images/movies/dune_part_two_2024/large-cover.jpg",
+    "state": "ok",
+    "torrents": [
+     {
+      "url": "https://yts.gg/torrent/download/82322840619ECE8BB1722ACFD815828B93F76557",
+      "hash": "82322840619ECE8BB1722ACFD815828B93F76557",
+      "quality": "720p",
+      "type": "bluray",
+      "is_repack": "0",
+      "video_codec": "x264",
+      "bit_depth": "8",
+      "audio_channels": "2.0",
+      "seeds": 100,
+      "peers": 52,
+      "size": "1.49 GB",
+      "size_bytes": 1599875318,
+      "date_uploaded": "2024-05-07 00:33:17",
+      "date_uploaded_unix": 1715034797
+     },
+     {
+      "url": "https://yts.gg/torrent/download/C2F364BA7F59B22A1845B16FD8A1FC1783568F8B",
+      "hash": "C2F364BA7F59B22A1845B16FD8A1FC1783568F8B",
+      "quality": "1080p",
+      "type": "bluray",
+      "is_repack": "0",
+      "video_codec": "x264",
+      "bit_depth": "8",
+      "audio_channels": "5.1",
+      "seeds": 100,
+      "peers": 71,
+      "size": "3.06 GB",
+      "size_bytes": 3285649981,
+      "date_uploaded": "2024-05-07 02:41:19",
+      "date_uploaded_unix": 1715042479
+     },
+     {
+      "url": "https://yts.gg/torrent/download/E24D23ECD6047CEF0D875F41C0529D2D81180F8C",
+      "hash": "E24D23ECD6047CEF0D875F41C0529D2D81180F8C",
+      "quality": "720p",
+      "type": "web",
+      "is_repack": "1",
+      "video_codec": "x264",
+      "bit_depth": "8",
+      "audio_channels": "2.0",
+      "seeds": 44,
+      "peers": 34,
+      "size": "1.5 GB",
+      "size_bytes": 1610612736,
+      "date_uploaded": "2024-04-16 10:31:20",
+      "date_uploaded_unix": 1713256280
+     }
+    ],
+    "date_uploaded": "2024-04-16 10:31:20",
+    "date_uploaded_unix": 1713256280
+   },
+   {
+    "id": 57917,
+    "url": "https://yts.gg/movies/children-of-dune-2003",
+    "imdb_code": "tt0287839",
+    "title": "Children of Dune",
+    "title_english": "Children of Dune",
+    "title_long": "Children of Dune (2003)",
+    "slug": "children-of-dune-2003",
+    "year": 2003,
+    "rating": 7.2,
+    "runtime": 89,
+    "genres": [
+     "Adventure",
+     "Drama",
+     "Sci-Fi"
+    ],
+    "yt_trailer_code": "",
+    "language": "eng",
+    "mpa_rating": "Unrated",
+    "background_image": "https://yts.gg/assets/images/movies/children_of_dune_2003/background.jpg",
+    "background_image_original": "https://yts.gg/assets/images/movies/children_of_dune_2003/background.jpg",
+    "small_cover_image": "https://yts.gg/assets/images/movies/children_of_dune_2003/small-cover.jpg",
+    "medium_cover_image": "https://yts.gg/assets/images/movies/children_of_dune_2003/medium-cover.jpg",
+    "large_cover_image": "https://yts.gg/assets/images/movies/children_of_dune_2003/large-cover.jpg",
+    "state": "ok",
+    "torrents": [
+     {
+      "url": "https://yts.gg/torrent/download/ECAB33507207BBFA63E7A415F94A0ED4630B4A6B",
+      "hash": "ECAB33507207BBFA63E7A415F94A0ED4630B4A6B",
+      "quality": "720p",
+      "type": "bluray",
+      "is_repack": "0",
+      "video_codec": "x264",
+      "bit_depth": "8",
+      "audio_channels": "2.0",
+      "seeds": 27,
+      "peers": 3,
+      "size": "803.86 MB",
+      "size_bytes": 842908303,
+      "date_uploaded": "2023-11-26 05:47:48",
+      "date_uploaded_unix": 1700974068
+     }
+    ],
+    "date_uploaded": "2023-11-26 05:47:48",
+    "date_uploaded_unix": 1700974068
+   }
+  ]
+ },
+ "@meta": {
+  "api_version": 2,
+  "execution_time": "0 ms"
+ }
+}

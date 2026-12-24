@@ -1,0 +1,89 @@
+{
+  "tagline": "Longue vie à la Rébellion !",
+  "vote_average": 8.142,
+  "belongs_to_collection": {
+    "id": 726871,
+    "name": "Dune - Saga",
+    "poster_path": "/m7xCDl5PTG9A5LH7XLuBjGhgLuO.jpg",
+    "backdrop_path": "/fahk0Fu7VUUfK6IkTt1R3waOD9F.jpg"
+  },
+  "title": "Dune : Deuxième partie",
+  "genres": [
+    {
+      "id": 878,
+      "name": "Science-Fiction"
+    },
+    {
+      "id": 12,
+      "name": "Aventure"
+    }
+  ],
+  "runtime": 165,
+  "id": 693134,
+  "imdb_id": "tt15239678",
+  "origin_country": [
+    "US"
+  ],
+  "original_language": "en",
+  "original_title": "Dune: Part Two",
+  "overview": "Le voyage mythique de Paul Atreides qui s'allie à Chani et aux Fremen dans sa quête de vengeance envers les conspirateurs qui ont anéanti sa famille. Devant choisir entre l'amour de sa vie et le destin de l'univers, il fera tout pour éviter un terrible futur que lui seul peut prédire.",
+  "status": "Released",
+  "poster_path": "/iRNbRAIGQQr5diGnjpwJFm0dgt4.jpg",
+  "credits": {
+    "cast": [
+      {
+        "order": 0,
+        "profile_path": "/dFxpwRpmzpVfP1zjluH68DeQhyj.jpg",
+        "id": 1190668,
+        "character": "Paul Atreides",
+        "name": "Timothée Chalamet"
+      },
+      {
+        "order": 1,
+        "profile_path": "/qGkBlyn1AwQpuFnRARMRwj0iHZp.jpg",
+        "id": 505710,
+        "character": "Chani",
+        "name": "Zendaya"
+      },
+      {
+        "order": 2,
+        "profile_path": "/ra53cM1aNmdH0aFhj8yBqPOj2fb.jpg",
+        "id": 933238,
+        "character": "Jessica",
+        "name": "Rebecca Ferguson"
+      },
+      {
+        "order": 3,
+        "profile_path": "/zfRID0jx8DKBluPGU9xtk9sZWUt.jpg",
+        "id": 3810,
+        "character": "Stilgar",
+        "name": "Javier Bardem"
+      },
+      {
+        "order": 4,
+        "profile_path": "/sX2etBbIkxRaCsATyw5ZpOVMPTD.jpg",
+        "id": 16851,
+        "character": "Gurney Halleck",
+        "name": "Josh Brolin"
+      },
+      {
+        "order": 5,
+        "profile_path": "/atdAs4pFGjUQ4m2W8kJYly7N6cC.jpg",
+        "id": 86654,
+        "character": "Feyd-Rautha",
+        "name": "Austin Butler"
+      }
+    ],
+    "crew": [
+      {
+        "job": "Director",
+        "department": "Directing",
+        "id": 137427,
+        "profile_path": "/xzQYqb4nR8xT7Zdw5itbEL9K3fd.jpg",
+        "name": "Denis Villeneuve"
+      }
+    ]
+  },
+  "vote_count": 8765,
+  "release_date": "2024-02-27"
+}

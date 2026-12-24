@@ -1,0 +1,159 @@
+# Packaging for every system SPEC › "Platforms, packages and hosting" lists. No paid signing anywhere.
+# Build one system at a time: pnpm dist:linux | dist:mac | dist:win (each builds out/ first).
+# Nothing here names a person or a machine (SPEC › "Platforms, packages and hosting"); pnpm check:traces
+# searches the built Linux packages for anything that would.
+appId: app.babidiboo
+productName: babidiboo
+copyright: babidiboo contributors
+directories:
+  output: dist
+  buildResources: resources
+
+# Sets every file time in the unpacked app to the commit date (scripts/after-pack.mjs).
+afterPack: scripts/after-pack.mjs
+
+# The AppImage tools of electron-builder's default set ship mksquashfs 4.3, which cannot be given a
+# fixed time: the image would say when it was packed. 1.0.3 ships mksquashfs 4.6.1, which clamps every
+# time in the image to SOURCE_DATE_EPOCH (scripts/dist.mjs sets it to the commit date).
+toolsets:
+  appimage: 1.0.3
+
+# Only the compiled app ships; devDependencies are dropped automatically.
+files:
+  - out/**
+  - resources/icon.png
+  - resources/icons/**
+  - package.json
+
+# Writes latest.yml / latest-linux.yml / latest-mac.yml next to the installers; the whole dist/
+# release (feeds, installers, blockmaps) is copied into the builds folder as it is (SPEC lists the
+# files). The app reads that folder over Tor first and from this web address after
+# (src/main/services/builds/), so this url is only the copy written into the packaged app.
+publish:
+  provider: generic
+  url: https://github.com/babidiboo-app/babidiboo/releases/latest/download
+
+linux:
+  target:
+    - target: AppImage
+      arch: x64
+    - target: deb
+      arch: x64
+    - target: rpm
+      arch: x64
+    - target: pacman
+      arch: x64
+  # A folder of <n>x<n>.png (scripts/build-icon.mjs): the hicolor icons come out sharp at every size.
+  icon: resources/icons
+  # Executable, Icon= and StartupWMClass= are all "babidiboo", and syncDesktopName names the entry
+  # babidiboo.desktop (package.json desktopName): Electron's Wayland app_id, so the compositor links
+  # the window to this entry and its icon.
+  executableName: babidiboo
+  syncDesktopName: true
+  category: Network
+  synopsis: Find and download movies, TV shows and music
+  description: Find and download movies, TV shows and music in one place.
+  # deb, rpm and pacman want a "name <email>" maintainer, and deb a homepage (package.json). .invalid is a
+  # reserved domain that can never exist, so neither points anywhere until the public repo does.
+  maintainer: babidiboo contributors <babidiboo@users.noreply.invalid>
+  artifactName: ${productName}-${version}-${arch}.${ext}
+  desktop:
+    entry:
+      Name: babidiboo
+      Comment: Find and download movies, TV shows and music
+      Categories: Network;FileTransfer;AudioVideo;
+  # Helpers (torrent engine with its Tor, lyrebird the Tor bridge transport, ffmpeg, GPL with x264) ride
+  # inside the app and update with it.
+  # AppPaths.bin = <resources>/bin when packaged. Each system lists only its own, by literal name:
+  # one machine can hold several (scripts/release/build.sh builds Linux and Windows side by side),
+  # and the ${platform} macro is the build machine's system, not the target's.
+  extraResources:
+    - from: resources/bin
+      to: bin
+      filter: ['*-linux-${arch}']
+    # TMDB's film and show titles a mistyped search is read against, beside bin/ (tmdb/service.ts).
+    - from: resources/tmdb-titles.json
+      to: tmdb-titles.json
+    # deb, rpm and pacman install updates through pkexec and this helper (resources/linux/install-update.sh):
+    # /opt/babidiboo/resources/install-update.sh, the path the polkit action below names.
+    - from: resources/linux/install-update.sh
+      to: install-update.sh
+
+# deb, rpm and pacman run electron-builder's after-install script plus an icon refresh, so the
+# launcher shows babidiboo's icon right after install instead of after the next login.
+# Each also carries the polkit action of the update password window (the extra fpm input:
+# source=destination, the source relative to the project folder, where electron-builder runs fpm).
+# Owned by the package, it is replaced on every upgrade and removed with the app; an after-install
+# copy would not be: fpm's pacman packages run after-install on first install only, and the old rpm's
+# after-remove runs after the new rpm's after-install.
+deb:
+  afterInstall: resources/linux/after-install.tpl
+  fpm:
+    - resources/linux/app.babidiboo.update.policy=/usr/share/polkit-1/actions/app.babidiboo.update.policy
+pacman:
+  afterInstall: resources/linux/after-install.tpl
+  fpm:
+    - resources/linux/app.babidiboo.update.policy=/usr/share/polkit-1/actions/app.babidiboo.update.policy
+
+# rpmbuild writes the machine's host name (BUILDHOST) and the moment it ran (BUILDTIME) into the
+# package header. Give it a neutral host and the commit date (SOURCE_DATE_EPOCH, set by scripts/dist.mjs).
+rpm:
+  afterInstall: resources/linux/after-install.tpl
+  fpm:
+    - --rpm-rpmbuild-define
+    - _buildhost localhost
+    - --rpm-rpmbuild-define
+    - use_source_date_epoch_as_buildtime 1
+    - resources/linux/app.babidiboo.update.policy=/usr/share/polkit-1/actions/app.babidiboo.update.policy
+
+appImage:
+  artifactName: ${productName}-${version}-${arch}.${ext}
+
+# Intel and Apple Silicon are separate builds (the Mac updater picks the file by arch). The whole
+# bundle is ad-hoc signed (free) so the first launch offers "Open Anyway" instead of "damaged".
+mac:
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+    - target: zip
+      arch: [x64, arm64]
+  icon: resources/icon.png
+  category: public.app-category.entertainment
+  identity: '-'
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  notarize: false
+  artifactName: ${productName}-${version}-${arch}-mac.${ext}
+  extraResources:
+    - from: resources/bin
+      to: bin
+      filter: ['*-darwin-${arch}']
+    # TMDB's film and show titles a mistyped search is read against, beside bin/ (tmdb/service.ts).
+    - from: resources/tmdb-titles.json
+      to: tmdb-titles.json
+
+# One-click installer, per user: updates install silently without an admin prompt.
+win:
+  target:
+    - target: nsis
+      arch: x64
+  icon: resources/icon.png
+  # No signing of any kind (SPEC: no paid signing). electron-builder logs "signing with signtool.exe"
+  # whenever it reaches a file it may sign, certificate or not; this switch makes it skip signing for the
+  # app exe, its DLLs, the installer and the uninstaller. Not signAndEditExecutable: false, which would
+  # also skip rcedit and ship the exe without babidiboo's icon and version info.
+  signExecutable: false
+  artifactName: ${productName}-${version}-setup.${ext}
+  extraResources:
+    - from: resources/bin
+      to: bin
+      filter: ['*-win32-${arch}.exe']
+    # TMDB's film and show titles a mistyped search is read against, beside bin/ (tmdb/service.ts).
+    - from: resources/tmdb-titles.json
+      to: tmdb-titles.json
+
+nsis:
+  oneClick: true
+  perMachine: false
+  deleteAppDataOnUninstall: false
+  artifactName: ${productName}-${version}-setup.${ext}

@@ -1,0 +1,950 @@
+{
+ "count": 12,
+ "recordings": [
+  {
+   "id": "9d70086c-5d7a-4e7f-b1ed-c53c4b11310f",
+   "title": "In the End",
+   "length": 216293,
+   "disambiguation": null,
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ],
+   "releases": [
+    {
+     "id": "cbcb9ca8-d4c1-431b-9279-9a917477c99a",
+     "title": "Hybrid Theory",
+     "status": "Official",
+     "date": "2000",
+     "release-group": {
+      "id": "b5b4bb4b-8ba5-3acf-88cb-4cae2699d8da",
+      "title": "Hybrid Theory",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "9a2f5c00-5ca7-4e52-ae15-094877bcafb4",
+     "title": "Hybrid Theory",
+     "status": "Official",
+     "date": "2012-06-20",
+     "release-group": {
+      "id": "b5b4bb4b-8ba5-3acf-88cb-4cae2699d8da",
+      "title": "Hybrid Theory",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "27fbfd1d-76fb-4d1d-b222-d6bc9b7d018b",
+     "title": "Hybrid Theory",
+     "status": "Bootleg",
+     "date": null,
+     "release-group": {
+      "id": "b5b4bb4b-8ba5-3acf-88cb-4cae2699d8da",
+      "title": "Hybrid Theory",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "4340792d-44df-473e-83e0-a19d738a4b10",
+     "title": "Hybrid Theory",
+     "status": "Official",
+     "date": "2020-10-09",
+     "release-group": {
+      "id": "2140f1ea-f4aa-487d-a68b-1afcb28b1369",
+      "title": "Hybrid Theory (20th anniversary edition)",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    },
+    {
+     "id": "cb08d945-13f1-429d-aebf-d1850cda10fc",
+     "title": "Best 00s",
+     "status": "Official",
+     "date": "2024-03-19",
+     "release-group": {
+      "id": "5bbe0b47-843b-41a0-85ad-57bead4cc48f",
+      "title": "Best 00s",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "352dd518-23cd-4c5a-9551-ba02097b177b",
+   "title": "Numb",
+   "length": 187520,
+   "disambiguation": null,
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ],
+   "releases": [
+    {
+     "id": "07c9f619-6efa-4563-958d-162606db4b98",
+     "title": "Meteora",
+     "status": "Official",
+     "date": "2003",
+     "release-group": {
+      "id": "09474d62-17dd-3a4f-98fb-04c65f38a479",
+      "title": "Meteora",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "c0420654-bd2b-4457-bd53-01831d2764cd",
+     "title": "Meteora",
+     "status": "Official",
+     "date": "2003-03-25",
+     "release-group": {
+      "id": "09474d62-17dd-3a4f-98fb-04c65f38a479",
+      "title": "Meteora",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "5d962580-9555-4b5f-a2f8-175ecb6aa480",
+     "title": "Greatest Hits",
+     "status": "Bootleg",
+     "date": "2012",
+     "release-group": {
+      "id": "f6256792-d0e5-42d6-9c3f-fbe04e9e37e4",
+      "title": "Greatest Hits",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    },
+    {
+     "id": "a09e24b5-e50c-4129-bc00-ff56a198dbbf",
+     "title": "Papercuts",
+     "status": "Bootleg",
+     "date": "2024",
+     "release-group": {
+      "id": "a580c858-69a5-4afd-9541-48ec1322caa4",
+      "title": "Papercuts",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    },
+    {
+     "id": "b902fd77-c53a-4e41-a4c7-18365f47d695",
+     "title": "100 Greatest Rock Songs Ever",
+     "status": "Official",
+     "date": "2023-06-09",
+     "release-group": {
+      "id": "0fba751b-3d0b-4085-b745-b5e59793ad32",
+      "title": "100 Greatest Rock Songs Ever",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "54a3c21c-5395-44a2-b90b-b7fab8095c20",
+   "title": "Faint",
+   "length": 162106,
+   "disambiguation": null,
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ],
+   "releases": [
+    {
+     "id": "496e2ed0-f9dc-4a23-9ece-df9b7c28367a",
+     "title": "Faint",
+     "status": "Official",
+     "date": "2003",
+     "release-group": {
+      "id": "399c6a18-ba40-3e82-947b-623745aeeb0b",
+      "title": "Faint",
+      "primary-type": "Single"
+     }
+    },
+    {
+     "id": "c0420654-bd2b-4457-bd53-01831d2764cd",
+     "title": "Meteora",
+     "status": "Official",
+     "date": "2003-03-25",
+     "release-group": {
+      "id": "09474d62-17dd-3a4f-98fb-04c65f38a479",
+      "title": "Meteora",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "5d962580-9555-4b5f-a2f8-175ecb6aa480",
+     "title": "Greatest Hits",
+     "status": "Bootleg",
+     "date": "2012",
+     "release-group": {
+      "id": "f6256792-d0e5-42d6-9c3f-fbe04e9e37e4",
+      "title": "Greatest Hits",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    },
+    {
+     "id": "6bee49d1-c32c-415b-9007-fd78d28f8ffd",
+     "title": "Pure Nu Metal",
+     "status": "Official",
+     "date": "2023-04-28",
+     "release-group": {
+      "id": "ea47009c-5bd3-4426-8847-0392f1cfb81d",
+      "title": "Pure Nu Metal",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    },
+    {
+     "id": "a09e24b5-e50c-4129-bc00-ff56a198dbbf",
+     "title": "Papercuts",
+     "status": "Bootleg",
+     "date": "2024",
+     "release-group": {
+      "id": "a580c858-69a5-4afd-9541-48ec1322caa4",
+      "title": "Papercuts",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "50347f42-2a40-4df6-b358-07f994af7a3f",
+   "title": "What I’ve Done",
+   "length": 205506,
+   "disambiguation": null,
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ],
+   "releases": [
+    {
+     "id": "e7064a73-9251-4ff5-a6fb-cd30a627eff9",
+     "title": "Minutes to Midnight",
+     "status": "Official",
+     "date": "2007",
+     "release-group": {
+      "id": "a4201f5c-f0d7-319c-ba9d-ba0bac38da7a",
+      "title": "Minutes to Midnight",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "bc8fd1b6-6f5d-4ae7-8d36-c2f14dcbba51",
+     "title": "Minutes to Midnight",
+     "status": "Official",
+     "date": "2007-05-11",
+     "release-group": {
+      "id": "a4201f5c-f0d7-319c-ba9d-ba0bac38da7a",
+      "title": "Minutes to Midnight",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "ac8c1996-e22e-43c4-a46c-acd12010d18c",
+     "title": "Minutes to Midnight",
+     "status": "Official",
+     "date": "2013-10-17",
+     "release-group": {
+      "id": "a4201f5c-f0d7-319c-ba9d-ba0bac38da7a",
+      "title": "Minutes to Midnight",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "fb3da877-3358-4a00-a3d5-b70d0ad4f0bb",
+     "title": "Minutes to Midnight",
+     "status": "Official",
+     "date": "2007-05-14",
+     "release-group": {
+      "id": "a4201f5c-f0d7-319c-ba9d-ba0bac38da7a",
+      "title": "Minutes to Midnight",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "79bef70a-57fa-4748-82a4-1d309963c65b",
+     "title": "Minutes to Midnight",
+     "status": "Official",
+     "date": null,
+     "release-group": {
+      "id": "a4201f5c-f0d7-319c-ba9d-ba0bac38da7a",
+      "title": "Minutes to Midnight",
+      "primary-type": "Album"
+     }
+    }
+   ]
+  },
+  {
+   "id": "c46464b2-ee6e-448c-8d22-871b139a0e38",
+   "title": "Breaking the Habit",
+   "length": 196133,
+   "disambiguation": null,
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ],
+   "releases": [
+    {
+     "id": "07c9f619-6efa-4563-958d-162606db4b98",
+     "title": "Meteora",
+     "status": "Official",
+     "date": "2003",
+     "release-group": {
+      "id": "09474d62-17dd-3a4f-98fb-04c65f38a479",
+      "title": "Meteora",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "c0420654-bd2b-4457-bd53-01831d2764cd",
+     "title": "Meteora",
+     "status": "Official",
+     "date": "2003-03-25",
+     "release-group": {
+      "id": "09474d62-17dd-3a4f-98fb-04c65f38a479",
+      "title": "Meteora",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "84177b5e-14bf-4a2f-9d6c-721869797f77",
+     "title": "SuperFresh²",
+     "status": "Official",
+     "date": "2005",
+     "release-group": {
+      "id": "7d2cdae3-ace7-402d-b584-300f38a36176",
+      "title": "SuperFresh²",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    },
+    {
+     "id": "e332a792-6d1d-4df7-8863-564f9478eb99",
+     "title": "rock and alternative for late nights",
+     "status": "Official",
+     "date": "2026-06-23",
+     "release-group": {
+      "id": "dbd8f4fb-e01b-43ce-99b8-0b3d69678b01",
+      "title": "rock and alternative for late nights",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    },
+    {
+     "id": "5d962580-9555-4b5f-a2f8-175ecb6aa480",
+     "title": "Greatest Hits",
+     "status": "Bootleg",
+     "date": "2012",
+     "release-group": {
+      "id": "f6256792-d0e5-42d6-9c3f-fbe04e9e37e4",
+      "title": "Greatest Hits",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "c6111171-bb92-4401-9053-f165863547f2",
+   "title": "One Step Closer",
+   "length": 156000,
+   "disambiguation": null,
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ],
+   "releases": [
+    {
+     "id": "cbcb9ca8-d4c1-431b-9279-9a917477c99a",
+     "title": "Hybrid Theory",
+     "status": "Official",
+     "date": "2000",
+     "release-group": {
+      "id": "b5b4bb4b-8ba5-3acf-88cb-4cae2699d8da",
+      "title": "Hybrid Theory",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "9a2f5c00-5ca7-4e52-ae15-094877bcafb4",
+     "title": "Hybrid Theory",
+     "status": "Official",
+     "date": "2012-06-20",
+     "release-group": {
+      "id": "b5b4bb4b-8ba5-3acf-88cb-4cae2699d8da",
+      "title": "Hybrid Theory",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "27fbfd1d-76fb-4d1d-b222-d6bc9b7d018b",
+     "title": "Hybrid Theory",
+     "status": "Bootleg",
+     "date": null,
+     "release-group": {
+      "id": "b5b4bb4b-8ba5-3acf-88cb-4cae2699d8da",
+      "title": "Hybrid Theory",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "4340792d-44df-473e-83e0-a19d738a4b10",
+     "title": "Hybrid Theory",
+     "status": "Official",
+     "date": "2020-10-09",
+     "release-group": {
+      "id": "2140f1ea-f4aa-487d-a68b-1afcb28b1369",
+      "title": "Hybrid Theory (20th anniversary edition)",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    },
+    {
+     "id": "5d962580-9555-4b5f-a2f8-175ecb6aa480",
+     "title": "Greatest Hits",
+     "status": "Bootleg",
+     "date": "2012",
+     "release-group": {
+      "id": "f6256792-d0e5-42d6-9c3f-fbe04e9e37e4",
+      "title": "Greatest Hits",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "d342506d-8f07-4ed7-a06f-cfebd44be1dc",
+   "title": "Somewhere I Belong",
+   "length": 213933,
+   "disambiguation": null,
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ],
+   "releases": [
+    {
+     "id": "07c9f619-6efa-4563-958d-162606db4b98",
+     "title": "Meteora",
+     "status": "Official",
+     "date": "2003",
+     "release-group": {
+      "id": "09474d62-17dd-3a4f-98fb-04c65f38a479",
+      "title": "Meteora",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "a6f51ec4-1402-4603-b037-3e9b1f4de034",
+     "title": "Now That’s What I Call a Rock Ballad",
+     "status": "Official",
+     "date": "2017",
+     "release-group": {
+      "id": "a411aa87-0014-4633-9caa-e70f4acd3ebe",
+      "title": "Now That’s What I Call a Rock Ballad",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    },
+    {
+     "id": "c0420654-bd2b-4457-bd53-01831d2764cd",
+     "title": "Meteora",
+     "status": "Official",
+     "date": "2003-03-25",
+     "release-group": {
+      "id": "09474d62-17dd-3a4f-98fb-04c65f38a479",
+      "title": "Meteora",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "e332a792-6d1d-4df7-8863-564f9478eb99",
+     "title": "rock and alternative for late nights",
+     "status": "Official",
+     "date": "2026-06-23",
+     "release-group": {
+      "id": "dbd8f4fb-e01b-43ce-99b8-0b3d69678b01",
+      "title": "rock and alternative for late nights",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    },
+    {
+     "id": "5d962580-9555-4b5f-a2f8-175ecb6aa480",
+     "title": "Greatest Hits",
+     "status": "Bootleg",
+     "date": "2012",
+     "release-group": {
+      "id": "f6256792-d0e5-42d6-9c3f-fbe04e9e37e4",
+      "title": "Greatest Hits",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "9aa621e1-46f2-4c91-8111-741583985612",
+   "title": "Papercut",
+   "length": 185000,
+   "disambiguation": null,
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ],
+   "releases": [
+    {
+     "id": "cbcb9ca8-d4c1-431b-9279-9a917477c99a",
+     "title": "Hybrid Theory",
+     "status": "Official",
+     "date": "2000",
+     "release-group": {
+      "id": "b5b4bb4b-8ba5-3acf-88cb-4cae2699d8da",
+      "title": "Hybrid Theory",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "9a2f5c00-5ca7-4e52-ae15-094877bcafb4",
+     "title": "Hybrid Theory",
+     "status": "Official",
+     "date": "2012-06-20",
+     "release-group": {
+      "id": "b5b4bb4b-8ba5-3acf-88cb-4cae2699d8da",
+      "title": "Hybrid Theory",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "27fbfd1d-76fb-4d1d-b222-d6bc9b7d018b",
+     "title": "Hybrid Theory",
+     "status": "Bootleg",
+     "date": null,
+     "release-group": {
+      "id": "b5b4bb4b-8ba5-3acf-88cb-4cae2699d8da",
+      "title": "Hybrid Theory",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "4340792d-44df-473e-83e0-a19d738a4b10",
+     "title": "Hybrid Theory",
+     "status": "Official",
+     "date": "2020-10-09",
+     "release-group": {
+      "id": "2140f1ea-f4aa-487d-a68b-1afcb28b1369",
+      "title": "Hybrid Theory (20th anniversary edition)",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    },
+    {
+     "id": "4aa2d485-ee6b-42be-a868-5ade1d4f29f8",
+     "title": "Metalheads",
+     "status": "Official",
+     "date": "2024-08-17",
+     "release-group": {
+      "id": "2d9ef265-9536-4d54-b15e-ee3e5f8069e6",
+      "title": "Metalheads",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "f401a492-38ed-4117-a294-2cedc7ab5189",
+   "title": "Crawling",
+   "length": 209000,
+   "disambiguation": null,
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ],
+   "releases": [
+    {
+     "id": "cbcb9ca8-d4c1-431b-9279-9a917477c99a",
+     "title": "Hybrid Theory",
+     "status": "Official",
+     "date": "2000",
+     "release-group": {
+      "id": "b5b4bb4b-8ba5-3acf-88cb-4cae2699d8da",
+      "title": "Hybrid Theory",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "9a2f5c00-5ca7-4e52-ae15-094877bcafb4",
+     "title": "Hybrid Theory",
+     "status": "Official",
+     "date": "2012-06-20",
+     "release-group": {
+      "id": "b5b4bb4b-8ba5-3acf-88cb-4cae2699d8da",
+      "title": "Hybrid Theory",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "27fbfd1d-76fb-4d1d-b222-d6bc9b7d018b",
+     "title": "Hybrid Theory",
+     "status": "Bootleg",
+     "date": null,
+     "release-group": {
+      "id": "b5b4bb4b-8ba5-3acf-88cb-4cae2699d8da",
+      "title": "Hybrid Theory",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "88c38af9-60fd-4947-91a5-40a433ed59cf",
+     "title": "YTMND Soundtrack, Volume 2",
+     "status": "Bootleg",
+     "date": "2006-10-29",
+     "release-group": {
+      "id": "c584b148-5475-373f-a22b-48ddce41a464",
+      "title": "YTMND Soundtrack, Volume 2",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation",
+       "Soundtrack"
+      ]
+     }
+    },
+    {
+     "id": "032f61c6-edb4-4da7-a801-8d3d173a2a4b",
+     "title": "Nu Metal",
+     "status": "Official",
+     "date": "2002",
+     "release-group": {
+      "id": "4d926ad5-17a8-4098-8a01-b2fcdc681131",
+      "title": "Nu Metal",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "36ae7941-b60f-4eb1-8391-d1e3e1eda72d",
+   "title": "Leave Out All the Rest",
+   "length": 209306,
+   "disambiguation": null,
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ],
+   "releases": [
+    {
+     "id": "e7064a73-9251-4ff5-a6fb-cd30a627eff9",
+     "title": "Minutes to Midnight",
+     "status": "Official",
+     "date": "2007",
+     "release-group": {
+      "id": "a4201f5c-f0d7-319c-ba9d-ba0bac38da7a",
+      "title": "Minutes to Midnight",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "bc8fd1b6-6f5d-4ae7-8d36-c2f14dcbba51",
+     "title": "Minutes to Midnight",
+     "status": "Official",
+     "date": "2007-05-11",
+     "release-group": {
+      "id": "a4201f5c-f0d7-319c-ba9d-ba0bac38da7a",
+      "title": "Minutes to Midnight",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "ac8c1996-e22e-43c4-a46c-acd12010d18c",
+     "title": "Minutes to Midnight",
+     "status": "Official",
+     "date": "2013-10-17",
+     "release-group": {
+      "id": "a4201f5c-f0d7-319c-ba9d-ba0bac38da7a",
+      "title": "Minutes to Midnight",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "fb3da877-3358-4a00-a3d5-b70d0ad4f0bb",
+     "title": "Minutes to Midnight",
+     "status": "Official",
+     "date": "2007-05-14",
+     "release-group": {
+      "id": "a4201f5c-f0d7-319c-ba9d-ba0bac38da7a",
+      "title": "Minutes to Midnight",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "79bef70a-57fa-4748-82a4-1d309963c65b",
+     "title": "Minutes to Midnight",
+     "status": "Official",
+     "date": null,
+     "release-group": {
+      "id": "a4201f5c-f0d7-319c-ba9d-ba0bac38da7a",
+      "title": "Minutes to Midnight",
+      "primary-type": "Album"
+     }
+    }
+   ]
+  },
+  {
+   "id": "5bbf09b5-2bf4-4c19-8228-36dc1f7e2f16",
+   "title": "Bleed It Out",
+   "length": 164426,
+   "disambiguation": "explicit",
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ],
+   "releases": [
+    {
+     "id": "e7064a73-9251-4ff5-a6fb-cd30a627eff9",
+     "title": "Minutes to Midnight",
+     "status": "Official",
+     "date": "2007",
+     "release-group": {
+      "id": "a4201f5c-f0d7-319c-ba9d-ba0bac38da7a",
+      "title": "Minutes to Midnight",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "bc8fd1b6-6f5d-4ae7-8d36-c2f14dcbba51",
+     "title": "Minutes to Midnight",
+     "status": "Official",
+     "date": "2007-05-11",
+     "release-group": {
+      "id": "a4201f5c-f0d7-319c-ba9d-ba0bac38da7a",
+      "title": "Minutes to Midnight",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "ac8c1996-e22e-43c4-a46c-acd12010d18c",
+     "title": "Minutes to Midnight",
+     "status": "Official",
+     "date": "2013-10-17",
+     "release-group": {
+      "id": "a4201f5c-f0d7-319c-ba9d-ba0bac38da7a",
+      "title": "Minutes to Midnight",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "79bef70a-57fa-4748-82a4-1d309963c65b",
+     "title": "Minutes to Midnight",
+     "status": "Official",
+     "date": null,
+     "release-group": {
+      "id": "a4201f5c-f0d7-319c-ba9d-ba0bac38da7a",
+      "title": "Minutes to Midnight",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "f67eee66-14fe-45b7-a22b-3774c48b50d6",
+     "title": "Promo Only Canada: Modern Rock Radio, November 2007",
+     "status": "Promotion",
+     "date": "2007-11",
+     "release-group": {
+      "id": "9460de9f-875c-4635-8131-af0ae685ece2",
+      "title": "Promo Only Canada: Modern Rock Radio, November 2007",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "511529d3-54a0-4433-b4e0-ca90cb4c42f6",
+   "title": "From the Inside",
+   "length": 175506,
+   "disambiguation": null,
+   "artist-credit": [
+    {
+     "name": "Linkin Park",
+     "joinphrase": "",
+     "artist": {
+      "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+      "name": "Linkin Park"
+     }
+    }
+   ],
+   "releases": [
+    {
+     "id": "07c9f619-6efa-4563-958d-162606db4b98",
+     "title": "Meteora",
+     "status": "Official",
+     "date": "2003",
+     "release-group": {
+      "id": "09474d62-17dd-3a4f-98fb-04c65f38a479",
+      "title": "Meteora",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "c0420654-bd2b-4457-bd53-01831d2764cd",
+     "title": "Meteora",
+     "status": "Official",
+     "date": "2003-03-25",
+     "release-group": {
+      "id": "09474d62-17dd-3a4f-98fb-04c65f38a479",
+      "title": "Meteora",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "3a57ce12-2030-433b-9072-9f084c29b59c",
+     "title": "Meteora",
+     "status": "Official",
+     "date": "",
+     "release-group": {
+      "id": "09474d62-17dd-3a4f-98fb-04c65f38a479",
+      "title": "Meteora",
+      "primary-type": "Album"
+     }
+    },
+    {
+     "id": "2736aedd-f5a8-4e54-8a89-e8a1546a7ec8",
+     "title": "Radioactivity Volume 04-02",
+     "status": "Promotion",
+     "date": "2004-02",
+     "release-group": {
+      "id": "fda2298e-19c4-4441-9324-076e3f9bb53d",
+      "title": "Radioactivity Volume 04-02",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    },
+    {
+     "id": "52cce764-b11d-494e-8ab9-77d52a09f82c",
+     "title": "Meteora (20th anniversary edition)",
+     "status": "Official",
+     "date": "2023-04-07",
+     "release-group": {
+      "id": "48c91aaa-4e0c-4e8d-92ee-f0c73c2f8383",
+      "title": "Meteora (20th anniversary edition)",
+      "primary-type": "Album",
+      "secondary-types": [
+       "Compilation"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

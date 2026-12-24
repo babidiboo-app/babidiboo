@@ -1,0 +1,18 @@
+/* First-run wizard: one centred stone window, pixel dots for progress. */
+.setup-root{height:100vh;height:100dvh;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:18px}
+.setup{width:min(780px,100%);margin:auto;display:block}
+.setup .dots{list-style:none;display:flex;gap:8px;margin:0 0 18px;padding:0}
+.setup .dots li{width:14px;height:14px;border:2px solid var(--edge);background:var(--panel2)}
+.setup .dots li.done{background:var(--accent)}
+.setup .dots li.now{background:var(--accent);box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
+.setup .step-title{font-size:20px;margin:0 0 6px}
+.setup .step-sub{color:var(--mute);margin:0 0 16px}
+.setup .step-body{min-height:140px}
+.setup .need-key{margin:12px 0 0}
+.setup .wiz-nav{margin-top:22px}
+/* With the picker open the page needs the room: drop the explanations the rows already carry. */
+.setup:has(.picker) .step-sub,.setup:has(.picker) .choice2 small{display:none}
+/* With a language open, its rows carry the explanations: drop the page's own lines to keep Next in view. */
+.setup:has(.langtrackers) .step-sub,.setup:has(.langtrackers) .lt-intro{display:none}
+.setup .pending{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.setup .pending p{margin:0;flex:1 1 300px}

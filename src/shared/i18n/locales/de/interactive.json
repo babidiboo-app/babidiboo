@@ -1,0 +1,98 @@
+{
+  "title": "Version aussuchen",
+  "sub": "Für {{title}}. Die beste steht ganz oben.",
+  "subSorted": "Für {{title}}. Sortiert nach „{{column}}“. Die beste Wahl bleibt markiert.",
+  "subPending": "Für {{title}}. Es können noch weitere Versionen dazukommen, die Reihenfolge kann sich also ändern.",
+  "subSortedPending": "Für {{title}}. Sortiert nach „{{column}}“. Es können noch weitere Versionen dazukommen.",
+  "sortBy": "Sortieren nach: {{column}}",
+  "loading": "Ich suche nach Versionen…",
+  "empty": "Ich habe dazu keine Version gefunden.",
+  "searchingMore": "Ich suche noch bei {{sites}} … es können weitere Versionen dazukommen.",
+  "waiting_one": "Ich warte noch auf {{sites}}: Dort steht der Check „Ich bin ein Mensch“ noch aus. Sobald er bestanden ist, können weitere Versionen dazukommen.",
+  "waiting_other": "Ich warte noch auf {{sites}}: Dort stehen die Checks „Ich bin ein Mensch“ noch aus. Sobald sie bestanden sind, können weitere Versionen dazukommen.",
+  "joined": "{{site}} ist bei der Suche dabei",
+  "joinedNothing": "{{site}} ist dabei, hat aber nichts dazu.",
+  "retry": "Nochmal versuchen",
+  "badTarget": "Ich weiß nicht, wonach ich suchen soll. Geh zurück und versuch es noch einmal.",
+  "quality": "Qualität",
+  "format": "Format",
+  "formatNotStated": "Format nicht angegeben",
+  "size": "Größe",
+  "language": "Sprache",
+  "source": "Quelle",
+  "site": "Website",
+  "trustHeading": "Vertrauen",
+  "details": "Details",
+  "download": "Diese Version herunterladen",
+  "getEpisode": "Folge {{episode}} holen",
+  "getEpisodeTip": "Diese Version von Folge {{episode}} herunterladen",
+  "aboutSize": "etwa {{size}}",
+  "packSize": "Paket: {{size}}",
+  "lang": {
+    "notStated": "Nicht angegeben",
+    "probably": "wahrscheinlich {{language}}",
+    "why": {
+      "originalFilm": "der Film wurde in dieser Sprache gedreht",
+      "originalShow": "die Serie wurde in dieser Sprache gedreht",
+      "site": "{{site}} ist eine Seite auf {{language}}",
+      "multi": "MULTi heißt meist Français + {{original}}",
+      "dual": "Dual Audio heißt meist {{original}} + English"
+    },
+    "theOriginal": "die Originalsprache",
+    "lacks": "kein {{language}}"
+  },
+  "bestMatch": "Beste Wahl",
+  "smallerFile": "gleiche Videoqualität, weniger Platz",
+  "guessTip": {
+    "high": "Unsere Schätzung nach der Größe: Der Name verrät es nicht, aber eine Kopie dieser Größe ist meist {{codec}}.",
+    "medium": "Knapp: Der Name verrät es nicht, und diese Größe könnte {{codec}} sein."
+  },
+  "becomesMp3": "wird zu MP3 320",
+  "fileName": "Dateiname:",
+  "foundOn": "Gefunden auf:",
+  "trust": {
+    "veryPopular": "Sehr beliebt",
+    "popular": "Beliebt",
+    "few": "Wenige teilen",
+    "risky": "Riskant"
+  },
+  "sources": {
+    "torrent": "Torrent",
+    "youtubeMusic": "YouTube Music",
+    "zlibrary": "Z-Library"
+  },
+  "filters": {
+    "quality": "Qualität",
+    "spoken": "Gesprochene Sprachen",
+    "must": "Pflicht",
+    "any": "Alle",
+    "uhd": "4K",
+    "original": "Original",
+    "originalUnknown": "Originalfassung",
+    "reset": "Zurück zu meinen Einstellungen",
+    "hidden_one": "{{count}} weitere Version durch deine Filter ausgeblendet",
+    "hidden_other": "{{count}} weitere Versionen durch deine Filter ausgeblendet",
+    "allHidden_one": "Keine Version passt zu diesen Filtern. {{count}} Version ist ausgeblendet: zeigen",
+    "allHidden_other": "Keine Version passt zu diesen Filtern. {{count}} Versionen sind ausgeblendet: alle zeigen",
+    "clearTip": "Zeigt jede Qualität in dieser Liste. Deine Einstellungen bleiben, wie sie sind.",
+    "chipTip": "Gedrückt: Versionen, denen diese Sprache sicher fehlt, werden ausgeblendet. Versionen, die ihre Sprache nicht nennen, bleiben immer.",
+    "lacking_one": "{{count}} Version ausgeblendet, weil ihr {{languages}} fehlt.",
+    "lacking_other": "{{count}} Versionen ausgeblendet, weil ihnen {{languages}} fehlt.",
+    "showLacking_one": "Anzeigen",
+    "showLacking_other": "Anzeigen",
+    "hideLacking_one": "Wieder ausblenden",
+    "hideLacking_other": "Wieder ausblenden"
+  },
+  "fits": {
+    "fromSeason": "Aus dem Paket von Staffel {{season}}",
+    "fromSeasons": "Aus dem Paket der Staffeln {{seasons}}",
+    "fromShow": "Aus dem Paket der ganzen Serie",
+    "onlyEpisode": "Nur Folge {{episode}} wird heruntergeladen, die anderen werden übersprungen.",
+    "tag": {
+      "episodes_one": "Nur Folge {{list}}",
+      "episodes_other": "Nur Folgen {{list}}",
+      "multiForSeason": "Paket mit mehreren Staffeln: Nur Staffel {{season}} wird heruntergeladen",
+      "seasonForShow": "Nur Staffel {{season}}"
+    }
+  }
+}

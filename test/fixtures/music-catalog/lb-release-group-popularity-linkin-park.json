@@ -1,0 +1,22 @@
+[
+  {
+    "release_group_mbid": "11111111-0000-4000-8000-000000000001",
+    "total_listen_count": 1350000
+  },
+  {
+    "release_group_mbid": "11111111-0000-4000-8000-000000000002",
+    "total_listen_count": 1380000
+  },
+  {
+    "release_group_mbid": "11111111-0000-4000-8000-000000000003",
+    "total_listen_count": 20000
+  },
+  {
+    "release_group_mbid": "11111111-0000-4000-8000-000000000004",
+    "total_listen_count": 500000
+  },
+  {
+    "release_group_mbid": "11111111-0000-4000-8000-000000000005",
+    "total_listen_count": 300000
+  }
+]

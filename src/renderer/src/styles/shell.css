@@ -1,0 +1,3 @@
+/* React shell glue only. Visual rules come from quest.css + skin.css; keep this file tiny. */
+#root{height:100%}
+.mi{color:inherit}

@@ -1,0 +1,83 @@
+{
+  "id": "33333333-0000-4000-8000-000000000002",
+  "title": "Meteora",
+  "media": [
+    {
+      "position": 1,
+      "tracks": [
+        {
+          "number": "1",
+          "title": "Foreword",
+          "length": 13000,
+          "recording": {
+            "id": "22222222-0000-4000-8000-000000000101"
+          },
+          "artist-credit": [
+            {
+              "name": "Linkin Park",
+              "joinphrase": "",
+              "artist": {
+                "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+                "name": "Linkin Park"
+              }
+            }
+          ]
+        },
+        {
+          "number": "2",
+          "title": "Don't Stay",
+          "length": 187000,
+          "recording": {
+            "id": "22222222-0000-4000-8000-000000000102"
+          },
+          "artist-credit": [
+            {
+              "name": "Linkin Park",
+              "joinphrase": "",
+              "artist": {
+                "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+                "name": "Linkin Park"
+              }
+            }
+          ]
+        },
+        {
+          "number": "3",
+          "title": "Somewhere I Belong",
+          "length": 213000,
+          "recording": {
+            "id": "22222222-0000-4000-8000-000000000103"
+          },
+          "artist-credit": [
+            {
+              "name": "Linkin Park",
+              "joinphrase": "",
+              "artist": {
+                "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+                "name": "Linkin Park"
+              }
+            }
+          ]
+        },
+        {
+          "number": "4",
+          "title": "Lying From You",
+          "length": 175000,
+          "recording": {
+            "id": "22222222-0000-4000-8000-000000000104"
+          },
+          "artist-credit": [
+            {
+              "name": "Linkin Park",
+              "joinphrase": "",
+              "artist": {
+                "id": "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+                "name": "Linkin Park"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+version: 0.2.0
+files:
+  - url: babidiboo-0.2.0-x64-mac.zip
+    sha512: q7e2ZpHdYV0sXb1nXzVfDnNqk8m0qkGKf4o3yMJm5vV8wH1f2nYtWc0p5r8gK0v1a9bU3dXo6LzT4sQe7yRj1A==
+    size: 98123456
+  - url: babidiboo-0.2.0-arm64-mac.zip
+    sha512: Zk3b0oWcR4tqYw8m2hJ1uXn9dF5aLpVv7sCe6gRyT0iNq1xKjMh4uBzPo3lA8tQe2WfDc5nHr7yGv9sXb1kJmA==
+    size: 91234567
+  - url: babidiboo-0.2.0-x64.dmg
+    sha512: aGFsZjEyMzQ1Njc4OTBhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ejEyMzQ1Njc4OTBhYmNkZWZnaGlqa2xtbm9wcXJzdA==
+    size: 101234567
+path: babidiboo-0.2.0-x64-mac.zip
+sha512: q7e2ZpHdYV0sXb1nXzVfDnNqk8m0qkGKf4o3yMJm5vV8wH1f2nYtWc0p5r8gK0v1a9bU3dXo6LzT4sQe7yRj1A==
+releaseDate: '2026-10-20T09:15:00.000Z'

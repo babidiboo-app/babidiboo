@@ -1,0 +1,18 @@
+{
+  "loading": "Zoeken…",
+  "retry": "Opnieuw proberen",
+  "personTip": "Bekijk de films en series met {{name}}",
+  "movieGenreTip": "Bekijk populaire films in het genre {{name}}",
+  "showGenreTip": "Bekijk populaire series in het genre {{name}}",
+  "plays": "Speelt {{role}} in {{title}}",
+  "appearsIn": "In {{title}}",
+  "directed": "Regisseerde {{title}}",
+  "created": "Bedacht {{title}}",
+  "personSub": "Open er een voor meer, of download hem meteen van hier.",
+  "movies": "Films",
+  "shows": "Series",
+  "personEmpty": "Geen films of series gevonden met {{name}}.",
+  "movieGenreSub": "De populairste films in dit genre op dit moment. Open er een voor meer, of download hem meteen van hier.",
+  "showGenreSub": "De populairste series in dit genre op dit moment. Open er een voor meer, of download hem meteen van hier.",
+  "genreEmpty": "Niets gevonden in dit genre."
+}

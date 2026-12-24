@@ -1,0 +1,60 @@
+{
+  "title": "Willkommen bei babidiboo",
+  "sub": "Ein paar Fragen, dann kann es losgehen. Für jeden Schritt gibt es schon eine gute Antwort: „Weiter“ reicht völlig.",
+  "back": "Zurück",
+  "next": "Weiter",
+  "done": "Fertig",
+  "progress": "Schritt {{n}} von {{total}}",
+  "needKey": "Füg deinen Schlüssel ein und drück auf Prüfen, um weiterzumachen, oder wähl „Direkt per Torrent“.",
+  "steps": {
+    "language": {
+      "title": "Sprache",
+      "sub": "In welcher Sprache soll die App mit dir sprechen?"
+    },
+    "folders": {
+      "title": "Ordner",
+      "sub": "Wo sollen deine Filme, Serien, Musik und Bücher gespeichert werden?"
+    },
+    "method": {
+      "title": "So lädst du herunter",
+      "sub": "Torrents funktionieren sofort, ganz ohne Konto. Ein Debrid-Dienst ist eine bezahlte Alternative, die für dich herunterlädt, sodass du kein VPN brauchst."
+    },
+    "sites": {
+      "title": "Seiten",
+      "sub": "babidiboo sucht für dich auf mehreren Seiten. Nimm unsere oder wähl deine eigenen."
+    },
+    "trackers": {
+      "title": "Seiten für das, was du schaust",
+      "sub": "Freiwillig. Ein paar zusätzliche Seiten für Filme in deiner Sprache oder für eine Art von Inhalt, die du oft schaust. Wenn nichts passt, drück einfach auf „Weiter“."
+    },
+    "video": {
+      "title": "Videoqualität",
+      "sub": "Auto, der Download mit einem Klick, wählt mit diesen Einstellungen die beste Version für dich aus."
+    },
+    "resolution": {
+      "title": "Videoauflösung",
+      "sub": "Wie scharf Filme und Serien aussehen. Höher ist schärfer, braucht aber mehr Platz. 1080p ist ein guter Mittelweg."
+    },
+    "audio": {
+      "title": "Gesprochene Sprachen",
+      "sub": "In welchen Sprachen möchtest du deine Filme und Serien hören? Die meisten behalten die Originalsprache. Du kannst weitere hinzufügen und das jederzeit unter Einstellungen › Sprachen ändern."
+    },
+    "music": {
+      "title": "Musikqualität",
+      "sub": "Die Standardwerte passen für die meisten."
+    },
+    "extras": {
+      "title": "Extras",
+      "sub": "Optional. Du kannst das auch überspringen."
+    },
+    "start": {
+      "title": "Start",
+      "sub": "Noch eine letzte Sache. Dann kann es losgehen."
+    }
+  },
+  "noSites": "Ohne Seiten findet die Suche nichts.",
+  "noSitesBack": "Seiten wählen",
+  "noSitesGo": "Ohne Seiten weiter",
+  "trackerPending": "Noch nicht hinzugefügt: {{names}}. Prüf zuerst deine Zugangsdaten.",
+  "trackerSkip": "Ohne weitermachen"
+}

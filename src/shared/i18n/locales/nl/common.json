@@ -1,0 +1,254 @@
+{
+  "app": {
+    "brandStart": "babidi",
+    "brandEnd": "boo",
+    "menuLabel": "Hoofdmenu"
+  },
+  "menu": {
+    "movies": "Films",
+    "moviesSub": "zoek een film",
+    "tv": "Series",
+    "tvSub": "zoek een serie",
+    "music": "Muziek",
+    "musicSub": "zoek een nummer",
+    "books": "Boeken",
+    "booksSub": "zoek een boek",
+    "downloads": "Downloads",
+    "downloadsSub": "jouw lijst",
+    "downloadsActive_one": "Downloads, {{count}} actief",
+    "downloadsActive_other": "Downloads, {{count}} actief",
+    "import": "Importeren",
+    "importSub": "van een andere dienst",
+    "settings": "Instellingen",
+    "settingsSub": "opties"
+  },
+  "bar": {
+    "who": "Babi",
+    "keysMove": "Pijltjestoetsen om te bewegen",
+    "keysChoose": "Enter om te kiezen",
+    "hide": "Verberg",
+    "hideLabel": "Verberg de berichtenbalk",
+    "hidden": "Balk verborgen. Berichten verschijnen nu hier. Zet de balk weer aan bij Instellingen.",
+    "shown": "De berichtenbalk is terug.",
+    "seeDownloads": "Naar Downloads",
+    "openSettings": "Naar Instellingen",
+    "openList": "Open de lijst",
+    "close": "Sluiten",
+    "restartToUpdate": "Herstarten om bij te werken"
+  },
+  "back": {
+    "to": "Terug naar {{place}}",
+    "tip": "Ga terug naar de vorige pagina",
+    "places": {
+      "movies": "de filmresultaten",
+      "movie": "de film",
+      "tv": "de serieresultaten",
+      "show": "de serie",
+      "music": "de zoekresultaten",
+      "artist": "de artiest",
+      "song": "het nummer",
+      "album": "het album",
+      "books": "de zoekresultaten",
+      "book": "het boek",
+      "interactive": "de versies",
+      "import": "de importlijst"
+    }
+  },
+  "actions": {
+    "auto": "Auto",
+    "interactive": "Zelf kiezen",
+    "autoTip": "Auto: download de beste versie",
+    "interactiveTip": "Zelf kiezen: kies zelf een versie",
+    "search": "Zoeken",
+    "cancel": "Annuleren",
+    "busy": "Bezig…"
+  },
+  "searchHistory": {
+    "title": "Recente zoekopdrachten",
+    "remove": "“{{query}}” uit recente zoekopdrachten halen",
+    "hint": "Recente zoekopdrachten staan onder het vak. Pijltje omhoog en omlaag kiest er een, Enter zoekt ernaar, Delete haalt hem weg."
+  },
+  "marks": {
+    "downloaded": "Gedownload",
+    "partly": "Deels gedownload",
+    "notOut": "Nog niet uit"
+  },
+  "grab": {
+    "queued": "“{{title}}” toegevoegd, in de beste versie.",
+    "alreadyQueued": "“{{title}}” is al onderweg.",
+    "again": "Je hebt dit al gedownload. Wil je het nog een keer downloaden?",
+    "againYes": "Ja, nog een keer",
+    "againNo": "Nee",
+    "nothingAdded": "Oké, er is niets toegevoegd.",
+    "leftNoMatch": "Geen goede versie gevonden voor “{{title}}”, kies zelf een versie.",
+    "leftNoMatchWaiting_one": "Nog geen goede versie voor “{{title}}”. {{sites}} wacht op de controle “ik ben een mens”; zodra die gedaan is, probeer ik het opnieuw.",
+    "leftNoMatchWaiting_other": "Nog geen goede versie voor “{{title}}”. {{sites}} wachten op de controles “ik ben een mens”; zodra die gedaan zijn, probeer ik het opnieuw.",
+    "needsAnswer": "“{{title}}” wacht op je antwoord voordat het kan downloaden.",
+    "answerNow": "Nu antwoorden",
+    "leftFailed": "Een download die je vroeg is niet toegevoegd: {{reason}}",
+    "noMatch": "Geen goede versie gevonden, kies zelf een versie",
+    "noMatchWaiting_one": "Nog geen goede versie. {{sites}} wacht op de controle “ik ben een mens”; zodra die gedaan is, probeer ik het opnieuw.",
+    "noMatchWaiting_other": "Nog geen goede versie. {{sites}} wachten op de controles “ik ben een mens”; zodra die gedaan zijn, probeer ik het opnieuw.",
+    "notOut": "{{title}} is nog niet uit. Verschijnt op {{date}}.",
+    "partlyTitle": "{{title}} is deels gedownload",
+    "partlyText": "Je hebt eerder al {{have}} van de {{total}} {{unit}} gedownload. Ik kijk nooit in je mappen, dus ik weet niet of je ze nog hebt.",
+    "missing_one": "Alleen de ontbrekende",
+    "missing_other": "Alleen de {{count}} ontbrekende",
+    "missingSub": "Sla over wat je al hebt gedownload",
+    "all": "Alle {{count}} opnieuw",
+    "allSub": "Voor het geval je er een paar hebt verwijderd of kwijt bent",
+    "bookLanguage": {
+      "title": "In welke taal wil je het lezen?",
+      "text": "Ik zoek alleen kopieën in de taal die je kiest."
+    },
+    "languages": {
+      "title": "Welke talen voor {{title}}?",
+      "madeIn": "Gemaakt in het {{language}}.",
+      "madeInUnknown": "Niet bekend in welke taal het gemaakt is.",
+      "previousSeason": "Seizoen {{season}} is gedownload met {{languages}}, {{first}} eerst. Je instellingen zeggen {{mine}}.",
+      "previousShow": "Deze serie is de vorige keer gedownload met {{languages}}, {{first}} eerst. Je instellingen zeggen {{mine}}.",
+      "sameAs": "Zoals seizoen {{season}}",
+      "sameAsLast": "Zoals de vorige keer",
+      "mine": "Mijn instellingen",
+      "spoken": "Gesproken talen",
+      "subtitles": "Ondertitels",
+      "subtitlesLegend": "Liever wel, nooit verplicht: een versie zonder kan toch gekozen worden, en je hoort het eerst.",
+      "packs": "Pakketten met meerdere seizoenen worden ook doorzocht. Uit een pakket wordt alleen seizoen {{season}} gedownload.",
+      "search": "Zoeken"
+    },
+    "unlikely": {
+      "title": "Deze zoekopdracht vindt waarschijnlijk niets",
+      "many": "Je vraagt versies met {{languages}}, allemaal in hetzelfde bestand. Versies met zoveel gesproken talen zijn heel zeldzaam: de meeste hebben er één of twee.",
+      "rare": "Je vraagt {{languages}} als verplichte taal. Weinig versies van deze titel zijn zo nagesynchroniseerd, en geen van je sites is in die taal.",
+      "suggestion": "Tip: houd {{keep}} verplicht en maak {{relax}} 'liever wel'. babidiboo kiest nog steeds een versie die ze heeft als die er is.",
+      "suggestionAlone": "Tip: maak {{relax}} 'liever wel'. babidiboo kiest nog steeds een versie die ze heeft als die er is.",
+      "back": "Terug",
+      "anyway": "Toch zoeken",
+      "useSuggestion": "Tip volgen en zoeken"
+    },
+    "closest": {
+      "title": "Niets heeft precies wat je vroeg",
+      "lede": "{{title}} · je vroeg {{languages}}, verplicht.",
+      "heading": "De versies die het dichtst in de buurt komen",
+      "copy": "{{languages}}, in {{quality}}",
+      "best": "Dichtstbij",
+      "noVoices": "Geen {{language}} gesproken",
+      "more_one": "en nog 1 versie voor de andere afleveringen",
+      "more_other": "en nog {{count}} versies voor de andere afleveringen",
+      "change": "Talen wijzigen"
+    },
+    "subtitles": {
+      "title": "Deze versie heeft geen {{languages}} ondertitels",
+      "text": "babidiboo vond een heel goede versie van ‘{{title}}’, in {{quality}}, met de talen die je vroeg. Er zitten alleen geen {{languages}} ondertitels bij, en geen enkele gevonden versie heeft ze.",
+      "others": "Andere versies bekijken",
+      "without": "Zonder nemen"
+    },
+    "versions": {
+      "title": "Er bestaan meerdere versies van “{{title}}”",
+      "text": "Naar welke wil je zoeken?",
+      "found_one": "{{count}} kopie · tot {{quality}}",
+      "found_other": "{{count}} kopieën · tot {{quality}}",
+      "names": {
+        "standard": "Standaard (bioscoop)",
+        "extended": "Extended",
+        "directorsCut": "Director's Cut",
+        "uncut": "Uncut",
+        "unrated": "Unrated",
+        "imax": "IMAX",
+        "openMatte": "Open Matte",
+        "criterion": "Criterion",
+        "remastered": "Geremasterd"
+      }
+    },
+    "nearMiss": {
+      "title": "Deze versie van “{{title}}” downloaden?",
+      "intro": "Geen versie past bij al je instellingen. Deze komt in de buurt.",
+      "hasAudio": "Heeft geluid in het {{language}}.",
+      "fewSharers": "Weinig mensen delen hem, dus het kan traag gaan.",
+      "tooBig": "Hij neemt meer ruimte in dan gewoonlijk ({{size}}).",
+      "extraAudio": "Heeft ook geluid in het {{languages}}; dat kun je na het downloaden weghalen.",
+      "download": "Downloaden",
+      "interactiveSub": "Alle gevonden versies zien en zelf een kiezen",
+      "notNow": "Niet nu"
+    },
+    "unsure": {
+      "title": "{{title}}: welke kopie wil je?",
+      "text": "De beste kopie zegt niet welk videoformaat ze gebruikt, dus ze speelt misschien niet op elk apparaat af. De andere is minder goed, maar haar formaat staat vast.",
+      "textAlone": "De beste kopie zegt niet welk videoformaat ze gebruikt, dus ze speelt misschien niet op elk apparaat af. Geen enkele andere kopie zegt het ook.",
+      "more_one": "1 andere aflevering zit in hetzelfde geval. Je keuze geldt ook daarvoor.",
+      "more_other": "{{count}} andere afleveringen zitten in hetzelfde geval. Je keuze geldt ook daarvoor.",
+      "safeHeading": "De veilige keuze",
+      "bestHeading": "De beste kopie",
+      "quality": "Kwaliteit",
+      "size": "Grootte",
+      "sharers": "Delers",
+      "sizeUnknown": "Onbekend",
+      "formatConfirmed": "Formaat bevestigd: {{codec}}",
+      "formatConfirmedPlain": "Formaat bevestigd",
+      "formatGuessed": "Formaat geraden: waarschijnlijk {{codec}}. Ze speelt misschien niet op elk apparaat af.",
+      "formatUnknown": "Formaat onbekend. Ze speelt misschien niet op elk apparaat af.",
+      "takeConfirmed": "De veilige kopie nemen",
+      "takeBest": "De beste kopie nemen",
+      "remember": "Mijn keuze onthouden en niet meer vragen",
+      "rememberSub": "Je kunt dit weer aanzetten in de Instellingen."
+    },
+    "units": {
+      "episodes": "afleveringen",
+      "songs": "nummers",
+      "volumes": "delen"
+    }
+  },
+  "vpn": {
+    "title": "Je lijkt geen VPN te gebruiken",
+    "text": "Iedereen die dit bestand met je deelt, kan je internetadres zien. Een VPN verbergt dat. Je kunt toch doorgaan of annuleren.",
+    "continue": "Toch doorgaan",
+    "never": "Dit nooit meer laten zien",
+    "neverSub": "Je kunt het weer aanzetten in de instellingen."
+  },
+  "dns": {
+    "unreachable": "babidiboo kan zijn privé-DNS-servers niet bereiken, dus sites laden niet. Misschien blokkeert je netwerk ze: probeer een ander netwerk (een andere wifi of de hotspot van je telefoon), of zet het filter uit dat ze blokkeert."
+  },
+  "errors": {
+    "generic": "Er ging iets mis. Probeer het opnieuw.",
+    "network": "Ik kan geen verbinding met internet maken. Controleer je verbinding en probeer het opnieuw.",
+    "busy": "Deze dienst is nu druk bezet. Probeer het over een paar minuten opnieuw.",
+    "notBuilt": "Dit onderdeel van babidiboo is nog niet klaar."
+  },
+  "tray": {
+    "open": "babidiboo openen",
+    "quit": "babidiboo afsluiten",
+    "tooltip": "babidiboo"
+  },
+  "placeholder": {
+    "building": "Dit scherm is nog in aanbouw."
+  },
+  "pickFolder": {
+    "movies": "Kies je map voor Films",
+    "tv": "Kies je map voor Series",
+    "music": "Kies je map voor Muziek",
+    "books": "Kies je map voor Boeken"
+  },
+  "update": {
+    "ready": "babidiboo {{version}} staat klaar. Herstart babidiboo om hem te gebruiken.",
+    "availableTitle": "Er is een nieuwe versie",
+    "availableText": "babidiboo {{version}} is uit. Je hebt versie {{current}}. Nu downloaden? Je kunt babidiboo blijven gebruiken tijdens het downloaden.",
+    "download": "Update downloaden",
+    "later": "Herinner me later",
+    "ignore": "Deze update negeren",
+    "downloadingTitle": "Update wordt gedownload",
+    "downloadingText": "babidiboo {{version}} wordt gedownload. Je kunt dit venster verbergen: als het klaar is, opent er een nieuw.",
+    "downloadFailed": "Het downloaden is niet gelukt. babidiboo probeert het later zelf opnieuw.",
+    "hide": "Verbergen",
+    "close": "Sluiten",
+    "readyTitle": "Update staat klaar",
+    "readyText": "babidiboo {{version}} is gedownload. Nu installeren? babidiboo sluit en opent opnieuw met de nieuwe versie.",
+    "fromTo": "babidiboo wordt bijgewerkt van {{from}} naar {{to}}.",
+    "password": "Je computer vraagt eerst om zijn wachtwoord: het wachtwoord waarmee je inlogt.",
+    "install": "Nu installeren",
+    "installing": "Bezig met installeren…",
+    "installFailed": "De update is niet geïnstalleerd. Probeer het opnieuw, of download de nieuwe versie op de downloadpagina en installeer hem zoals de eerste keer.",
+    "manualText": "babidiboo {{version}} is uit. Je hebt versie {{current}}. babidiboo kan zichzelf alleen bijwerken vanuit je map Programma’s: download de nieuwe versie en sleep hem naar Programma’s, zoals de eerste keer.",
+    "downloadPage": "Downloadpagina openen",
+    "guideCode": "De pagina opent in je browser en vraagt om je downloadcode."
+  }
+}

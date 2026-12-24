@@ -1,0 +1,532 @@
+{
+  "title": "Instellingen",
+  "sub": "Alles is optioneel. De standaardinstellingen werken al prima.",
+  "tabs": {
+    "general": "Algemeen",
+    "languages": "Talen",
+    "download": "Downloaden",
+    "updates": "Updates"
+  },
+  "cancel": "Annuleren",
+  "optional": "Optioneel",
+  "guideCode": "(opent in je browser)",
+  "howto": {
+    "button": "Ik weet niet wat ik moet doen",
+    "stepsTitle": "Wat je moet doen",
+    "ok": "Begrepen",
+    "alldebrid": {
+      "title": "Zo krijg je een AllDebrid-sleutel",
+      "intro": "AllDebrid is een betaalde dienst, een paar euro per maand. Het downloadt films en series op zijn eigen computers, en babidiboo haalt ze daar op. Om het te koppelen heeft babidiboo een sleutel nodig: een lange code waarmee de app je account mag gebruiken.",
+      "s1": "Open alldebrid.com in je browser (de eerste knop hieronder doet dat).",
+      "s2": "Maak een account aan: kies een gebruikersnaam en een wachtwoord, en bevestig je e-mailadres.",
+      "s3": "Koop een premium-abonnement. De sleutel werkt alleen zolang je account premium is.",
+      "s4": "Open de pagina met API-sleutels (de tweede knop hieronder). Typ een naam, bijvoorbeeld babidiboo, en maak de sleutel aan.",
+      "s5": "Kopieer de sleutel, plak hem in babidiboo in het vak “Je sleutel” en druk op “Controleren”.",
+      "links": {
+        "site": "alldebrid.com openen",
+        "key": "Pagina met API-sleutels openen"
+      }
+    },
+    "realdebrid": {
+      "title": "Zo krijg je een Real-Debrid-sleutel",
+      "intro": "Real-Debrid is een betaalde dienst, een paar euro per maand. Het downloadt films en series op zijn eigen computers, en babidiboo haalt ze daar op. Om het te koppelen heeft babidiboo een sleutel nodig: een lange code waarmee de app je account mag gebruiken.",
+      "s1": "Open real-debrid.com in je browser (de eerste knop hieronder doet dat).",
+      "s2": "Maak een account aan: kies een gebruikersnaam en een wachtwoord, en bevestig je e-mailadres.",
+      "s3": "Koop een premium-abonnement. De sleutel werkt alleen zolang je account premium is.",
+      "s4": "Open de pagina met het API-token (de tweede knop hieronder). Je sleutel staat daar als je privé API-token.",
+      "s5": "Kopieer hem, plak hem in babidiboo in het vak “Je sleutel” en druk op “Controleren”.",
+      "links": {
+        "site": "real-debrid.com openen",
+        "key": "Pagina met het API-token openen"
+      }
+    },
+    "tmdbKey": {
+      "title": "Zo krijg je een TMDB-sleutel",
+      "intro": "TMDB is de gratis film- en seriedatabase die babidiboo gebruikt voor titels, posters en details. babidiboo werkt zonder eigen sleutel; met een eigen sleutel gaat zoeken sneller. De sleutel is gratis.",
+      "s1": "Maak een gratis account aan op themoviedb.org (de eerste knop hieronder) en bevestig daarna je e-mailadres.",
+      "s2": "Log in en open de API-pagina in je instellingen (de tweede knop hieronder). Vraag een sleutel aan, kies persoonlijk gebruik en vul het korte formulier in.",
+      "s3": "Kopieer de API-sleutel, of het langere API-leestoegangstoken. Allebei werken ze.",
+      "s4": "Plak hem in babidiboo in het vak “TMDB-sleutel”. In Instellingen druk je ernaast op “Opslaan”; tijdens het instellen wordt hij opgeslagen als je klaar bent.",
+      "links": {
+        "site": "TMDB-account aanmaken",
+        "key": "TMDB-API-pagina openen"
+      }
+    },
+    "fanartKey": {
+      "title": "Zo krijg je een Fanart.tv-sleutel",
+      "intro": "Fanart.tv deelt foto's van artiesten die door fans gemaakt zijn. babidiboo werkt zonder eigen sleutel; met een eigen sleutel toont het die foto's bij Muziek. De sleutel is gratis.",
+      "s1": "Maak een gratis account aan op fanart.tv (de eerste knop hieronder), of log in.",
+      "s2": "Open de pagina “Get an API key” (de tweede knop hieronder) en maak je persoonlijke sleutel aan.",
+      "s3": "Kopieer de sleutel en plak hem in babidiboo in het vak “Fanart.tv-sleutel”. In Instellingen druk je ernaast op “Opslaan”; tijdens het instellen wordt hij opgeslagen als je klaar bent.",
+      "links": {
+        "site": "fanart.tv openen",
+        "key": "Sleutelpagina openen"
+      }
+    },
+    "c411": {
+      "title": "Zo voeg je C411 toe",
+      "intro": "C411 is een besloten Franse site: alleen leden kunnen er zoeken en downloaden, dus babidiboo gebruikt je eigen account. Geen account? Laat hem weg, de andere sites werken gewoon.",
+      "s1": "Open c411.org (de eerste knop hieronder). Heb je nog geen account, meld je daar dan aan. Als aanmelden gesloten is, heb je een uitnodiging van een lid nodig.",
+      "s2": "Log in en open de API-pagina van je account, die “Intégrations API” heet (de tweede knop hieronder).",
+      "s3": "Kopieer daar je API-sleutel, of maak een nieuwe aan.",
+      "s4": "Plak hem in babidiboo in het vak voor de API-sleutel en druk op “Controleren en opslaan”.",
+      "note": "Besloten sites verwachten dat je terug deelt wat je downloadt. Laat Delen aan staan in de instellingen van babidiboo, zodat je account goed aangeschreven blijft.",
+      "links": {
+        "site": "c411.org openen",
+        "key": "C411-API-pagina openen"
+      }
+    },
+    "zlibrary": {
+      "title": "Zo krijg je een Z-Library-account",
+      "intro": "Z-Library is een heel grote bibliotheek met boeken. babidiboo kan er zonder account ongeveer 10 gratis boeken per dag downloaden. Met een eigen gratis account kan het verder als die op zijn.",
+      "s1": "Open de website van Z-Library (de knop hieronder).",
+      "s2": "Gebruik daar de link om je aan te melden en maak een account met je e-mailadres en een wachtwoord.",
+      "s3": "Stuurt Z-Library je een code per e-mail? Vul die dan in op hun pagina.",
+      "s4": "Kom hier terug, vul hetzelfde e-mailadres en wachtwoord in en druk op “Inloggen”.",
+      "note": "In sommige landen gaat de website niet open in een browser. Je kunt dit overslaan: boeken downloaden lukt ook zonder account.",
+      "links": {
+        "site": "Z-Library openen"
+      }
+    },
+    "site": {
+      "title": "Zo voeg je {{name}} toe",
+      "intro": "{{name}} is een besloten site: alleen leden kunnen er zoeken en downloaden, dus babidiboo heeft de gegevens van je eigen account nodig. Geen account? Laat hem weg, de andere sites werken gewoon.",
+      "s1": "Open de website van {{name}} in je browser. Zoek op de naam als je het adres niet weet.",
+      "s2": "Maak daar een account aan. Veel besloten sites nemen alleen op bepaalde momenten nieuwe leden aan, of met een uitnodiging van een lid.",
+      "s3": "Log in en open je profiel of je accountinstellingen. Zoek een pagina die API, Beveiliging of Passkey heet.",
+      "s4": "Kopieer wat de vakken in babidiboo vragen, zoals je gebruikersnaam en wachtwoord of een API-sleutel, en plak alles in het juiste vak.",
+      "s5": "Druk op “Controleren en opslaan”. babidiboo voegt de site alleen toe als de gegevens werken.",
+      "note": "Besloten sites verwachten dat je terug deelt wat je downloadt. Laat Delen aan staan in de instellingen van babidiboo, zodat je account goed aangeschreven blijft."
+    }
+  },
+  "language": {
+    "title": "Taal van de app",
+    "help": "De taal waarin babidiboo zelf geschreven is.",
+    "pickText": "Kies de taal van de app. Eén klik is genoeg.",
+    "current": "Huidige taal"
+  },
+  "languages": {
+    "spoken": {
+      "title": "Gesproken talen om naar te zoeken",
+      "help": "Als je op Auto drukt, zoekt babidiboo naar kopieën met deze gesproken talen. Voor één download kun je ze wijzigen in het venster dat dan opent."
+    },
+    "subtitles": {
+      "title": "Ondertitels om naar te zoeken",
+      "help": "babidiboo geeft de voorkeur aan kopieën die deze ondertitels al bevatten. Ze houden een zoekopdracht nooit tegen: een kopie zonder kan nog steeds genomen worden, en dat hoor je vooraf.",
+      "none": "Geen ondertitels gevraagd. Kopieën worden alleen op hun gesproken talen gekozen."
+    },
+    "table": {
+      "language": "Taal",
+      "inFile": "In het bestand"
+    },
+    "playsFirst": "Speelt eerst",
+    "must": "Moet erin",
+    "nice": "Mooi meegenomen",
+    "original": "Originele taal",
+    "originalSub": "de taal waarin hij gemaakt is",
+    "originalTag": "origineel",
+    "origShort": "OV",
+    "playsFirstLabel": "{{language}} speelt eerst",
+    "needLabel": "Hoe belangrijk {{language}} is",
+    "remove": "{{language}} verwijderen",
+    "addSpoken": "Gesproken taal toevoegen",
+    "addSubtitles": "Ondertitels toevoegen",
+    "legend": {
+      "playsFirstText": "de taal waarmee je speler begint. Precies één.",
+      "mustText": "Auto neemt nooit een kopie zonder deze taal.",
+      "niceText": "Auto geeft de voorkeur aan kopieën met deze taal, maar neemt er een zonder als er niets beters opduikt."
+    },
+    "ask": {
+      "title": "Voor elke Auto-zoekopdracht",
+      "label": "Vragen welke talen, al ingevuld met de keuzes op dit tabblad",
+      "tip": "Het talenvenster tonen telkens als je op Auto drukt",
+      "help": "Uit: Auto gebruikt de keuzes op dit tabblad zonder te vragen."
+    },
+    "extra": {
+      "title": "Als een download andere talen bevat",
+      "ask": "Vraag me wat ik wil houden",
+      "askSub": "Er opent een venster waarin alleen de gevraagde talen zijn aangevinkt. Vink je er een uit, dan wordt die uit het bestand verwijderd. Het beeld wordt nooit aangeraakt.",
+      "never": "Bestanden laten zoals ze zijn",
+      "neverSub": "Er wordt nooit iets verwijderd."
+    }
+  },
+  "titles": {
+    "title": "Titels en posters",
+    "original": "In de oorspronkelijke taal (aanbevolen)",
+    "originalSub": "Films en series houden hun oorspronkelijke titel en poster. Wordt die taal in een ander schrift geschreven, dan krijg je in plaats daarvan jouw taal. Het verhaal en de rest blijven in jouw taal.",
+    "ui": "Alles in mijn taal",
+    "uiSub": "Titels en posters staan in de taal van de app."
+  },
+  "folders": {
+    "title": "Mappen",
+    "movies": "Films",
+    "tv": "Series",
+    "music": "Muziek",
+    "books": "Boeken",
+    "change": "Wijzigen",
+    "changeLabel": "Map {{kind}} wijzigen"
+  },
+  "download": {
+    "title": "Hoe downloaden",
+    "debrid": {
+      "title": "Een debrid-dienst",
+      "sub": "AllDebrid of Real-Debrid: betaalde diensten die voor je downloaden en delen. Je hebt geen VPN nodig."
+    },
+    "which": "Welke dienst?",
+    "services": {
+      "realdebrid": "Real-Debrid",
+      "alldebrid": "AllDebrid"
+    },
+    "key": "Je sleutel",
+    "keyPlaceholder": "Plak hem hier",
+    "keySaved": "Sleutel opgeslagen",
+    "keyChecked": "Sleutel gecontroleerd",
+    "check": "Controleren",
+    "checking": "Controleren…",
+    "connected": "Verbonden met {{service}} als {{user}}, premium tot {{date}}",
+    "connectedNoEnd": "Verbonden met {{service}} als {{user}}, premium zonder einddatum",
+    "fail": {
+      "badKey": "Die sleutel werkt niet. Probeer het opnieuw.",
+      "expired": "Je abonnement bij {{service}} is afgelopen.",
+      "network": "Ik kan {{service}} niet bereiken. Controleer je verbinding en probeer het opnieuw.",
+      "error": "Ik kan die sleutel niet controleren. Probeer het opnieuw."
+    },
+    "torrent": {
+      "title": "Direct via torrent",
+      "sub": "Downloadt rechtstreeks van andere mensen. Werkt zonder dienst.",
+      "vpn": "We raden aan om een VPN te gebruiken als je zo downloadt.",
+      "vpnWarning": "Waarschuw me als ik geen VPN lijk te gebruiken"
+    },
+    "why": {
+      "button": "Waarom heb ik dit nodig?",
+      "title": "Waarom een debrid-dienst of een VPN?",
+      "intro": "babidiboo vindt films, series en muziek die mensen met elkaar delen via BitTorrent. Als je computer zo downloadt, stuurt hij ook stukjes van het bestand naar iedereen die het downloadt, en ieder van hen kan je internetadres zien.",
+      "risk": "Dat is belangrijk omdat bedrijven die voor film- en muziekstudio's werken aan deze downloads meedoen en de adressen noteren die ze zien. Je internetprovider kan je dan een waarschuwingsbrief sturen, en in sommige landen een boete.",
+      "debridTitle": "Een debrid-dienst",
+      "debrid": "Een betaalde dienst, een paar euro per maand, die het bestand op zijn eigen computers downloadt en het je daarna geeft als een gewone download van een website. Niemand ziet je adres en je deelt niets. Populaire titels zijn vaak meteen klaar en komen binnen op de volle snelheid van je verbinding. Je hebt geen VPN nodig.",
+      "vpnTitle": "Of direct downloaden, met een VPN",
+      "vpn": "Een VPN is een app die je echte internetadres verbergt achter een van zichzelf. Daarmee kun je torrents direct downloaden, zonder andere dienst. Je computer deelt nog steeds met anderen, en een titel die weinig mensen delen kan traag zijn of nooit starten.",
+      "ok": "Begrepen"
+    }
+  },
+  "seeding": {
+    "title": "Delen",
+    "help": "Bestanden terugdelen nadat je ze hebt gedownload.",
+    "default": {
+      "title": "Standaard",
+      "sub": "Delen tot de gebruikelijke limiet."
+    },
+    "forever": {
+      "title": "Blijven delen",
+      "sub": "Blijf delen zolang het bestand in zijn map staat."
+    },
+    "off": {
+      "title": "Uit",
+      "sub": "Niet terugdelen."
+    },
+    "warnTitle": "Delen uitzetten?",
+    "warnText": "Sommige sites, zoals C411, kunnen je verbannen als je downloadt zonder terug te delen. Je account daar kan dan geblokkeerd worden.",
+    "keep": "Blijven delen",
+    "turnOff": "Toch uitzetten"
+  },
+  "sites": {
+    "title": "Sites",
+    "recommended": "Onze aanbevolen sites gebruiken",
+    "recommendedOn": "De aanbevolen sites staan aan.",
+    "languagesHelp": "Voor films en series in jouw taal stellen we een paar extra sites voor. Klik op je taal om ze te zien.",
+    "savedPlaceholder": "Opgeslagen",
+    "what": {
+      "button": "Wat is dit?",
+      "title": "Wat zijn deze sites?",
+      "intro": "babidiboo downloadt films, series en muziek met torrents. Een torrent is een bestand dat veel mensen tegelijk delen: je computer haalt kleine stukjes op bij iedereen die het heeft en zet ze weer in elkaar.",
+      "sites": "Om die torrents te vinden, zoekt babidiboo op websites die ze opsommen, zoals een catalogus. Het zoekt al op een paar grote sites, dus niets op deze pagina is nodig om het te laten werken.",
+      "languageTitle": "Sites in je taal",
+      "language": "De grote sites hebben vooral films en series in het Engels. Sommige sites richten zich op één taal, bijvoorbeeld Frans, en hebben vaak de versie die in die taal is nagesynchroniseerd of ondertiteld. Voeg er een toe als je veel in je eigen taal kijkt.",
+      "accountTitle": "Sites waarvoor je een account nodig hebt",
+      "account": "Sommige van deze sites zijn besloten: alleen hun leden kunnen ze gebruiken. Om er een toe te voegen heb je daar een account nodig, en babidiboo vraagt om je gegevens zodat het met je account kan zoeken. Naast de vakken legt een knop stap voor stap uit hoe je ze krijgt.",
+      "contentTitle": "Sites voor één soort inhoud",
+      "content": "Andere sites zijn gespecialiseerd in één soort inhoud, zoals Japanse anime. Ze hebben geen account nodig: vink er een aan en hij is toegevoegd. babidiboo vraagt ze alleen iets als je naar die soort inhoud zoekt.",
+      "skipTitle": "Twijfel je?",
+      "skip": "Sla het over. Alles werkt zonder deze sites, en je kunt ze altijd toevoegen in Instellingen, onder Sites.",
+      "ok": "Begrepen"
+    },
+    "searchLabel": "Sites zoeken",
+    "noResults": "Geen site gevonden.",
+    "recommendedTag": "Aanbevolen",
+    "recommendedList": "Met onder meer {{names}}. Past voor de meeste mensen.",
+    "own": "Mijn eigen sites kiezen",
+    "ownSub": "Kies uit de hele lijst. Zoek, filter en vink aan wat je wilt.",
+    "pickTitle": "Kies je eigen sites",
+    "pickHelp": "Vink de sites aan waarop babidiboo moet zoeken. Haal het vinkje weg om een site niet meer te gebruiken.",
+    "accountTag": "Account nodig",
+    "listLabel": "Sites",
+    "loading": "De lijst met sites wordt geladen…",
+    "shown": "Getoonde sites: {{count}}. Aangevinkt: {{chosen}}.",
+    "filterMedia": "Wat ze hebben",
+    "mediaAll": "Alles",
+    "filterLanguage": "Taal",
+    "languageAll": "Elke taal",
+    "filterAccess": "Account",
+    "accessAll": "Elk account",
+    "accessOpen": "Zonder account",
+    "accessAccount": "Account nodig",
+    "media": {
+      "movie": "Films",
+      "tv": "Series",
+      "music": "Muziek",
+      "book": "Boeken"
+    },
+    "accountIntro": "{{name}} heeft een account nodig. Vul je gegevens in; de site wordt alleen toegevoegd als ze kloppen.",
+    "optionalField": "{{label}} (optioneel)",
+    "fillAll": "Vul alle velden in voor {{name}}.",
+    "checkSave": "Controleren en opslaan",
+    "checking": "Bezig met controleren…",
+    "checkRefused": "{{name}} heeft deze gegevens niet geaccepteerd. Controleer ze en probeer het opnieuw.",
+    "checkPending": "{{name}} vraagt om een controle. Doe die in het venster dat is geopend en tik daarna opnieuw op Controleren en opslaan.",
+    "unsupported": "{{name}} werkt nog niet met babidiboo.",
+    "showTrackers": "Sites tonen",
+    "hideTrackers": "Sites verbergen",
+    "trackersHelp": "Voor deze sites heb je een account nodig. Vink er een aan en vul je gegevens in.",
+    "trackersLabel": "Sites in het {{language}}",
+    "languagesTitle": "Jouw taal",
+    "trackerPending": "Nog niet toegevoegd: {{names}}. Controleer eerst je gegevens.",
+    "trackerLeaveOut": "Niet toevoegen",
+    "trackerAbout": {
+      "c411": "Franse site voor films, series en muziek. Alleen voor leden.",
+      "nyaasi": "De grootste site voor Japanse anime, vaak met het originele Japanse geluid en ondertitels."
+    },
+    "contentsTitle": "Wat je kijkt of luistert",
+    "contentsHelp": "Sites die gespecialiseerd zijn in één soort inhoud. Klik erop om de sites te zien.",
+    "contentHelp": "Geen account nodig. Vink een site aan om hem toe te voegen.",
+    "addedShow_one": "{{count}} toegevoegd · Sites tonen",
+    "addedShow_other": "{{count}} toegevoegd · Sites tonen",
+    "contentsLabel": "Sites voor {{kind}}",
+    "contents": {
+      "anime": "Anime"
+    },
+    "contentAsked": {
+      "anime": "Wordt alleen gevraagd bij Japanse animatie."
+    }
+  },
+  "quality": {
+    "title": "Kwaliteit",
+    "video": "Video",
+    "defaults": "Standaard gebruiken",
+    "defaultsSub": "Goed voor de meeste mensen.",
+    "customize": "Aanpassen",
+    "codec": "Videoformaat",
+    "codecs": {
+      "compatibility": {
+        "name": "Alleen compatibiliteit (H.264)",
+        "sub": "Speelt af op bijna elke tv, computer en telefoon. Versies in het nieuwere formaat (HEVC) worden nooit gekozen."
+      },
+      "storage": {
+        "name": "Alleen opslagefficiëntie (HEVC)",
+        "sub": "Dezelfde videokwaliteit in veel minder ruimte dankzij een nieuwer formaat (HEVC). Het oudere, meer gebruikte formaat (H.264) wordt nooit gekozen. Een paar oudere tv's, computers en telefoons kunnen HEVC niet afspelen."
+      },
+      "default": {
+        "name": "Standaard (voorkeur voor H.264)",
+        "sub": "Kiest eerst het gangbare formaat (H.264) en het nieuwere, ruimtebesparende formaat (HEVC) alleen als er geen passende H.264-versie is."
+      },
+      "preferStorage": {
+        "name": "Voorkeur voor opslagefficiëntie (HEVC)",
+        "sub": "Kiest eerst het nieuwere, ruimtebesparende formaat (HEVC), voor dezelfde videokwaliteit in minder ruimte, en het gangbare formaat (H.264) als er geen passende HEVC-versie is."
+      }
+    },
+    "videoLossless": "Ook onbewerkte kwaliteit toestaan (zeer grote bestanden)",
+    "losslessSub": "Exacte kopieën van de schijf, zonder dat er iets is weggehaald. Het verschil zie je nauwelijks. Uit, tenzij je het aanvinkt.",
+    "picks": "Videoresolutie",
+    "movies": "Films",
+    "tv": "Series",
+    "res": {
+      "480p": "480p (SD)",
+      "720p": "720p (HD)",
+      "1080p": "1080p (Full HD)",
+      "2160p": "4K (Ultra HD)"
+    },
+    "unsure": {
+      "title": "Als een kopie haar videoformaat niet zegt",
+      "label": "Als een kopie haar videoformaat niet zegt",
+      "ask": "Elke keer vragen",
+      "askSub": "Je krijgt een keuze als de beste kopie niet zegt welk videoformaat ze gebruikt.",
+      "confirmed": "Altijd een kopie nemen die haar formaat zegt",
+      "confirmedSub": "Soms niet de allerbeste, maar je weet wat je krijgt. Zegt geen enkele kopie het, dan vindt Auto niets.",
+      "best": "Altijd de beste kopie nemen",
+      "bestSub": "Ook als haar formaat maar een gok is. Ze speelt misschien niet op elk apparaat af."
+    },
+    "music": "Muziek",
+    "musicDefaultsSub": "Goede kwaliteit, voor je gekozen.",
+    "musicFirst": "Waar muziek als eerste vandaan komt",
+    "musicFirstTorrent": "Eerst gedeelde versies",
+    "musicFirstTorrentSub": "MP3 320 in hoge kwaliteit, gedeeld door andere mensen. YouTube Music alleen als er niets gevonden wordt.",
+    "musicFirstYoutube": "Eerst YouTube Music",
+    "musicFirstYoutubeSub": "Vaak sneller. Gedeelde versies alleen als YouTube Music het niet heeft.",
+    "musicLossless": "Ook verliesvrije kwaliteit toestaan (FLAC)",
+    "musicLosslessSub": "Muziek waar niets uit is weggehaald. De bestanden zijn veel groter. Uit, tenzij je het aanvinkt.",
+    "rankHelp": "Zet je favoriete soort bovenaan. MP3 320 heeft een hoge kwaliteit en speelt overal af. FLAC-versies worden MP3 320, tenzij je verliesvrije kwaliteit toestaat.",
+    "rankHelpLossless": "Zet je favoriete soort bovenaan. FLAC is toegestaan.",
+    "sources": {
+      "youtubeMusic": "YouTube Music",
+      "mp3_320": "MP3 320",
+      "flac": "FLAC (verliesvrij)"
+    },
+    "moveUp": "{{source}} omhoog",
+    "moveDown": "{{source}} omlaag",
+    "autoHelp": "Auto, de download met één klik, kiest met deze keuzes de beste versie. Met Zelf kiezen kies je zelf een versie."
+  },
+  "extras": {
+    "title": "Extra's",
+    "help": "Met je eigen sleutels van de websites TMDB en Fanart.tv zoek je sneller en zien de posters er mooier uit. Je mag beide overslaan.",
+    "placeholder": "Plak hem hier",
+    "keySaved": "Sleutel opgeslagen",
+    "save": "Opslaan",
+    "saveLabel": "{{name}} opslaan",
+    "remove": "Verwijderen",
+    "removeLabel": "{{name}} verwijderen",
+    "tooLong": "{{name}} is te lang om te kloppen.",
+    "tmdbKey": {
+      "label": "TMDB-sleutel"
+    },
+    "fanartKey": {
+      "label": "Fanart.tv-sleutel"
+    }
+  },
+  "start": {
+    "title": "Starten",
+    "label": "babidiboo starten als ik inlog"
+  },
+  "messages": {
+    "title": "Berichten",
+    "label": "Toon de berichtenbalk onderaan",
+    "help": "Als de balk verborgen is, verschijnen berichten een paar seconden in de hoek."
+  },
+  "history": {
+    "title": "Zoekgeschiedenis",
+    "help": "De zoekvakken stellen voor wat je eerder hebt gezocht. Je zoekopdrachten blijven op deze computer en worden nergens naartoe gestuurd.",
+    "clear": "Zoekgeschiedenis wissen",
+    "cleared": "Zoekgeschiedenis gewist."
+  },
+  "tips": {
+    "zlibraryAsk": "Een venster tonen als de gratis boeken van vandaag op zijn. Anders neem ik de op één na beste kopie",
+    "language": "Wijzig de taal van de app",
+    "unsure": {
+      "ask": "Een keuze tonen als de beste kopie haar videoformaat niet zegt",
+      "confirmed": "Altijd de beste kopie nemen waarvan het videoformaat bekend is, zonder te vragen",
+      "best": "Altijd de beste kopie nemen, ook als haar videoformaat maar een gok is, zonder te vragen"
+    },
+    "titles": {
+      "original": "Films en series tonen met de titel en poster waarmee ze uitkwamen",
+      "ui": "Alle titels en posters in de taal van de app tonen"
+    },
+    "folder": {
+      "movies": "Kies de map waarin films worden opgeslagen",
+      "tv": "Kies de map waarin series worden opgeslagen",
+      "music": "Kies de map waarin muziek wordt opgeslagen",
+      "books": "Kies de map waarin boeken, strips en manga worden opgeslagen"
+    },
+    "method": {
+      "debrid": "Download via een betaalde dienst zoals AllDebrid. Snel, en je hebt geen VPN nodig",
+      "torrent": "Download rechtstreeks van andere mensen, zonder dienst. Gebruik een VPN"
+    },
+    "service": {
+      "realdebrid": "Gebruik je Real-Debrid-account",
+      "alldebrid": "Gebruik je AllDebrid-account"
+    },
+    "check": "Controleer of deze sleutel werkt",
+    "seeding": {
+      "default": "Blijf elk bestand delen tot de gebruikelijke limiet en stop dan",
+      "forever": "Blijf elk bestand delen zolang het in zijn map staat",
+      "off": "Stop met delen zodra een download klaar is. Sommige sites kunnen je verbannen"
+    },
+    "recommended": "Zet de sites aan die wij aanbevelen",
+    "video": {
+      "default": "Laat de app goede videoversies voor je kiezen",
+      "custom": "Toon extra videokeuzes",
+      "codec": {
+        "compatibility": "Alleen H.264-versies, die bijna overal afspelen. HEVC-versies blijven buiten beeld",
+        "storage": "Alleen HEVC-versies: dezelfde videokwaliteit in veel minder ruimte. H.264-versies blijven buiten beeld",
+        "default": "Beide formaten, H.264 eerst",
+        "preferStorage": "Beide formaten, HEVC eerst"
+      },
+      "lossless": "Sta onbewerkte versies rechtstreeks van de schijf toe. Ze zijn zeer groot"
+    },
+    "resolution": {
+      "movies": "Hoe scherp gedownloade films eruitzien. Hoger is scherper, maar neemt meer ruimte in beslag",
+      "tv": "Hoe scherp gedownloade series eruitzien. Hoger is scherper, maar neemt meer ruimte in beslag"
+    },
+    "music": {
+      "default": "Laat de app goede muziekversies voor je kiezen",
+      "custom": "Kies waar muziek als eerste vandaan komt",
+      "lossless": "Sta muziekbestanden in perfecte kwaliteit toe (FLAC). Ze zijn veel groter",
+      "firstTorrent": "Eerst zoeken naar versies die andere mensen delen, daarna YouTube Music proberen",
+      "firstYoutube": "Eerst YouTube Music proberen, daarna zoeken naar versies die andere mensen delen"
+    },
+    "start": "Open babidiboo vanzelf als je de computer aanzet",
+    "messageBar": "Toon of verberg de berichtenbalk onderaan het venster",
+    "vpnWarning": "Waarschuw voordat een torrent start als je internetadres niet van een VPN is",
+    "checkUpdates": "Nu zoeken naar een nieuwe versie van babidiboo",
+    "openLogs": "De map met de logbestanden van babidiboo openen, om ze te sturen als er iets misgaat"
+  },
+  "updates": {
+    "title": "Versie en updates",
+    "version": "Je hebt babidiboo {{version}}.",
+    "auto": "babidiboo zoekt elk uur zelf naar een nieuwe versie, en als je terugkomt.",
+    "check": "Zoeken naar updates",
+    "checking": "Zoeken naar een nieuwe versie…",
+    "upToDate": "Je hebt de nieuwste versie.",
+    "available": "Versie {{version}} is uit.",
+    "download": "Update downloaden",
+    "downloading": "Versie {{version}} wordt gedownload…",
+    "progressLabel": "Download van de nieuwe versie",
+    "ready": "Versie {{version}} staat klaar.",
+    "restart": "Herstarten om bij te werken",
+    "install": "Nu installeren",
+    "installing": "Bezig met installeren…",
+    "fromTo": "babidiboo wordt bijgewerkt van {{from}} naar {{to}}.",
+    "password": "Je computer vraagt om zijn wachtwoord om hem te installeren.",
+    "installFailed": "De update kon niet worden geïnstalleerd. Probeer het opnieuw, of download de nieuwe versie op de downloadpagina en installeer hem zoals de eerste keer.",
+    "manual": "Versie {{version}} is uit. babidiboo kan zichzelf alleen bijwerken vanuit je map Programma’s. Download de nieuwe versie en sleep hem naar Programma’s, zoals de eerste keer.",
+    "unsupported": "Deze kopie van babidiboo kan zichzelf niet bijwerken. Nieuwe versies staan op de downloadpagina.",
+    "failed": "Zoeken naar updates lukt nu niet. Probeer het later opnieuw.",
+    "downloadPage": "Downloadpagina openen",
+    "openLogs": "Logmap openen",
+    "appLicence": "babidiboo is vrije software onder de GNU General Public License, versie 3 of later, en komt zonder enige garantie. Kopieën en aangepaste versies moeten „Gebaseerd op babidiboo” vermelden met een link naar het origineel, en mogen zich niet als het origineel voordoen.",
+    "ffmpegLicence": "De videoconverter die met babidiboo meekomt (ffmpeg) bevat x264 en valt daarom onder de GPL-licentie. De exacte broncode (de officiële archieven waaruit hij gebouwd wordt, plus het bouwscript) staat op de downloadpagina, naast de installatiebestanden.",
+    "ffmpegSource": "Broncode ophalen"
+  },
+  "zlibrary": {
+    "title": "Z-Library",
+    "help": "Boeken werken ook zonder dit. Met een gratis Z-Library-account kun je er elke dag meer downloaden.",
+    "email": "E-mail",
+    "password": "Wachtwoord",
+    "logIn": "Inloggen",
+    "loggingIn": "Bezig met inloggen…",
+    "loggedInAs": "Ingelogd als {{email}}",
+    "today": "Vandaag gedownloade boeken: {{today}} van {{perDay}}",
+    "logOut": "Uitloggen",
+    "ask": "Vragen om in te loggen als de daglimiet is bereikt",
+    "fail": {
+      "wrongLogin": "Z-Library kent dit e-mailadres en wachtwoord niet. Controleer ze en probeer het opnieuw.",
+      "refused": "Z-Library kent dit account, maar laat babidiboo er niet mee inloggen. Probeer een ander account.",
+      "unreachable": "Ik kan Z-Library nu niet bereiken. Probeer het over een paar minuten opnieuw."
+    },
+    "limit": {
+      "title": "De gratis boeken van vandaag zijn op",
+      "text": "Z-Library geeft ongeveer 10 gratis boeken per dag. Log in met een gratis account, dan gaat je download verder.",
+      "notNowText": "Zonder in te loggen neem ik de op één na beste kopie die ik vind.",
+      "notNow": "Niet nu",
+      "never": "Niet meer vragen",
+      "neverTip": "Altijd de op één na beste kopie nemen. Je kunt deze vraag weer aanzetten in de Instellingen"
+    }
+  },
+  "contentWindow": {
+    "kicker": "Nieuw in deze versie",
+    "title": "Sites voor wat je kijkt of luistert",
+    "text": "babidiboo kan nu sites toevoegen die gespecialiseerd zijn in één soort inhoud. Elke site wordt alleen gevraagd als je naar die soort inhoud zoekt, dus je andere zoekopdrachten blijven net zo snel. Alles is optioneel, en geen enkele heeft een account nodig.",
+    "later": "Je kunt dit altijd aanpassen in Instellingen, onder Sites.",
+    "notNow": "Niet nu",
+    "done": "Klaar",
+    "added": "Toegevoegd: {{names}}.",
+    "nothingAdded": "Niets toegevoegd. Je kunt ze altijd toevoegen in Instellingen, onder Sites."
+  }
+}
