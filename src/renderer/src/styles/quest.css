@@ -251,6 +251,9 @@ h2.sec:first-child{margin-top:0}
 .ep .n{font-size:14px;width:26px;color:var(--mute)}
 .ep .grow{flex:1;min-width:140px}
 .ep .nm{font-weight:600}
+.eds{border:3px solid var(--line);background:var(--panel)}
+.eds summary{padding:10px 14px;font-weight:600;cursor:pointer}
+.eds summary:hover,.eds summary:focus-visible{color:var(--accent)}
 
 /* tabs and toolbar */
 .tabs{display:flex;gap:6px;border-bottom:4px solid var(--edge);margin-top:18px}
@@ -387,7 +390,7 @@ h2.sec:first-child{margin-top:0}
 .btn.sm[aria-disabled=true]:hover,.btn.sm[aria-disabled=true]:active{box-shadow:0 3px 0 0 var(--edge)}
 .btn.busy{--busy-dim:rgba(13,26,12,.35)}
 /* a request waiting on several sites: the pressed button says who is out, how many are in, and the time left (lines wrap; it grows taller, never wider than 320px) */
-.btn.busy.multi{max-width:320px;text-align:left;justify-content:flex-start}
+.btn.busy.multi{max-width:320px;min-width:0;text-align:left;justify-content:flex-start}
 .busy-lines{display:flex;flex-direction:column;gap:3px;min-width:0}
 .btn.busy.multi .busy-lines span:not(.steps){white-space:normal;line-height:1.2}
 .btn.busy.multi .busy-lines span:not(.steps):not(:first-child){font-size:13px;font-weight:500}
@@ -396,7 +399,8 @@ h2.sec:first-child{margin-top:0}
 .steps i{flex:1 1 0;max-width:16px;min-width:4px;border:2px solid currentColor;background:transparent;box-sizing:border-box}
 .steps i.on{background:currentColor}
 .btn.wait{opacity:.45}
-.btn.live{max-width:320px;gap:8px;--busy-dim:rgba(128,128,128,.4);color:var(--accent)}
+/* min-width:0: in a card narrower than the button, the words are cut short instead of the button sticking out */
+.btn.live{max-width:320px;min-width:0;gap:8px;--busy-dim:rgba(128,128,128,.4);color:var(--accent)}
 .btn.live.s-waiting,.btn.live.s-paused{color:var(--mute)}
 .live-text,.dl-failed{min-width:0}
 .btn.live .live-text{overflow:hidden;text-overflow:ellipsis;color:inherit}

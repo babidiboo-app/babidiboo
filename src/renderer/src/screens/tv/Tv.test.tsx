@@ -4,7 +4,7 @@ import type { Episode, Season, ShowDetails } from '@shared/types'
 import { fakeMain, findDialog, renderScreens, showHit } from '../../test/harness'
 
 const ep = (number: number, over: Partial<Episode> = {}): Episode => ({
-  season: 3, number, title: `Episode ${number}`, airDate: '2024-06-26', aired: true, stillUrl: null, mark: 'none', ...over
+  season: 3, number, title: `Episode ${number}`, airDate: '2024-06-26', aired: true, runtimeMin: null, stillUrl: null, mark: 'none', ...over
 })
 const season = (number: number, over: Partial<Season> = {}): Season => ({
   number, name: `Season ${number}`, year: '2024', posterUrl: null, episodeCount: 3, airedCount: 3, mark: 'none',

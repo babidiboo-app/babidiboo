@@ -62,8 +62,16 @@ export function parseTarget(raw: unknown): GrabTarget | null {
     case 'album':
       return isText(v.albumId) ? { kind: 'album', albumId: v.albumId } : null
     case 'book':
+      return isText(v.bookId)
+        ? {
+            kind: 'book',
+            bookId: v.bookId,
+            ...(isBookLanguage(v.language) ? { language: v.language } : {}),
+            ...(v.audio === true ? { audio: true } : {})
+          }
+        : null
     case 'bookSeries':
-      return isText(v.bookId) ? { kind: v.kind, bookId: v.bookId, ...(isBookLanguage(v.language) ? { language: v.language } : {}) } : null
+      return isText(v.bookId) ? { kind: 'bookSeries', bookId: v.bookId, ...(isBookLanguage(v.language) ? { language: v.language } : {}) } : null
     case 'bookVolume':
       // A series may start at volume 0.
       return isText(v.bookId) && (v.volume === 0 || isId(v.volume))

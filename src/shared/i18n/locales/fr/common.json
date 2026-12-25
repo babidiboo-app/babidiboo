@@ -98,8 +98,31 @@
     "all": "Les {{count}} à nouveau",
     "allSub": "Au cas où vous en auriez supprimé ou perdu",
     "bookLanguage": {
-      "title": "Dans quelle langue voulez-vous le lire ?",
+      "title": "Dans quelle langue ?",
       "text": "Je ne cherche que des copies dans la langue choisie."
+    },
+    "reading": {
+      "choice": "Lire ou écouter",
+      "read": "Lire",
+      "listen": "Écouter",
+      "title": "Lu par",
+      "bestSub": "La meilleure copie, peu importe qui lit",
+      "looking": "Je cherche les livres audio…",
+      "none": "Aucun livre audio trouvé dans cette langue.",
+      "notStated": "Lecteur non précisé",
+      "abridged": "Version abrégée",
+      "dramatised": "Joué par des acteurs"
+    },
+    "edition": {
+      "title": "Édition",
+      "best": "La meilleure disponible",
+      "bestSub": "La meilleure copie, quelle que soit l’édition",
+      "looking": "Je cherche les éditions…",
+      "none": "Aucune édition particulière trouvée dans cette langue.",
+      "notStated": "Édition non précisée",
+      "copies_one": "{{count}} copie",
+      "copies_other": "{{count}} copies",
+      "download": "Télécharger"
     },
     "languages": {
       "title": "Quelles langues pour {{title}} ?",

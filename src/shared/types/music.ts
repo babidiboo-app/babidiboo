@@ -197,6 +197,8 @@ export interface SongView {
   title: string
   kind: SongKind
   artist: string
+  /** `artist` without its guests, the name copies are looked for under; absent when it names none. */
+  mainArtist?: string
   artistId: string
   lengthMs: number | null
   firstReleased: string
@@ -222,6 +224,8 @@ export interface AlbumView {
   id: string
   title: string
   artist: string
+  /** As on SongView. */
+  mainArtist?: string
   artistId: string
   type: string
   kind: AlbumKind

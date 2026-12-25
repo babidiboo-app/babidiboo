@@ -73,6 +73,7 @@ export function DownloadItem({ row, actions }: { row: DownloadRow; actions: RowA
         <div className="top">
           <PixelIcon name={MEDIA_ICON[row.media]} size={16} />
           <b title={row.title}>{row.title}</b>
+          {row.target.kind === 'book' && row.target.audio && <span className="chip">{t('audiobook')}</span>}
         </div>
         <div className="hp">
           <div

@@ -352,7 +352,7 @@ describe('shows', () => {
         [5, 8, 8]
       ])
       expect(d.seasons[0]).toMatchObject({ name: 'Season 1', year: '2022', posterUrl: 'babi-img://tmdb/w342/i6sJI3O1874FBdDtM0jn6fpPE0x.jpg' })
-      expect(d.seasons[0]!.episodes[0]).toMatchObject({ season: 1, number: 1, title: 'System', airDate: '2022-06-23', aired: true, mark: 'none' })
+      expect(d.seasons[0]!.episodes[0]).toMatchObject({ season: 1, number: 1, title: 'System', airDate: '2022-06-23', aired: true, runtimeMin: json<Record<string, RawSeason>>('tv-136315-seasons.json')['season/1']!.episodes![0]!.runtime, mark: 'none' })
       expect(d.seasons[0]!.episodes[0]!.stillUrl).toMatch(/^babi-img:\/\/tmdb\/w300\/.+\.jpg$/)
       expect(d.cast[0]).toMatchObject({ name: 'Jeremy Allen White', role: "Carmen 'Carmy' Berzatto" })
     })

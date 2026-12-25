@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 interface Props {
   /** babi-img:// URL, or null/undefined for the plain grey box. */
@@ -8,6 +8,8 @@ interface Props {
   width: number
   height: number
   alt?: string
+  /** Ask for the picture only once its box is on screen: in long lists, what the person looks at comes first. */
+  whenSeen?: boolean
 }
 
 /** A picture that has not answered after this long shows the grey box; if it arrives later it still replaces it. */
@@ -24,7 +26,9 @@ export function Poster(props: Props) {
   return <PosterBox key={props.src ?? (props.pending ? 'pending' : '')} {...props} />
 }
 
-function PosterBox({ src, pending = false, width, height, alt = '' }: Props) {
+function PosterBox({ src, pending = false, width, height, alt = '', whenSeen = false }: Props) {
+  const box = useRef<HTMLSpanElement>(null)
+  const [seen, setSeen] = useState(!whenSeen || typeof IntersectionObserver === 'undefined')
   const [state, setState] = useState<State>(src || pending ? 'loading' : 'miss')
   // How many times a dropped picture was asked again. The browser hands one request to every box
   // showing the same address, so a box can receive the drop meant for a page already left; a fresh
@@ -53,14 +57,27 @@ function PosterBox({ src, pending = false, width, height, alt = '' }: Props) {
   )
 
   useEffect(() => {
-    if (!src) return
+    if (seen) return
+    const el = box.current!
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setSeen(true)
+      },
+      { root: el.closest('#scroll'), rootMargin: '60px 0px' }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [seen])
+
+  useEffect(() => {
+    if (!src || !seen) return
     const timer = setTimeout(() => setState((s) => (s === 'loading' ? 'miss' : s)), POSTER_PATIENCE_MS)
     return () => clearTimeout(timer)
-  }, [src])
+  }, [src, seen])
 
   return (
-    <span className={`cv ${state}`} style={{ width, height }}>
-      {src ? (
+    <span ref={box} className={`cv ${state}`} style={{ width, height }}>
+      {src && seen ? (
         <img
           ref={settled}
           src={again ? `${src}${src.includes('?') ? '&' : '?'}again=${again}` : src}

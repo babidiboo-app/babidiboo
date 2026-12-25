@@ -25,27 +25,27 @@ function biggest<F extends RemoteFile>(files: readonly F[], kind: JobItem['kind'
 }
 
 /**
- * itemId → file. Throws MethodFailure('noSource') when an index is not in the torrent or when no
+ * itemId → its file, or every file of an audiobook in order. Throws MethodFailure('noSource') when an index is not in the torrent or when no
  * file belongs to an item; the message names those items only. The one exception: a lone movie or
  * song no name matched takes the biggest media file (an odd release of exactly that one thing; a song only
  * from a copy holding that one media file).
  */
-export function assignFiles<F extends RemoteFile>(items: readonly JobItem[], files: readonly F[]): Map<number, F> {
+export function assignFiles<F extends RemoteFile>(items: readonly JobItem[], files: readonly F[]): Map<number, F[]> {
   for (const item of items)
     if (item.fileIndex !== null && !files.some((f) => f.index === item.fileIndex))
       throw new MethodFailure('noSource', `The torrent has no file number ${item.fileIndex}`)
 
   const byIndex = new Map(files.map((f) => [f.index, f]))
-  const { matched, missing } = matchFiles(
+  const { matched, parts, missing } = matchFiles(
     files.map((f) => ({ index: f.index, relativePath: f.path, size: f.bytes })),
     [...items]
   )
-  const out = new Map<number, F>()
-  for (const [itemId, index] of matched) out.set(itemId, byIndex.get(index)!)
+  const out = new Map<number, F[]>()
+  for (const [itemId, index] of matched) out.set(itemId, (parts.get(itemId) ?? [index]).map((i) => byIndex.get(i)!))
 
   const unmatched = missing.filter((item) => {
     const file = item.kind !== 'episode' && item.kind !== 'book' && items.length === 1 ? biggest(files, item.kind) : undefined
-    if (file) out.set(item.itemId, file)
+    if (file) out.set(item.itemId, [file])
     return !file
   })
   if (unmatched.length > 0) throw missingFailure(unmatched)

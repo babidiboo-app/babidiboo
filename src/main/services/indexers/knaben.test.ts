@@ -34,8 +34,9 @@ describe('searchKnaben', () => {
     expect(JSON.parse(r.requests[0]!.body as string)).toMatchObject({ query: 'The Bear S01', order_by: 'seeders', order_direction: 'desc', size: 50 })
   })
 
-  it('uses the video categories for movies and tv, and the books one for books', async () => {
+  it('uses the video categories for movies and tv, and the books and audiobooks ones for those', async () => {
     const { r, http } = client([
+      { url: KNABEN_API, method: 'POST', body: { hits: [] } },
       { url: KNABEN_API, method: 'POST', body: { hits: [] } },
       { url: KNABEN_API, method: 'POST', body: { hits: [] } },
       { url: KNABEN_API, method: 'POST', body: { hits: [] } }
@@ -43,7 +44,8 @@ describe('searchKnaben', () => {
     await searchKnaben(http, { media: 'movie', text: 'x' })
     await searchKnaben(http, { media: 'tv', text: 'x' })
     await searchKnaben(http, { media: 'book', text: 'x' })
-    expect(r.requests.map((q) => JSON.parse(q.body as string).categories)).toEqual([[3000000], [2000000], [9000000]])
+    await searchKnaben(http, { media: 'audiobook', text: 'x' })
+    expect(r.requests.map((q) => JSON.parse(q.body as string).categories)).toEqual([[3000000], [2000000], [9000000], [1003000]])
   })
 
   it('drops dead rows and rows with nothing to download, and reads zoneless dates as Central European time', async () => {

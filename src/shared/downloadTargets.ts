@@ -3,6 +3,8 @@
 // through the same rules: the pressed target (`asked`), the target it contains, or the files it holds.
 import type { DownloadItemRef, GrabTarget } from './types'
 
+type BookTarget = Extract<GrabTarget, { kind: 'book' }>
+
 export function targetKey(t: GrabTarget): string {
   switch (t.kind) {
     case 'movie':
@@ -19,8 +21,9 @@ export function targetKey(t: GrabTarget): string {
     case 'ytmSong':
       return `ytmSong:${t.videoId}`
     case 'book':
+      return `book:${t.bookId}:${t.language ?? ''}${t.audio ? ':audio' : ''}`
     case 'bookSeries':
-      return `${t.kind}:${t.bookId}:${t.language ?? ''}`
+      return `bookSeries:${t.bookId}:${t.language ?? ''}`
     case 'bookVolume':
       return `bookVolume:${t.bookId}:${t.volume}:${t.language ?? ''}`
   }
@@ -35,6 +38,10 @@ export const ytmAlbumId = (videoId: string): string => `ytm:${videoId}`
 /** A button names no language: it stands for the book in whichever one was asked for. */
 const sameLanguage = (a: { language?: string }, b: { language?: string }): boolean => !a.language || !b.language || a.language === b.language
 
+/** The same for reading and listening: a button stands for both, a search asks for one of them. */
+const sameBook = (a: BookTarget, b: BookTarget): boolean =>
+  a.bookId === b.bookId && sameLanguage(a, b) && (!a.language || !b.language || Boolean(a.audio) === Boolean(b.audio))
+
 /** True when a download asked for `asked` is also a download of `target` (the same thing, or the part of a show/season it holds). */
 export function covers(asked: GrabTarget, target: GrabTarget): boolean {
   if (targetKey(asked) === targetKey(target)) return true
@@ -42,7 +49,7 @@ export function covers(asked: GrabTarget, target: GrabTarget): boolean {
   if (asked.kind === 'song') return target.kind === 'song' && target.recordingId === asked.recordingId
   if (asked.kind === 'show') return (target.kind === 'season' || target.kind === 'episode') && target.tmdbId === asked.tmdbId
   if (asked.kind === 'season') return target.kind === 'episode' && target.tmdbId === asked.tmdbId && target.season === asked.season
-  if (asked.kind === 'book') return target.kind === 'book' && target.bookId === asked.bookId && sameLanguage(asked, target)
+  if (asked.kind === 'book') return target.kind === 'book' && sameBook(asked, target)
   if (asked.kind === 'bookVolume')
     return target.kind === 'bookVolume' && target.bookId === asked.bookId && target.volume === asked.volume && sameLanguage(asked, target)
   if (asked.kind === 'bookSeries')

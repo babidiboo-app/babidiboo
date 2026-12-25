@@ -35,6 +35,8 @@ export interface BookNameInput {
   /** null = unknown: the book then sits right in the books folder. */
   author: string | null
   year: number | null
+  /** An audiobook of several files: they share a folder and are numbered. Default: one file. */
+  part?: { number: number; of: number } | null
   extension: string
 }
 
@@ -150,7 +152,9 @@ export const naming: Naming = {
   book(input) {
     const stem = input.year === null ? safeName(input.title) : `${safeName(input.title)} (${input.year})`
     const folder = input.author === null ? '' : `${safeName(input.author)}/`
-    return `${folder}${withExtension(stem, input.extension)}`
+    if (!input.part) return `${folder}${withExtension(stem, input.extension)}`
+    const number = String(input.part.number).padStart(Math.max(2, String(input.part.of).length), '0')
+    return `${folder}${stem}/${withExtension(`${stem} - ${number}`, input.extension)}`
   },
 
   bookVolume(input) {

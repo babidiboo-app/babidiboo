@@ -14,7 +14,7 @@ const TOR_TIMEOUT_MS = 120_000
 /** Just after Tor starts, the onion address can refuse a few connections before it opens one. */
 const ONION_TRIES = 4
 const ONION_RETRY_MS = 5_000
-/** After the web address failed and the onion one answered, the onion one is asked first for this long. */
+/** After the web address was out of reach (not merely busy) and the onion one answered, the onion one is asked first for this long. */
 const WEB_REST_MS = 10 * 60_000
 
 /** What the site gives back for a login; the password itself is never kept. */
@@ -40,7 +40,7 @@ export interface SiteAnswer {
 export interface Site {
   /** The site's answer, also when it says no. Rejects with AppError NETWORK / SERVICE_BUSY when no address answered, CANCELLED when aborted. */
   call(request: SiteRequest): Promise<SiteAnswer>
-  /** The web address failed a moment ago while the onion one answered: it is out of reach from here. */
+  /** The web address was out of reach a moment ago while the onion one answered: blocked from here. */
   webBlocked(): boolean
 }
 
@@ -66,7 +66,8 @@ export function untilAborted<T>(work: Promise<T>, signal: AbortSignal | undefine
 export const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 
 function readAnswer(response: HttpResponse): SiteAnswer {
-  if (response.status === 429 || response.status === 503) throw new AppError('SERVICE_BUSY', `Z-Library is busy (HTTP ${response.status})`)
+  // A server error is the site's own trouble of the moment: it was reached, so it is not blocked.
+  if (response.status === 429 || response.status >= 500) throw new AppError('SERVICE_BUSY', `Z-Library is busy (HTTP ${response.status})`)
   let body: unknown = null
   try {
     body = JSON.parse(new TextDecoder().decode(response.body))
@@ -147,7 +148,8 @@ export function createSite(options: SiteOptions): Site {
         console.warn(`[zlibrary] the ${onionFirst ? 'onion' : 'web'} address did not answer (${first instanceof Error ? first.message : String(first)}); trying the other one`)
         try {
           const answer = onionFirst ? await web(true) : await overTor(tor, true, request)
-          webRestsUntil = onionFirst ? 0 : now() + WEB_REST_MS
+          const busy = first instanceof AppError && first.code === 'SERVICE_BUSY'
+          webRestsUntil = onionFirst || busy ? 0 : now() + WEB_REST_MS
           return answer
         } catch (second) {
           // "Busy" says more than "unreachable": the site is there and wants a pause.

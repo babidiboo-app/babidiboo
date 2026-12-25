@@ -55,6 +55,16 @@ export function collectedBase(title: string): string | null {
   return COLLECTED.exec(title)?.[1] ?? null
 }
 
+/** The title without "[1/2]" or "2/2" at its end: one part of a book printed in several. */
+export const withoutPart = (title: string): string => title.replace(/[\s.,:–—-]*(?:[[(]\s*\d{1,2}\s*\/\s*\d{1,2}\s*[\])]|\s\d{1,2}\/\d{1,2})\s*$/u, '') || title
+
+/** "Blacksad 2 Arctic-Nation" as a volume of the comic `base`: too loose to read without knowing the series. */
+export function volumeIn(base: string, title: string): VolumeLabel | null {
+  if (!title.toLowerCase().startsWith(base.toLowerCase()) || collectedBase(title) !== null) return null
+  const rest = /^[\s.,:–—-]+(\d{1,3})(?![\p{L}\p{N}])(.*)$/u.exec(title.slice(base.length))
+  return rest && { base, number: Number(rest[1]), title: trimmed(rest[2]!), marked: false }
+}
+
 const STUDY_GUIDE =
   /(?<!\p{L})(?:summary|r[ée]sum[ée] (?:de|du|of)|study guides?|sparknotes|spark notes|cliffs? ?notes|york notes|bookrags|supersummary|instaread|litplan|teachers? guides?|teacher['’]s guides?|reading guides?|readings on|(?:an )?analysis of|analyse (?:de|du|von)|fiche de lecture|lekt[üu]rehilfen?|samenvatting|quicklet|colou?ring books?)(?!\p{L})/iu
 

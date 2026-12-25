@@ -98,8 +98,31 @@
     "all": "All {{count}} again",
     "allSub": "In case you deleted or lost some",
     "bookLanguage": {
-      "title": "Read it in which language?",
+      "title": "In which language?",
       "text": "I only look for copies in the language you choose."
+    },
+    "reading": {
+      "choice": "Read or listen",
+      "read": "Read",
+      "listen": "Listen",
+      "title": "Read aloud by",
+      "bestSub": "The best copy, whoever reads it",
+      "looking": "Looking for audiobooks…",
+      "none": "No audiobook found in this language.",
+      "notStated": "Reader not stated",
+      "abridged": "Shortened",
+      "dramatised": "Acted out"
+    },
+    "edition": {
+      "title": "Edition",
+      "best": "Best available",
+      "bestSub": "The best copy, whichever edition it is",
+      "looking": "Looking for editions…",
+      "none": "No separate editions found in this language.",
+      "notStated": "Edition not stated",
+      "copies_one": "{{count}} copy",
+      "copies_other": "{{count}} copies",
+      "download": "Download"
     },
     "languages": {
       "title": "Which languages for {{title}}?",

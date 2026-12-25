@@ -5,7 +5,7 @@ import type { RawRelease } from '../indexers'
 import { guessCodec, type CodecGuess } from './guess'
 import { guessLanguages } from './languageGuess'
 import { parseTitle } from './parse'
-import { codecFamily, codecFit, guessedCodecFit, languageFit, preferredFamily, seedersPoints, sizePoints, WEIGHTS, yearFit, type AskedSpoken, type CodecFamily } from './score'
+import { chanceOfSpeaking, codecFamily, codecFit, guessedCodecFit, languageFit, preferredFamily, seedersPoints, sizePoints, WEIGHTS, yearFit, type AskedSpoken, type CodecFamily } from './score'
 import type { ParsedTitle, RankInput, RankResult, Ranked } from './types'
 
 export const MIN_SEEDERS = 5
@@ -67,10 +67,23 @@ function tvEpisodes(target: RankInput['target'], parsed: ParsedTitle): number | 
   }
 }
 
+/** The seasons a release names; a complete pack that names none holds every one. */
+const seasonsHeld = (parsed: ParsedTitle, map: Readonly<Record<number, unknown>> | undefined): number[] =>
+  parsed.complete && !parsed.seasons?.length ? Object.keys(map ?? {}).map(Number) : (parsed.seasons ?? [])
+
+/** The mean length of the episodes a release holds, or null when none of them has a known length. */
+function minutesHeld(parsed: ParsedTitle, map: RankInput['episodeMinutes']): number | null {
+  const lengths = seasonsHeld(parsed, map).flatMap((s) => {
+    const season = map?.[s] ?? {}
+    return parsed.episodes?.length ? parsed.episodes.flatMap((e) => season[e] ?? []) : Object.values(season)
+  })
+  return lengths.length > 0 ? lengths.reduce((sum, n) => sum + n, 0) / lengths.length : null
+}
+
 /** Episodes a release holds, or null when unknown. */
 function episodeCountOf(parsed: ParsedTitle, known: number | 'pack', map: RankInput['seasonEpisodes']): number | null {
   if (known !== 'pack') return known
-  const seasons = parsed.complete && !(parsed.seasons?.length) ? Object.keys(map ?? {}).map(Number) : (parsed.seasons ?? [])
+  const seasons = seasonsHeld(parsed, map)
   if (!map || seasons.length === 0) return null
   let total = 0
   for (const s of seasons) {
@@ -172,8 +185,8 @@ interface Candidate {
   autoOk: boolean
   /** Unsure: it passes every hard limit but its name states no video format (we guess it, or cannot). Auto asks before taking it as the best, unless the person said to remember an answer. */
   askFirst: boolean
-  /** Video: it would pass every hard limit, but it is known to lack a must-have spoken language (SPEC › What a copy speaks). */
-  wrongLanguage: boolean
+  /** Video: it would pass every hard limit but for these must-have spoken languages, which it lacks or most likely lacks (SPEC › What a copy speaks). */
+  missing: string[]
   /** Sort keys, ascending. Video: the strict ones first, the score (negated) last; filled once the pool is scored. */
   keys: number[]
   /** Video: what the strict keys hold; the score decides among copies that tie on all of them. */
@@ -249,7 +262,7 @@ function rankVideo(input: RankInput): Candidate[] {
       ? [playsFirst, ...mustLangs.filter((l) => l !== playsFirst)]
       : mustLangs
   const wanted: Resolution = input.wants?.resolution ?? (target.kind === 'movie' ? video.resolution.movies : video.resolution.tv)
-  const runtime = runtimeMinutes !== null && runtimeMinutes > 0 ? runtimeMinutes : null
+  const usualRuntime = runtimeMinutes !== null && runtimeMinutes > 0 ? runtimeMinutes : null
   const isTv = tv(target)
   const out: Candidate[] = []
 
@@ -258,6 +271,7 @@ function rankVideo(input: RankInput): Candidate[] {
     const version = parsed.version ?? 'standard'
     if (input.version && version !== input.version) return
     let episodes: number | null = 1
+    const runtime = (isTv ? minutesHeld(parsed, input.episodeMinutes) : null) ?? usualRuntime
     if (isTv) {
       const held = tvEpisodes(target, parsed)
       if (held === null) return
@@ -287,7 +301,7 @@ function rankVideo(input: RankInput): Candidate[] {
     }
 
     // Everything but the sharers and the size: what a near miss must still pass.
-    const shapeOk = resolution === wanted && !camera && (!remux || allowLossless)
+    const shapeOk = resolution === wanted && !camera && !parsed.discImage && (!remux || allowLossless)
     const baseOk = shapeOk && sizeOk && trust !== 'risky'
 
     const family = codecFamily(parsed.codec)
@@ -304,15 +318,19 @@ function rankVideo(input: RankInput): Candidate[] {
         : null
     const sure = family !== 'unknown'
     const allowed = sure ? codecAllowed(profile, family) : unlabelledAllowed(profile, guess)
-    // Known to lack a must-have language: Auto never takes it, the list still shows it. A copy that states nothing
-    // is never refused: what it most likely speaks only weighs in the score.
+    // Known to lack a must-have language: Auto never takes it, the list still shows it.
     const named = parsed.audioLanguages ?? []
     const stated = parsed.originalAudio ? [...new Set([...named, ...(originalLanguage ? [originalLanguage] : [])])] : named.length > 0 ? named : null
     const languageGuess = stated ? null : guessLanguages({ parsed, siteLanguage: release.siteLanguage ?? null, originalLanguage })
-    const { fit, missingMust } = languageFit(asked, playsFirst, { stated, multiAudio: parsed.multiAudio === true, guess: languageGuess })
-    const wrongLanguage = missingMust.length > 0
-    const autoOk = baseOk && allowed && sure && !wrongLanguage
-    const askFirst = baseOk && allowed && !sure && !wrongLanguage
+    // A MULTi or Dual copy that names two languages or more has listed its sound tracks: nothing is left unnamed.
+    const sound = { stated, multiAudio: parsed.multiAudio === true && named.length < 2, guess: languageGuess }
+    const { fit, missingMust } = languageFit(asked, playsFirst, sound)
+    // A silent copy (or a bare Dual) says nothing of a dub, and dubs are nearly always named: a must-have nothing
+    // hints at is most likely not there, so Auto may only offer it. A bare MULTi may hold any dub.
+    const silent = !stated && originalLanguage !== null && (!parsed.multiAudio || parsed.dualAudio === true)
+    const missing = silent ? mustLangs.filter((l) => chanceOfSpeaking(l, sound) === 0) : missingMust
+    const autoOk = baseOk && allowed && sure && missing.length === 0
+    const askFirst = baseOk && allowed && !sure && missing.length === 0
     const nearMiss = autoOk || askFirst || !shapeOk || !allowed || !sure ? null : nearMissOf(stated, release.seeders, sizeOk, tooBig, musts)
     const hdrKey = wanted === '2160p' && (parsed.hdr?.length ?? 0) === 0 ? 1 : 0
     const losslessKey = allowLossless && !remux ? 1 : 0
@@ -330,7 +348,7 @@ function rankVideo(input: RankInput): Candidate[] {
       trust,
       autoOk,
       askFirst,
-      wrongLanguage: baseOk && allowed && wrongLanguage,
+      missing: baseOk && allowed ? missing : [],
       keys: [],
       // Near misses sit right under the copies Auto may take, above every other copy (dubs included).
       strict: [autoOk || askFirst ? 0 : nearMiss ? 1 : 2, resolution === wanted ? 0 : 1, big ? 1 : 0, hdrKey, losslessKey],
@@ -403,7 +421,7 @@ function rankMusic(input: RankInput): Candidate[] {
       trust,
       autoOk,
       askFirst: false,
-      wrongLanguage: false,
+      missing: [],
       strict: [],
       perEpisode: null,
       fixedScore: 0,
@@ -459,7 +477,7 @@ export function rank(input: RankInput): RankResult {
   const music = input.target.kind === 'song' || input.target.kind === 'album'
   const candidates = music ? rankMusic(input) : rankVideo(input)
   candidates.sort(compare)
-  const rows: Ranked[] = candidates.map((c) => ({ release: c.release, parsed: c.parsed, row: c.row, score: c.score, askFirst: c.askFirst, ok: c.autoOk || c.askFirst, wrongLanguage: c.wrongLanguage }))
+  const rows: Ranked[] = candidates.map((c) => ({ release: c.release, parsed: c.parsed, row: c.row, score: c.score, askFirst: c.askFirst, ok: c.autoOk || c.askFirst, missing: c.missing }))
   // The best score among the copies Auto may take, an unsure one included; `safe` is the best of the confirmed ones.
   const first = candidates[0]
   const best = first && (first.autoOk || first.askFirst) ? (rows[0] ?? null) : null
@@ -467,7 +485,7 @@ export function rank(input: RankInput): RankResult {
   const safe = safeAt === -1 ? null : (rows[safeAt] ?? null)
   if (best) best.row.best = true
   // Nothing Auto may take, yet some copies failed on language alone: what they speak, for the "No good match" reason.
-  const refused = best ? [] : candidates.filter((c) => c.wrongLanguage)
+  const refused = best ? [] : candidates.filter((c) => c.missing.length > 0)
   const spoken = refused.flatMap((c) => c.row.languages ?? [])
   // Nothing Auto may take: the closest copy with the wanted sound, to offer instead (the first near miss is the best scored).
   const closeAt = best ? -1 : candidates.findIndex((c) => c.nearMiss !== null)

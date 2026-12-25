@@ -1,20 +1,26 @@
 // What the rest of the app knows of the book catalog and of book-name matching.
-import type { BookDetails, BookKind, BookLanguage, BookSearch } from '@shared/types'
+import type { BookDetails, BookEditions, BookKind, BookLanguage, BookSearch } from '@shared/types'
 
 export interface BooksService {
   /** Books, comics and manga together, best match first. Rejects with AppError NETWORK / SERVICE_BUSY when every catalog failed. */
   search(query: string): Promise<BookSearch>
   details(bookId: string): Promise<BookDetails>
+  /** Every edition the catalog knows of a book on its own. Asks for several pages one after the other: can take seconds. */
+  editions(bookId: string): Promise<BookEditions>
 }
 
 export interface BookPictures {
-  /** Source "books" of the babi-img:// protocol. */
+  /** Source "books" of the babi-img:// protocol. The covers asked for last, those on screen now, are fetched first. */
   image(path: string): Promise<Response | null>
   /**
    * The user opened another page (`name` tells pages apart). The covers the left one still waits for are
    * dropped: Open Library takes 2 to 4 s for each, one at a time, and the new page's would queue behind them.
    */
   openPage(name: string): void
+  /** The page open now; aborted once it is left. */
+  page(): AbortSignal
+  /** Fetches the covers of a list in order, behind any cover on screen, unless the page they are for was left. */
+  prepare(coverUrls: readonly (string | null)[], wantedBy: AbortSignal): void
 }
 
 /** The book a copy is looked for. */

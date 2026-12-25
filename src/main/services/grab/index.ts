@@ -6,11 +6,11 @@ import type { EventMap } from '@shared/ipc/events'
 import { targetKey, ytmAlbumId } from '@shared/downloadTargets'
 import { AppError } from '@shared/errors'
 import { normalLanguage, resolveLanguageRequest } from '@shared/tracks'
-import type { AlbumAlternatives, AlbumView, AudioLanguage, AutoLanguages, DecidedCopy, FilmVersion, GrabChoice, GrabDecision, GrabFormat, GrabOutcome, GrabPrompt, GrabTarget, LanguageRequest, ListWants, NearMiss, ReleaseJoin, ReleaseList } from '@shared/types'
+import type { AlbumAlternatives, AlbumView, AudioLanguage, AutoLanguages, DecidedCopy, FilmVersion, FoundEdition, GrabChoice, GrabDecision, GrabFormat, GrabOutcome, GrabPrompt, GrabTarget, LanguageRequest, ListWants, NearMiss, ReleaseJoin, ReleaseList } from '@shared/types'
 import type { ServiceDeps } from '../deps'
 import type { EnqueueRequest, MusicFallbackAnswer, MusicFallbackRequest } from '../downloads/types'
 import { parseTitle, rank } from '../releases'
-import { autoSeries, bookCtx, bookRanking, seriesRanking, zlibraryCopies } from './books'
+import { autoSeries, bookCtx, bookRanking, lookForEditions, seriesRanking, zlibraryCopies, type EditionsLook } from './books'
 import { createListCache } from './cache'
 import { AUTO_WAIT_MS, askedLanguages, countSites, newGather, type Gather } from './search'
 import { sameRequest, unlikelyLanguages } from './languages'
@@ -66,15 +66,22 @@ export interface GrabService {
    * `languages`: the languages asked for this grab (Auto's languages question); absent = the saved languages.
    * `anyway`: go on with a search an unlikelyLanguages warned about.
    * `version` answers a needsVersion: Auto picks among the copies of that version only, fallbacks included.
+   * `edition`: a book in this edition only, fallbacks included (an id `editions` gave); absent = the best copy of any.
    */
-  auto(target: GrabTarget, choice?: GrabChoice, vpnAccepted?: boolean, format?: GrabFormat, take?: string, languages?: LanguageRequest, anyway?: boolean, version?: FilmVersion): Promise<GrabOutcome>
+  auto(target: GrabTarget, choice?: GrabChoice, vpnAccepted?: boolean, format?: GrabFormat, take?: string, languages?: LanguageRequest, anyway?: boolean, version?: FilmVersion, edition?: string): Promise<GrabOutcome>
   /**
    * Auto's own decision for `target`, with nothing queued (SPEC "Quality for Auto › Auto's decision without a
    * download"): the same searches, wait for checks and pick as `auto`, answering `picked` with the copies it would
    * queue, or the question or "no good match" `auto` would answer. Keeps nothing for a later answer, never warns
    * about the VPN, and leaves what a real Auto kept alone.
    */
-  decide(target: GrabTarget, choice?: GrabChoice, format?: GrabFormat, languages?: LanguageRequest, anyway?: boolean, version?: FilmVersion): Promise<GrabDecision>
+  decide(target: GrabTarget, choice?: GrabChoice, format?: GrabFormat, languages?: LanguageRequest, anyway?: boolean, version?: FilmVersion, edition?: string): Promise<GrabDecision>
+  /**
+   * One book or one volume, in the target's language: the editions with a copy Auto could take, the one with the best
+   * copy first. An audiobook's are its readings, from the torrent sites. Empty for anything else, and when the sites
+   * do not answer.
+   */
+  editions(target: GrabTarget): Promise<FoundEdition[]>
   /** Video: what the languages window before Auto starts from (the saved languages, and the show's last ones when they differ). */
   languages(target: GrabTarget): Promise<AutoLanguages>
   pick(target: GrabTarget, releaseId: string, vpnAccepted?: boolean): Promise<GrabOutcome>
@@ -194,6 +201,28 @@ export function createGrabService(deps: ServiceDeps, services: GrabDeps, options
     for (const [k, e] of asked) if (kit.now() - e.at > ASKED_TTL_MS) asked.delete(k)
     if (!kept || kept.mode !== mode || kit.now() - kept.at > ASKED_TTL_MS) return null
     return { gather: { ...kept.gather, settled: true }, offers: kept.offers }
+  }
+
+  // What the sites answered while the person chose a book's edition, by target: the Auto that follows asks nothing twice.
+  const looks = new Map<string, { at: number; look: Promise<EditionsLook> }>()
+  const freshLook = (target: GrabTarget): Promise<EditionsLook> | undefined => {
+    for (const [key, { at }] of looks) if (kit.now() - at > ASKED_TTL_MS) looks.delete(key)
+    return looks.get(targetKey(target))?.look
+  }
+  const editions = async (target: GrabTarget): Promise<FoundEdition[]> => {
+    if (target.kind !== 'book' && target.kind !== 'bookVolume') return []
+    let look = freshLook(target)
+    if (!look) {
+      const key = targetKey(target)
+      look = services.books.details(target.bookId).then((book) => lookForEditions(kit, bookCtx(kit, target, book)))
+      looks.set(key, { at: kit.now(), look })
+      // A look that brought nothing (the site did not answer) is made again next time.
+      const forget = (): void => {
+        if (looks.get(key)?.look === look) looks.delete(key)
+      }
+      look.then((found) => found.editions.length === 0 && forget(), forget)
+    }
+    return (await look).editions.map(({ ids: _ids, ...edition }) => edition)
   }
 
   // Video copies say which version they are (music rows none): the versions found ride along for Auto to ask about.
@@ -355,11 +384,12 @@ export function createGrabService(deps: ServiceDeps, services: GrabDeps, options
     const book = await services.books.details(target.bookId)
     const ctx = bookCtx(kit, target, book)
     const volume = target.kind === 'bookVolume' ? target.volume : null
+    const downloaded = ctx.audio ? history.audiobookDownloaded(target.bookId) : history.bookVolumes(target.bookId).has(volume)
     return {
       title: ctx.title,
       artwork: book.volumes?.find((v) => v.number === volume)?.coverUrl ?? book.coverUrl,
       notOut: null,
-      have: history.bookVolumes(target.bookId).has(volume) ? 1 : 0,
+      have: downloaded ? 1 : 0,
       total: 1,
       unit: null,
       list: (gather, only) => bookRanking(kit, ctx, gather, only),
@@ -491,6 +521,7 @@ export function createGrabService(deps: ServiceDeps, services: GrabDeps, options
     languages: LanguageRequest | undefined,
     anyway: boolean,
     version: FilmVersion | undefined,
+    edition: string | undefined,
     end: AutoEnd<R>
   ): Promise<R | AutoAnswer> {
     const keep = end.keeps ? keepAsked : (): void => {}
@@ -514,6 +545,11 @@ export function createGrabService(deps: ServiceDeps, services: GrabDeps, options
     if (languages) gather.languages = languages
     // Every answer to a later question carries the version on; a call without one is a fresh press, asked again.
     gather.version = version
+    gather.edition = edition
+    gather.looked = freshLook(target)?.then(
+      ({ answers, pool }) => ({ answers, pool }),
+      () => ({ answers: new Map(), pool: [] })
+    )
     // Before searching (video): must-have spoken languages that will probably find nothing are said first.
     if (p.originalLanguage !== undefined && !kept && !anyway) {
       const warning = unlikelyLanguages(askedLanguages(kit, gather), p.originalLanguage, await siteLanguages())
@@ -765,7 +801,7 @@ export function createGrabService(deps: ServiceDeps, services: GrabDeps, options
       return result
     },
 
-    async auto(target, choice, vpnAccepted, format, take, languages, anyway, version) {
+    async auto(target, choice, vpnAccepted, format, take, languages, anyway, version, edition) {
       const queue = async ({ p, mode, requests, gather, started, offers }: Picked): Promise<GrabOutcome> => {
         if (await needsVpnConfirm(requests, vpnAccepted)) {
           keepAsked(target, mode, gather, offers)
@@ -774,15 +810,17 @@ export function createGrabService(deps: ServiceDeps, services: GrabDeps, options
         logAuto(p.title, kit.now() - started, gather, `${offers ? 'took the offered' : 'picked'} ${describePicks(requests)}`)
         return { status: 'queued', title: p.title, downloadIds: enqueueAll(requests.map((r) => ({ ...r, artwork: p.artwork })), target) }
       }
-      return once(target, async () => (await plan(target)).title, () => autoOnce(target, choice, format, take, languages, anyway === true, version, { keeps: true, picked: queue }))
+      return once(target, async () => (await plan(target)).title, () => autoOnce(target, choice, format, take, languages, anyway === true, version, edition, { keeps: true, picked: queue }))
     },
 
-    decide(target, choice, format, languages, anyway, version) {
+    editions,
+
+    decide(target, choice, format, languages, anyway, version, edition) {
       const report = async ({ p, requests, gather, started }: Picked): Promise<GrabDecision> => {
         logAuto(p.title, kit.now() - started, gather, `would pick ${describePicks(requests)} (decision only, nothing queued)`)
         return { status: 'picked', title: p.title, copies: requests.map(decidedCopy) }
       }
-      return autoOnce(target, choice, format, undefined, languages, anyway === true, version, { keeps: false, picked: report })
+      return autoOnce(target, choice, format, undefined, languages, anyway === true, version, edition, { keeps: false, picked: report })
     },
 
     languages: autoLanguages,

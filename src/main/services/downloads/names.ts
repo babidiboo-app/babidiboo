@@ -7,7 +7,7 @@ import type { Naming } from '../files'
 import type { ParsedTitle } from '../releases'
 
 /** The naming facts persisted in download_items.naming. */
-export type ItemNaming = Pick<EnqueueItem, 'year' | 'showTitle' | 'showYear' | 'artist' | 'album' | 'trackNumber' | 'bookKind' | 'authors' | 'series' | 'bookTitles'>
+export type ItemNaming = Pick<EnqueueItem, 'year' | 'showTitle' | 'showYear' | 'artist' | 'album' | 'trackNumber' | 'bookKind' | 'authors' | 'series' | 'bookTitles' | 'audio' | 'part' | 'parts'>
 
 export interface NamedItem {
   kind: 'movie' | 'episode' | 'song' | 'book'
@@ -24,8 +24,8 @@ const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isI
 
 /** Keeps only the naming facts, so the JSON column never grows with stray fields. */
 export function pickNaming(item: EnqueueItem): ItemNaming {
-  const { year, showTitle, showYear, artist, album, trackNumber, bookKind, authors, series, bookTitles } = item
-  return { year, showTitle, showYear, artist, album, trackNumber, bookKind, authors, series, bookTitles }
+  const { year, showTitle, showYear, artist, album, trackNumber, bookKind, authors, series, bookTitles, audio, part, parts } = item
+  return { year, showTitle, showYear, artist, album, trackNumber, bookKind, authors, series, bookTitles, audio, part, parts }
 }
 
 /** Rejects an item that cannot be named, while the user can still be told (before downloading). */
@@ -100,7 +100,8 @@ export function relativeName(
       extension
     })
   if (item.kind === 'book') {
-    if (item.volume === null) return naming.book({ title: item.title, author: n.authors?.find(isText) ?? null, year: n.year ?? null, extension })
+    const part = n.part !== undefined && n.parts !== undefined ? { number: n.part, of: n.parts } : null
+    if (item.volume === null) return naming.book({ title: item.title, author: n.authors?.find(isText) ?? null, year: n.year ?? null, part, extension })
     const series = n.series ?? ''
     const own = item.title.trim()
     return naming.bookVolume({ series, volume: item.volume, title: own === '' || own === series.trim() ? null : own, extension })

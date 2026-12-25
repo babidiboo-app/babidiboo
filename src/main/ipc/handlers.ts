@@ -82,6 +82,7 @@ export function createHandlers(s: Services, platform: Platform): Handlers {
       s.books.openPage(`search ${query}`)
       return s.books.search(query)
     },
+    'books.editions': ({ bookId }) => s.books.editions(bookId),
     'books.details': ({ bookId }) => {
       s.books.openPage(bookId)
       return s.books.details(bookId)
@@ -113,8 +114,9 @@ export function createHandlers(s: Services, platform: Platform): Handlers {
     'releases.list': ({ target, languages }) => s.grab.list(target, languages),
     'releases.join': ({ target, site }) => s.grab.join(target, site),
     'releases.rerank': ({ target, wants }) => s.grab.rerank(target, wants),
-    'grab.auto': ({ target, choice, vpnAccepted, format, take, languages, anyway, version }) => s.grab.auto(target, choice, vpnAccepted, format, take, languages, anyway, version),
-    'grab.decide': ({ target, choice, format, languages, anyway, version }) => s.grab.decide(target, choice, format, languages, anyway, version),
+    'grab.auto': ({ target, choice, vpnAccepted, format, take, languages, anyway, version, edition }) => s.grab.auto(target, choice, vpnAccepted, format, take, languages, anyway, version, edition),
+    'grab.decide': ({ target, choice, format, languages, anyway, version, edition }) => s.grab.decide(target, choice, format, languages, anyway, version, edition),
+    'grab.editions': ({ target }) => s.grab.editions(target),
     'grab.languages': ({ target }) => s.grab.languages(target),
     'grab.pick': ({ target, releaseId, vpnAccepted }) => s.grab.pick(target, releaseId, vpnAccepted),
     'grab.albumAlternatives': ({ albumId }) => s.grab.albumAlternatives(albumId),

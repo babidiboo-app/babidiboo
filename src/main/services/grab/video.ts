@@ -170,6 +170,10 @@ export function findEpisode(show: ShowInfo, season: number, episode: number): Ep
 export const seasonEpisodes = (show: ShowInfo): Record<number, number> =>
   Object.fromEntries(show.seasons.map((s) => [s.number, airedEpisodes(s).length]))
 
+/** Season → aired episode → its minutes, for the episodes TMDB gives a length: a show may mix 4 and 50 minute episodes. */
+const episodeMinutes = (show: ShowInfo): Record<number, Record<number, number>> =>
+  Object.fromEntries(show.seasons.map((s) => [s.number, Object.fromEntries(airedEpisodes(s).flatMap((e) => (e.runtimeMin ? [[e.number, e.runtimeMin]] : [])))]))
+
 export const airedEpisodes = (s: Season): Episode[] => s.episodes.filter((e) => e.aired)
 
 /** Earliest air date among episodes, for "not out yet". */
@@ -322,12 +326,12 @@ export const singleResult = (r: Ranking, format: AutoFormat | undefined, attende
   const { candidate, ask } = pickFrom(r, format, attended)
   if (!candidate) {
     const close = attended && !ask && r.nearMiss ? r.candidates.find((c) => c.row.id === r.nearMiss?.id) : undefined
-    const closest = attended && !ask ? r.candidates.filter((c) => c.wrongLanguage).slice(0, CLOSEST) : []
+    const closest = attended && !ask ? r.candidates.filter((c) => c.missing.length > 0).slice(0, CLOSEST) : []
     return {
       requests: [],
       ask,
       ...(close && r.nearMiss ? { offer: { copy: brief(close), nearMiss: r.nearMiss.nearMiss, request: close.request } } : {}),
-      ...(closest.length > 0 ? { closest: closest.map((c) => ({ copy: brief(c), missing: c.row.missingMust, more: 0, requests: [c.request] })) } : {})
+      ...(closest.length > 0 ? { closest: closest.map((c) => ({ copy: brief(c), missing: c.missing, more: 0, requests: [c.request] })) } : {})
     }
   }
   const usable = r.candidates.filter((c) => c.ok && (candidate.askFirst || !c.askFirst))
@@ -394,6 +398,7 @@ export function episodeRanking(kit: Kit, show: ShowInfo, ep: Episode, gather?: G
       runtimeMinutes: show.runtime,
       originalLanguage: show.originalLanguage,
       seasonEpisodes: seasonEpisodes(show),
+      episodeMinutes: episodeMinutes(show),
       ...pagesFor(show.originalLanguage),
       lazy: false,
       ...(gather ? { gather } : {}),
@@ -425,6 +430,7 @@ export function seasonRanking(kit: Kit, show: ShowInfo, season: number, wanted: 
       runtimeMinutes: show.runtime,
       originalLanguage: show.originalLanguage,
       seasonEpisodes: seasonEpisodes(show),
+      episodeMinutes: episodeMinutes(show),
       ...pagesFor(show.originalLanguage),
       lazy: false,
       ...(gather ? { gather } : {}),
@@ -453,6 +459,7 @@ export function showRanking(kit: Kit, show: ShowInfo, wanted: Episode[], gather?
       runtimeMinutes: show.runtime,
       originalLanguage: show.originalLanguage,
       seasonEpisodes: seasonEpisodes(show),
+      episodeMinutes: episodeMinutes(show),
       ...pagesFor(show.originalLanguage),
       lazy: false,
       ...(gather ? { gather } : {}),
@@ -542,14 +549,14 @@ async function addSeasonOptions(
     const target: GrabTarget = { kind: 'episode', tmdbId: show.tmdbId, season: season.number, episode: ep.number }
     const ranking = rankCandidates(
       kit,
-      { target, releases, runtimeMinutes: show.runtime, originalLanguage: show.originalLanguage, seasonEpisodes: seasonEpisodes(show), languages, ...(version ? { version } : {}) },
+      { target, releases, runtimeMinutes: show.runtime, originalLanguage: show.originalLanguage, seasonEpisodes: seasonEpisodes(show), episodeMinutes: episodeMinutes(show), languages, ...(version ? { version } : {}) },
       (raw) => request(kit, raw, 'tv', target, episodeTitle(show, season.number, ep.number), [episodeItem(show, ep)], show.originalLanguage, languages)
     )
     const key = episodeKey(season.number, ep.number)
     const optionsWhere = (keep: (c: Candidate) => boolean): Option<Candidate>[] =>
       ranking.candidates.flatMap((c) => (keep(c) && c.raw ? [{ key: releaseKey(c.raw), score: c.score, askFirst: c.askFirst, copy: c }] : []))
     into.ok.set(key, optionsWhere((c) => c.ok))
-    into.near.set(key, optionsWhere((c) => c.wrongLanguage))
+    into.near.set(key, optionsWhere((c) => c.missing.length > 0))
   }
 }
 
@@ -601,7 +608,7 @@ function planResult(
   const near = bestPlan(keys, options.near, groups)
   if (!near) return { requests: [], ask: null }
   const copies = downloadsOf(near, keys).map((d) => d.copy)
-  const missing = [...new Set(copies.flatMap((c) => c.row.missingMust))]
+  const missing = [...new Set(copies.flatMap((c) => c.missing))]
   return { requests: [], ask: null, closest: [{ copy: brief(copies[0]!), missing, more: copies.length - 1, requests: requestsOf(near, options.near) }] }
 }
 

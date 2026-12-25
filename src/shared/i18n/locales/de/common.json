@@ -98,8 +98,31 @@
     "all": "Alle {{count}} nochmal",
     "allSub": "Falls du etwas gelöscht oder verloren hast",
     "bookLanguage": {
-      "title": "In welcher Sprache möchtest du es lesen?",
+      "title": "In welcher Sprache?",
       "text": "Ich suche nur Kopien in der Sprache, die du wählst."
+    },
+    "reading": {
+      "choice": "Lesen oder hören",
+      "read": "Lesen",
+      "listen": "Hören",
+      "title": "Gelesen von",
+      "bestSub": "Die beste Kopie, egal wer liest",
+      "looking": "Ich suche nach Hörbüchern …",
+      "none": "Kein Hörbuch in dieser Sprache gefunden.",
+      "notStated": "Sprecher nicht angegeben",
+      "abridged": "Gekürzt",
+      "dramatised": "Als Hörspiel"
+    },
+    "edition": {
+      "title": "Ausgabe",
+      "best": "Beste verfügbare",
+      "bestSub": "Die beste Kopie, egal welche Ausgabe",
+      "looking": "Ich suche nach Ausgaben …",
+      "none": "Keine einzelnen Ausgaben in dieser Sprache gefunden.",
+      "notStated": "Ausgabe nicht angegeben",
+      "copies_one": "{{count}} Kopie",
+      "copies_other": "{{count}} Kopien",
+      "download": "Herunterladen"
     },
     "languages": {
       "title": "Welche Sprachen für {{title}}?",

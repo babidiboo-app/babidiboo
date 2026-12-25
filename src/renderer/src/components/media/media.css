@@ -30,6 +30,15 @@ h3.subsec{font-size:16px;font-weight:600;color:var(--mute);margin:18px 0 8px}
 .lq-seg button{font:inherit;font-size:14px;padding:4px 10px;border:0;background:var(--bg);color:var(--mute);cursor:pointer}
 .lq-seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:600}
 .lq-pack,.lq-tip{margin:0;max-width:none}
+/* a book's window: language chips, then the editions found */
+.bk-langs{display:flex;flex-wrap:wrap;gap:8px}
+.bk-langs button{font:inherit;padding:4px 12px;border:2px solid var(--line);background:var(--bg);color:inherit;cursor:pointer}
+.bk-langs button:hover,.bk-langs button:focus-visible{border-color:var(--accent);outline:none}
+.bk-langs button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--edge);font-weight:600}
+.bk-eds{padding-left:0}
+.bk-eds .ch{flex-shrink:0}
+.bk-eds .ch[aria-pressed="true"]{border-color:var(--accent)}
+.bk-eds .ch:focus-visible{outline:2px dashed var(--accent);outline-offset:-7px}
 .sug{display:flex;flex-direction:column;gap:8px}
 .sug .ch{flex-direction:row;align-items:center;gap:14px}
 .sug .ch .t{flex:1;display:flex;flex-direction:column;gap:2px}

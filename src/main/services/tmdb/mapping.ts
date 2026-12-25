@@ -249,6 +249,7 @@ function episodeOf(raw: RawEpisode, season: number, today: string, downloaded: R
     title: raw.name ?? '',
     airDate,
     aired,
+    runtimeMin: raw.runtime || null,
     stillUrl: imageUrl(STILL_SIZE, raw.still_path),
     mark: downloaded.has(episodeKey(season, raw.episode_number)) ? 'downloaded' : 'none'
   }

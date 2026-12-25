@@ -6,6 +6,14 @@ import type { FilmYears } from '../releases'
 import type { ZlibraryCopy } from '../zlibrary/types'
 import type { Candidate, Kit, Ranking } from './types'
 
+/** What was found while a person chose a book's edition. */
+export interface Looked {
+  /** Z-Library's answers, by the text it was asked. */
+  answers: ReadonlyMap<string, ZlibraryCopy[]>
+  /** An audiobook's torrents. */
+  pool: readonly RawRelease[]
+}
+
 /**
  * What one list's searches have gathered, kept so a site that waited on its "I am human" check
  * can join later: every copy found so far, the sites left out waiting, and the id of each row so
@@ -22,6 +30,8 @@ export interface Gather {
   onChange?: () => void
   /** Books: what Z-Library answered, by the text it was asked. */
   zlibrary: Map<string, ZlibraryCopy[]>
+  /** Books: what the sites answered (or are answering) while the person chose an edition, used before asking. Never rejects. */
+  looked?: Promise<Looked>
   /** Music's YouTube row is looked up once per list: null = looked up, no match. */
   youtube?: Candidate | null
   /**
@@ -35,6 +45,8 @@ export interface Gather {
   languages?: LanguageRequest
   /** Auto: the version the person chose (needsVersion); every ranking of this pool keeps to it. Absent = every version. */
   version?: FilmVersion
+  /** Auto on a book: the edition the person chose (a FoundEdition id); only its copies are taken. Absent = any edition. */
+  edition?: string
 }
 
 /**
@@ -205,6 +217,7 @@ export function rankCandidates(
     runtimeMinutes: number | null
     originalLanguage?: string | null
     seasonEpisodes?: Record<number, number>
+    episodeMinutes?: Record<number, Record<number, number>>
     years?: FilmYears
     ids?: Map<string, string>
     wants?: ListWants
@@ -224,6 +237,7 @@ export function rankCandidates(
     originalLanguage: input.originalLanguage ?? null,
     downloadedNames: kit.services.downloads.downloadedNames(),
     ...(input.seasonEpisodes ? { seasonEpisodes: input.seasonEpisodes } : {}),
+    ...(input.episodeMinutes ? { episodeMinutes: input.episodeMinutes } : {}),
     ...(input.years ? { years: input.years } : {}),
     ...(input.wants ? { wants: input.wants } : {}),
     ...(input.languages ? { languages: input.languages } : {}),
@@ -235,7 +249,7 @@ export function rankCandidates(
     const id = input.ids?.get(key) ?? kit.newId()
     input.ids?.set(key, id)
     const row: ReleaseRow = { ...r.row, id, best: r === best }
-    return { row, raw: r.release, request: toRequest(r.release), askFirst: r.askFirst, ok: r.ok, wrongLanguage: r.wrongLanguage, score: r.score }
+    return { row, raw: r.release, request: toRequest(r.release), askFirst: r.askFirst, ok: r.ok, missing: r.missing, score: r.score }
   }
   const all = result.rows.map(make)
   const bestCandidate = best ? all[result.rows.indexOf(best)] : undefined
@@ -268,6 +282,7 @@ export async function searchAndRank(
     runtimeMinutes: number | null
     originalLanguage?: string | null
     seasonEpisodes?: Record<number, number>
+    episodeMinutes?: Record<number, Record<number, number>>
     /** A film's years, for the year part of the score. */
     years?: FilmYears
     /** A film's title alone, asked once more of each site that had nothing for "title year". */
@@ -309,6 +324,7 @@ export async function searchAndRank(
         runtimeMinutes: input.runtimeMinutes,
         originalLanguage: input.originalLanguage ?? null,
         ...(input.seasonEpisodes ? { seasonEpisodes: input.seasonEpisodes } : {}),
+        ...(input.episodeMinutes ? { episodeMinutes: input.episodeMinutes } : {}),
         ...(input.years ? { years: input.years } : {}),
         ...(gather.wants ? { wants: gather.wants } : {}),
         ...(gather.languages ? { languages: gather.languages } : {}),

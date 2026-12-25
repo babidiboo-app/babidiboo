@@ -187,6 +187,8 @@ function findAuthor(words: readonly string[], authors: readonly string[]): Set<n
     const full = parts.filter((p) => p.length > 1)
     const family = full.at(-1)
     if (!family) continue
+    /** "JRR Tolkien", "JK Rowling". */
+    const initials = parts.slice(0, -1).map((p) => p[0]).join('')
     const partOf = (word: string): string | undefined =>
       full.find((p) => word === p || word === `${p}s` || typoCount(word, p) <= allowedTypos(p.length))
     for (let i = 0; i < words.length; ) {
@@ -196,7 +198,7 @@ function findAuthor(words: readonly string[], authors: readonly string[]): Set<n
         const word = words[end]!.replaceAll('y', 'i')
         const part = partOf(word)
         if (part) named.add(part)
-        else if (word.length !== 1 || !parts.some((p) => p.startsWith(word))) break
+        else if (word !== initials && (word.length !== 1 || !parts.some((p) => p.startsWith(word)))) break
       }
       const familyAlone = named.has(family) && (full.length === 1 || (neutral(words[i - 1]) && neutral(words[end])))
       if (named.size > 1 || familyAlone) for (let at = i; at < end; at++) found.add(at)
@@ -226,6 +228,13 @@ const EDITION = new Set([
   ...FORMATS, ...MANY, ...LANGUAGE_WORDS.keys(),
   ...'edition editions ed ebook book retail digital digitized scan scans scanlation scantrad ocr hq hd fixed proper repack true illustrated illustrations annotated unabridged classic classics novel novels revised updated newly new deluxe special anniversary collector collectors definitive limited ultimate hardcover paperback kindle color colour colored coloured couleur couleurs full official translation translated retranslation re multi multilingual version cover covers volume volumes vol vols v tome tomes t tomo tomos band bande deel delen livre buch boek libro by par von van door por di da the a an le la les l der die das de het el il and et und en y e edicion ausgabe editie edizione poche roman box set bittorrent torrent'.split(' ')
 ])
+
+/** A folded word that says nothing about which book, or whose, it is. */
+export const isEditionWord = (word: string): boolean => EDITION.has(word)
+
+/** The text holds the name of one of the authors. */
+export const namesAuthor = (text: string, authors: readonly string[]): boolean => findAuthor(wordsOf(text).map((w) => w.text), authors).size > 0
+
 const DRAWN_WORDS = new Set(['comic', 'comics', 'manga', 'mangas', 'bd', 'bds', 'graphic', 'stories', 'chapters', 'ch'])
 
 /** A bracket, a dash, a comma: what separates the parts of a name. */

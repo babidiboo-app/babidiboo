@@ -1,7 +1,9 @@
 // Open Library: the catalog of books and comics (openlibrary.org/dev/docs/api/search).
 import type { Language } from '@shared/types'
 import { fold, typoCount } from '@shared/fuzzy'
+import { normalLanguage } from '@shared/tracks'
 import type { PoliteClient } from '../../http/polite'
+import { bookNumber, type CatalogEdition } from './editions'
 import { isLatin } from './labels'
 
 /** One entry ("work"): a book, or a single volume of a series. */
@@ -45,6 +47,34 @@ interface RawWork {
 interface RawEdition {
   title?: string
   languages?: { key?: string }[]
+  publishers?: string[]
+  publish_date?: string
+  isbn_10?: string[]
+  isbn_13?: string[]
+  identifiers?: { amazon?: string[] }
+  physical_format?: string
+}
+
+/** The catalog writes languages the way libraries do: these have another code everywhere else. */
+const LIBRARY_CODES: Record<string, string> = {
+  fre: 'fr', ger: 'de', dut: 'nl', chi: 'zh', cze: 'cs', gre: 'el', rum: 'ro', per: 'fa', ice: 'is', slo: 'sk', alb: 'sq',
+  arm: 'hy', baq: 'eu', bur: 'my', geo: 'ka', mac: 'mk', mao: 'mi', may: 'ms', tib: 'bo', wel: 'cy', scr: 'hr', scc: 'sr'
+}
+
+function editionOf(raw: RawEdition): CatalogEdition | null {
+  const title = raw.title?.trim()
+  if (!title) return null
+  const code = raw.languages?.[0]?.key?.replace('/languages/', '')
+  const isbns = [...(raw.isbn_13 ?? []), ...(raw.isbn_10 ?? [])]
+  return {
+    title,
+    publisher: raw.publishers?.[0]?.trim() || null,
+    year: Number(/\b(?:1[4-9]|20)\d\d\b/.exec(raw.publish_date ?? '')?.[0]) || null,
+    language: code === undefined ? null : (LIBRARY_CODES[code] ?? normalLanguage(code)),
+    format: raw.physical_format?.replace(/[[\]]/g, '').trim() || null,
+    isbn: isbns[0] ?? null,
+    numbers: [...new Set([...isbns, ...(raw.identifiers?.amazon ?? [])].flatMap((number) => bookNumber(number) ?? []))]
+  }
 }
 
 const ORIGIN = 'https://openlibrary.org'
@@ -78,6 +108,14 @@ function kindOf(subjects: readonly string[]): Work['kind'] {
   return drawn.some((s) => MANGA.test(s)) ? 'manga' : 'comic'
 }
 
+/** Null when it is the book's own title with a date of printing after it: "Brionne by Louis L'Amour (1984-10-01)" is no answer to "1984". */
+function editionTitleOf(title: string, edition: string | undefined): string | null {
+  const said = edition?.trim()
+  if (!said) return null
+  const rest = fold(said).startsWith(`${fold(title)} `) ? fold(said).slice(fold(title).length) : ''
+  return /\b(?:1[5-9]|20)\d\d\b/.test(rest) ? null : said
+}
+
 function workOf(raw: RawWork): Work | null {
   const id = /^\/works\/(OL\d{1,12}W)$/.exec(raw.key ?? '')?.[1]
   const title = raw.title?.trim()
@@ -99,7 +137,7 @@ function workOf(raw: RawWork): Work | null {
     series: [...(raw.series_name ?? []), ...subjects.filter((s) => SERIES_TAG.test(s)).map((s) => s.replace(SERIES_TAG, '').replaceAll('_', ' '))],
     position: raw.series_name?.length && Number.isInteger(position) && position >= 0 ? position : null,
     kind: kindOf(subjects),
-    editionTitle: raw.editions?.docs?.[0]?.title?.trim() || null
+    editionTitle: editionTitleOf(title, raw.editions?.docs?.[0]?.title)
   }
 }
 
@@ -121,19 +159,21 @@ export interface OpenLibrary {
   /** Entries named like the series, by one of its authors (or any manga, when `manga`). */
   seriesEntries(titles: readonly string[], authors: readonly string[], manga: boolean, language: Language): Promise<Work[]>
   description(id: string): Promise<string | null>
-  /** The names the book was published under, the usual ones of each app language first. */
-  translatedTitles(id: string): Promise<string[]>
+  /** EDITIONS_PAGE of an entry's editions from `offset` on, and how many it has in all. */
+  editions(id: string, offset: number): Promise<{ size: number; entries: CatalogEdition[] }>
 }
 
-const APP_LANGUAGES = ['/languages/eng', '/languages/fre', '/languages/ger', '/languages/dut']
+export const EDITIONS_PAGE = 300
+const APP_LANGUAGES = ['en', 'fr', 'de', 'nl']
 
-function usualTitles(editions: readonly RawEdition[]): string[] {
+/** The names a book was published under, the usual ones of each app language first. */
+export function usualTitles(editions: readonly CatalogEdition[]): string[] {
   const byLanguage = new Map<string, Map<string, { title: string; count: number }>>()
   for (const edition of editions) {
     // "Orgueil et préjugés (French Edition)"
-    const title = edition.title?.replace(/\s*[([][^)\]]*[)\]]\s*/g, ' ').trim()
+    const title = edition.title.replace(/\s*[([][^)\]]*[)\]]\s*/g, ' ').trim()
     if (!title) continue
-    const language = edition.languages?.[0]?.key ?? ''
+    const language = edition.language ?? ''
     let titles = byLanguage.get(language)
     if (!titles) byLanguage.set(language, (titles = new Map()))
     const key = fold(title)
@@ -175,9 +215,12 @@ export function createOpenLibrary(http: PoliteClient): OpenLibrary {
           .trim() || null
       )
     },
-    async translatedTitles(id) {
-      const answer = await http.json<{ entries?: RawEdition[] }>({ url: `${ORIGIN}/works/${id}/editions.json?limit=300`, timeoutMs: TIMEOUT_MS })
-      return usualTitles(answer.entries ?? [])
+    async editions(id, offset) {
+      const page = offset === 0 ? '' : `&offset=${offset}`
+      const answer = await http.json<{ size?: number; entries?: RawEdition[] }>({ url: `${ORIGIN}/works/${id}/editions.json?limit=${EDITIONS_PAGE}${page}`, timeoutMs: TIMEOUT_MS })
+      const entries = answer.entries ?? []
+      // Kept for an hour: only what is shown, not the whole entry.
+      return { size: answer.size ?? offset + entries.length, entries: entries.flatMap((raw) => editionOf(raw) ?? []) }
     }
   }
 }

@@ -301,7 +301,8 @@ export function createDownloadsService(deps: ServiceDeps, methodList: DownloadMe
       if (i.item_kind === 'episode' && i.tmdb_id !== null && i.season !== null && i.episode !== null)
         return [{ kind: 'episode', tmdbId: i.tmdb_id, season: i.season, episode: i.episode }]
       if (i.item_kind === 'song' && i.recording_id !== null) return [{ kind: 'song', recordingId: i.recording_id }]
-      if (i.item_kind === 'book' && i.book_id !== null) return [{ kind: 'book', bookId: i.book_id, volume: i.volume }]
+      // The files of one audiobook are one book.
+      if (i.item_kind === 'book' && i.book_id !== null) return (namedItem(i).naming.part ?? 1) > 1 ? [] : [{ kind: 'book', bookId: i.book_id, volume: i.volume }]
       return []
     })
 
@@ -482,7 +483,7 @@ export function createDownloadsService(deps: ServiceDeps, methodList: DownloadMe
     target: JSON.parse(record.target) as GrabTarget,
     release: releaseOf(record),
     items: items.map((i) => {
-      const { album, bookKind, bookTitles, authors } = namedItem(i).naming
+      const { album, bookKind, bookTitles, authors, audio, part } = namedItem(i).naming
       return {
         itemId: i.id,
         kind: i.item_kind,
@@ -491,7 +492,10 @@ export function createDownloadsService(deps: ServiceDeps, methodList: DownloadMe
         episode: i.episode,
         fileIndex: i.file_index,
         album: i.item_kind === 'song' ? (album ?? null) : null,
-        book: i.item_kind === 'book' ? { kind: bookKind ?? 'book', volume: i.volume, titles: bookTitles ?? [], authors: authors ?? [] } : undefined
+        book:
+          i.item_kind === 'book'
+            ? { kind: bookKind ?? 'book', volume: i.volume, titles: bookTitles ?? [], authors: authors ?? [], ...(audio ? { audio } : {}), ...(part === undefined ? {} : { part }) }
+            : undefined
       }
     }),
     methodState: record.method_state === null ? null : JSON.parse(record.method_state),
@@ -530,8 +534,8 @@ export function createDownloadsService(deps: ServiceDeps, methodList: DownloadMe
       db.prepare('UPDATE download_items SET progress = 1 WHERE id = ?').run(item.id)
       db.prepare(
         `INSERT INTO history (item_kind, tmdb_id, season, episode, recording_id, album_id, book_id, volume, title, release_name, site, infohash,
-                              method, dest_path, download_id, downloaded_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+                              method, dest_path, download_id, downloaded_at, audio)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       ).run(
         item.item_kind,
         item.tmdb_id,
@@ -548,7 +552,8 @@ export function createDownloadsService(deps: ServiceDeps, methodList: DownloadMe
         record.method,
         destination,
         record.id,
-        new Date().toISOString()
+        new Date().toISOString(),
+        namedItem(item).naming.audio ? 1 : 0
       )
     })
   }
@@ -705,6 +710,20 @@ export function createDownloadsService(deps: ServiceDeps, methodList: DownloadMe
     db.prepare("UPDATE downloads SET timing_state = 'checked' WHERE id = ?").run(id)
   }
 
+  /** An audiobook came as several files: its row becomes one row per file, numbered in listening order. */
+  const splitItem = (item: ItemRecord, files: readonly string[]): void => {
+    const { naming } = namedItem(item)
+    const numbered = (n: number): string => JSON.stringify({ ...naming, part: n, parts: files.length })
+    transaction(db, () => {
+      setItem(item.id, { state: 'fetched', source_path: files[0]! })
+      db.prepare('UPDATE download_items SET naming = ? WHERE id = ?').run(numbered(1), item.id)
+      const insert = db.prepare(
+        "INSERT INTO download_items (download_id, item_kind, book_id, volume, title, state, source_path, naming) VALUES (?, ?, ?, ?, ?, 'fetched', ?, ?)"
+      )
+      for (const [i, file] of files.entries()) if (i > 0) insert.run(item.download_id, item.item_kind, item.book_id, item.volume, item.title, file, numbered(i + 1))
+    })
+  }
+
   // ── running a row ─────────────────────────────────────────────────────────
   const fetchRemaining = async (id: number, run: Run): Promise<boolean> => {
     const record = getDownload(id)
@@ -729,15 +748,20 @@ export function createDownloadsService(deps: ServiceDeps, methodList: DownloadMe
     const fetched: FetchedFile[] = await method.fetch(job, (p) => onReport(id, run, p), run.controller.signal)
     if (run.stop === 'cancel') return false
 
-    const byItem = new Map(fetched.map((f) => [f.itemId, f.path]))
+    const byItem = new Map<number, string[]>()
+    for (const { itemId, path } of fetched) byItem.set(itemId, [...(byItem.get(itemId) ?? []), path])
     let missing: ItemRecord | undefined
     for (const item of remaining) {
-      const path = byItem.get(item.id)
-      if (path && (await exists(path))) setItem(item.id, { state: 'fetched', source_path: path })
-      else {
+      const all = byItem.get(item.id) ?? []
+      const { part } = namedItem(item).naming
+      // Already split: this row wants its own file again, not the whole audiobook.
+      const files = part !== undefined && all.length > 1 ? all.slice(part - 1, part) : all
+      const there = files.length > 0 && (await Promise.all(files.map((file) => exists(file)))).every(Boolean)
+      if (!there) {
         setItem(item.id, { state: 'failed' })
         missing ??= item
-      }
+      } else if (files.length > 1) splitItem(item, files)
+      else setItem(item.id, { state: 'fetched', source_path: files[0]! })
     }
     if (missing) throw new MethodFailure('notFoundOnDisk', `The download did not leave a file for "${missing.title}"`)
     db.prepare('UPDATE downloads SET progress = 1 WHERE id = ?').run(id)
@@ -820,6 +844,9 @@ export function createDownloadsService(deps: ServiceDeps, methodList: DownloadMe
       run.dirty = false
     }
     transaction(db, () => {
+      // The next copy of an audiobook may be cut into other files: it starts again as one.
+      db.prepare("DELETE FROM download_items WHERE download_id = ? AND json_extract(naming, '$.part') > 1").run(id)
+      db.prepare("UPDATE download_items SET naming = json_remove(naming, '$.part', '$.parts') WHERE download_id = ? AND json_extract(naming, '$.part') = 1").run(id)
       // A file index belongs to the torrent it was read from.
       db.prepare("UPDATE download_items SET state = 'pending', file_index = NULL, source_path = NULL WHERE download_id = ? AND state IN ('pending', 'fetching', 'failed')").run(id)
       db.prepare(

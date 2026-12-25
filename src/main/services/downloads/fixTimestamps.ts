@@ -5,7 +5,7 @@
 import { rm } from 'node:fs/promises'
 import type { Db } from '../../db/database'
 import { isAbortError, type RunProcess } from '../audio/process'
-import { ffmpegRunner, isVideoFile, replaceFile, tempPathOf, type TrackKeeperOptions } from './keepTracks'
+import { ffmpegRunner, isVideoFile, replaceFile, tempPathOf, withoutData, type TrackKeeperOptions } from './keepTracks'
 import { parseTracks } from './streams'
 import { parseFrameRate, readTimestampHealth, reencodeArgs, type TimestampHealth } from './timestamps'
 
@@ -63,10 +63,12 @@ export function createPictureFixer(options: PictureFixerOptions): PictureFixer {
       signal,
       check: async (after, temp) => {
         // Only the picture is re-encoded: every other track must come through as it was.
+        const original = withoutData(before.tracks)
+        const copied = withoutData(after.tracks)
         const whole =
-          after.tracks.length === before.tracks.length &&
-          after.tracks.every((t, i) => {
-            const b = before.tracks[i]!
+          copied.length === original.length &&
+          copied.every((t, i) => {
+            const b = original[i]!
             return t.kind === b.kind && t.language === b.language && (t.kind === 'video' || t.codec === b.codec)
           })
         if (!whole) throw new Error(`The re-encoded copy of ${path} does not hold the same tracks`)

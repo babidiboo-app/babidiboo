@@ -37,11 +37,12 @@ describe('the Books tab', () => {
     expect(screen.queryByText(/Nothing found/)).toBeNull()
   })
 
-  it('Auto asks the language first, the app’s own on top, and sends the one chosen; cancelling sends nothing', async () => {
+  it('Auto offers the app’s language and the best copy, one press away; another language can be chosen; cancelling sends nothing', async () => {
     const main = await open(novel, {}, 'fr')
     fireEvent.click(screen.getByRole('button', { name: /^Auto/ }))
     let dialog = await findDialog()
-    expect(document.activeElement?.textContent).toContain('Français')
+    expect(within(dialog).getByRole('button', { name: 'Français' }).getAttribute('aria-pressed')).toBe('true')
+    expect(document.activeElement?.textContent).toBe('Télécharger')
     fireEvent.keyDown(document, { key: 'Escape' })
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(main.payloads('grab.auto')).toEqual([])
@@ -49,7 +50,78 @@ describe('the Books tab', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Auto/ }))
     dialog = await findDialog()
     fireEvent.click(within(dialog).getByRole('button', { name: /Deutsch/ }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Télécharger' }))
     await waitFor(() => expect(main.payloads('grab.auto')).toMatchObject([{ target: { kind: 'book', bookId: 'ol:OL1W', language: 'de' } }]))
+    expect(main.payloads('grab.auto')[0]).not.toMatchObject({ edition: expect.anything() })
+  })
+
+  it('Auto lists the editions found and sends the one chosen; another language starts again from the best copy', async () => {
+    const main = await open(novel, {
+      'grab.editions': ({ target }) =>
+        'language' in target && target.language === 'en' ? [{ id: 'z7', publisher: 'Gollancz', year: 2007, edition: null, reader: null, form: null, format: 'epub', copies: 2 }] : []
+    })
+    fireEvent.click(screen.getByRole('button', { name: /^Auto/ }))
+    const dialog = await findDialog()
+    fireEvent.click(await within(dialog).findByRole('button', { name: /Gollancz · 2007/ }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Deutsch' }))
+    const best = within(dialog).getByRole('button', { name: /Best available/ })
+    await waitFor(() => expect(best.getAttribute('aria-pressed')).toBe('true'))
+    expect(within(dialog).queryByRole('button', { name: /Gollancz/ })).toBeNull()
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'English' }))
+    fireEvent.click(await within(dialog).findByRole('button', { name: /Gollancz · 2007/ }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Download' }))
+    await waitFor(() => expect(main.payloads('grab.auto')).toMatchObject([{ target: { language: 'en' }, edition: 'z7' }]))
+  })
+
+  it('Auto offers the readings of a book once Listen is chosen, the best one first, and sends the audiobook', async () => {
+    const row = { publisher: null, year: null, edition: null, reader: null, form: null, format: null, copies: 1 }
+    const main = await open(novel, {
+      'grab.editions': ({ target }) =>
+        'audio' in target && target.audio
+          ? [{ ...row, id: 'reading', reader: 'Scott Brick' }, { ...row, id: 'short', publisher: 'LibriVox', form: 'abridged' }]
+          : [{ ...row, id: 'text', publisher: 'Gollancz', year: 2007 }]
+    })
+    fireEvent.click(screen.getByRole('button', { name: /^Auto/ }))
+    const dialog = await findDialog()
+    fireEvent.click(await within(dialog).findByRole('button', { name: /Gollancz/ }))
+    expect(main.payloads('grab.editions')).not.toContainEqual(expect.objectContaining({ target: expect.objectContaining({ audio: true }) }))
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Listen' }))
+    const reading = await within(dialog).findByRole('button', { name: /Scott Brick/ })
+    expect(within(dialog).getByRole('button', { name: /Best available/ }).getAttribute('aria-pressed')).toBe('true')
+    expect(within(dialog).getByRole('button', { name: /Reader not stated · LibriVox · Shortened/ })).toBeTruthy()
+    expect(within(dialog).queryByRole('button', { name: /Gollancz/ })).toBeNull()
+
+    fireEvent.click(reading)
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Download' }))
+    await waitFor(() => expect(main.payloads('grab.auto')).toMatchObject([{ target: { kind: 'book', bookId: 'ol:OL1W', language: 'en', audio: true }, edition: 'reading' }]))
+  })
+
+  it('the page of a book lists its editions by language, the app’s own open, the audiobooks apart', async () => {
+    const edition = { publisher: null, year: null, format: null, isbn: null }
+    await open(novel, {
+      'books.details': () => ({ ...novel, otherTitles: [], description: null, volumes: null }),
+      'books.editions': () => ({
+        editions: [
+          { ...edition, title: 'Der Wüstenplanet', language: 'de' },
+          { ...edition, title: 'Dune (Ace)', language: 'en', publisher: 'Ace', year: 1990 },
+          { ...edition, title: 'Dune, unsaid', language: null },
+          { ...edition, title: 'Dune, aloud', language: null, format: 'Audio CD' }
+        ],
+        more: 0
+      })
+    })
+    fireEvent.click(within(screen.getByRole('article')).getAllByRole('button', { name: /Dune/ })[0]!)
+    await screen.findByText('Dune (Ace)')
+    const groups = [...document.querySelectorAll<HTMLDetailsElement>('details.eds')]
+    expect(groups.map((group) => [group.querySelector('summary')!.textContent!.split(' (')[0], group.open])).toEqual([
+      ['English', true],
+      ['Audiobooks', false],
+      ['Deutsch', false],
+      [expect.any(String), false]
+    ])
+    expect(within(groups[0]!).getByText('Ace · 1990')).toBeTruthy()
   })
 
   it('Interactive asks the language, then lists format, language, size and source in plain words', async () => {
@@ -85,7 +157,9 @@ describe('the Books tab', () => {
     expect(main.payloads('grab.auto')).toEqual([])
 
     fireEvent.click(within(second).getByRole('button', { name: /^Auto/ }))
-    fireEvent.click(within(await findDialog()).getByRole('button', { name: /English/ }))
+    const dialog = await findDialog()
+    expect(within(dialog).queryByRole('button', { name: 'Listen' })).toBeNull()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Download' }))
     await waitFor(() => expect(main.payloads('grab.auto')).toMatchObject([{ target: { kind: 'bookVolume', bookId: 'al:30013', volume: 2, language: 'en' } }]))
 
     fireEvent.click(screen.getByRole('button', { name: /Whole series|Download every volume/ }))

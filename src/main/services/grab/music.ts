@@ -31,6 +31,7 @@ export interface MusicCtx {
   title: string
   /** "Linkin Park — Numb": the Downloads row title. */
   queueTitle: string
+  /** The name copies are looked for under: the credit without its guests. */
   artist: string
   album: string
   tracks: Track[]
@@ -79,11 +80,12 @@ export async function loadSong(kit: Kit, recordingId: string, albumId: string): 
 export function songCtx(target: Extract<GrabTarget, { kind: 'song' }>, info: SongInfo, downloaded: boolean): MusicCtx {
   const { song, album } = info
   const track = album.tracks.find((t) => t.recordingId === target.recordingId)
+  const artist = song.mainArtist ?? song.artist
   return {
     target,
     title: song.title,
     queueTitle: `${song.artist} — ${song.title}`,
-    artist: song.artist,
+    artist,
     album: album.title,
     tracks: [
       {
@@ -101,8 +103,8 @@ export function songCtx(target: Extract<GrabTarget, { kind: 'song' }>, info: Son
     ],
     names: [album.title, song.title],
     queries: [
-      [{ media: 'music', text: `${song.artist} ${album.title}`, artist: song.artist, album: album.title }],
-      [{ media: 'music', text: `${song.artist} ${song.title}`, artist: song.artist }]
+      [{ media: 'music', text: `${artist} ${album.title}`, artist, album: album.title }],
+      [{ media: 'music', text: `${artist} ${song.title}`, artist }]
     ],
     downloaded
   }
@@ -137,11 +139,12 @@ export function albumCtx(
   wanted: readonly AlbumTrackRow[],
   downloaded: boolean
 ): MusicCtx {
+  const artist = album.mainArtist ?? album.artist
   return {
     target,
     title: album.title,
     queueTitle: `${album.artist} — ${album.title}`,
-    artist: album.artist,
+    artist,
     album: album.title,
     tracks: wanted.map((t) => ({
       item: songItem({
@@ -156,7 +159,7 @@ export function albumCtx(
       durationSeconds: seconds(t.lengthMs)
     })),
     names: [album.title],
-    queries: [[{ media: 'music', text: `${album.artist} ${album.title}`, artist: album.artist, album: album.title }]],
+    queries: [[{ media: 'music', text: `${artist} ${album.title}`, artist, album: album.title }]],
     downloaded
   }
 }
@@ -254,7 +257,7 @@ export async function youtubeCandidate(kit: Kit, ctx: MusicCtx): Promise<Candida
     release,
     items: ctx.tracks.map((t) => t.item)
   }
-  return { row, request, raw: null, askFirst: false, ok: true, wrongLanguage: false, score: 0 }
+  return { row, request, raw: null, askFirst: false, ok: true, missing: [], score: 0 }
 }
 
 /**

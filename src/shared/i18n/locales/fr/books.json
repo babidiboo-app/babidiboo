@@ -1,13 +1,13 @@
 {
   "title": "Livres",
-  "sub": "Cherchez un livre, une BD ou un manga, puis appuyez sur la flèche pour le télécharger ou sur la liste pour choisir une copie. Ouvrez-en un pour en savoir plus.",
-  "searchLabel": "Chercher un livre, une BD ou un manga",
+  "sub": "Cherchez un livre, un livre audio, une BD ou un manga, puis appuyez sur la flèche pour le télécharger ou sur la liste pour choisir une copie. Ouvrez-en un pour en savoir plus.",
+  "searchLabel": "Chercher un livre, un livre audio, une BD ou un manga",
   "loading": "Je cherche…",
   "empty": "Rien trouvé pour « {{query}} ».",
   "retry": "Réessayer",
   "stillLooking": "Je cherche encore : d’autres livres peuvent apparaître dans un instant.",
   "incomplete": "Il manque peut-être des livres : une partie de la recherche n’a pas répondu.",
-  "start": "Que voulez-vous lire ? Saisissez un titre ou un auteur ci-dessus.",
+  "start": "Que voulez-vous lire ou écouter ? Saisissez un titre ou un auteur ci-dessus.",
   "open": "Ouvrir {{title}}",
   "openSeries": "Ouvrir pour choisir quoi télécharger",
   "kind": {
@@ -25,5 +25,13 @@
   "wholeSeriesTip": "Télécharger tous les tomes",
   "story": "Histoire",
   "volumes": "Tomes",
-  "volume": "Tome {{number}}"
+  "volume": "Tome {{number}}",
+  "editions": {
+    "title": "Éditions",
+    "audiobooks": "Livres audio",
+    "noLanguage": "Langue non précisée",
+    "noFacts": "On ne sait rien d’autre sur celle-ci",
+    "more_one": "Et {{count}} autre édition.",
+    "more_other": "Et {{count}} autres éditions."
+  }
 }

@@ -13,7 +13,8 @@ import { CheckNeededError, type CloudflareSolver } from '../cloudflare'
 import type { ServiceDeps } from '../deps'
 import { parseTitle } from '../releases/parse'
 import { detailsLanguages, ytsLanguages, ytsTabOf } from './audio'
-import { buildRequests, categoryRoot, findDownload, parseResponse, type Candidate, type SiteConfig } from './cardigann/execute'
+import { saysAudiobook } from '../books/audio'
+import { buildRequests, categoryRoot, rootServes, findDownload, parseResponse, type Candidate, type SiteConfig } from './cardigann/execute'
 import type { Definition } from './cardigann/definition'
 import { unsupportedReason } from './cardigann/support'
 import { createFeeds } from './feeds'
@@ -23,7 +24,8 @@ import { login } from './login'
 import { abortable, browserIdentityTransport, ChallengedError, createSender, DeadlineError, type Sender } from './sender'
 
 export interface IndexerQuery {
-  media: 'movie' | 'tv' | 'music' | 'book'
+  /** 'audiobook' = a book read aloud: sites file those under audio, apart from both books and music. */
+  media: 'movie' | 'tv' | 'music' | 'book' | 'audiobook'
   /** Free text: "Dune Part Two 2024", "The Bear S02", "Linkin Park Meteora". */
   text: string
   imdbId?: string
@@ -217,11 +219,15 @@ const toAccount = (row: AccountRow): IndexerAccount => ({
   private: row.private === 1
 })
 
-/** Rows of the kind of media asked for; rows whose category is unknown or "other" stay. */
+/**
+ * Rows of the kind of media asked for; rows whose category is unknown or "other" stay. For an audiobook those
+ * must say they are one: the same words also find the e-book.
+ */
 function ofMedia(candidates: readonly Candidate[], media: IndexerQuery['media']): Candidate[] {
   return candidates.filter((c) => {
     const root = categoryRoot(c.category)
-    return root === null || root === 'other' || root === media
+    if (rootServes(root, media)) return true
+    return (root === null || root === 'other') && (media !== 'audiobook' || saysAudiobook(c.title))
   })
 }
 
@@ -541,14 +547,15 @@ export function createIndexersService(deps: ServiceDeps, cloudflare: CloudflareS
     if (kinds.length > 0 && (query.media === 'music' || !kinds.some((kind) => query.content?.includes(kind)))) return false
     if (site.carries) {
       const { music, video, books = true } = site.carries
-      if (!(query.media === 'music' ? music : query.media === 'book' ? books : video)) return false
+      const carried = { music, book: books, audiobook: music || books, movie: video, tv: video }
+      if (!carried[query.media]) return false
     }
     if (site.id === KNABEN_ID) return true
     const def = feeds.definition(site.id)
     // No definition: searchSite records the failure.
     if (!def) return true
-    const media = new Set(def.categorymappings.map((m) => categoryRoot(m.cat)).filter((root) => root !== null))
-    return media.size === 0 || media.has(query.media)
+    const roots = def.categorymappings.map((m) => categoryRoot(m.cat)).filter((root) => root !== null)
+    return roots.length === 0 || roots.some((root) => rootServes(root, query.media))
   }
 
   /** Whether the site's request carries the query text at all (YTS asks by IMDb id when it has one). */

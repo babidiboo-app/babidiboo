@@ -13,6 +13,7 @@ import { call } from '../../lib/babi'
 import { useDownloadActivity } from '../../lib/DownloadActivity'
 import { checkClock, useChecks } from '../../lib/useChecks'
 import { endonym } from '../LanguageLabel'
+import { BookModal, type OneBookTarget } from './BookModal'
 import { ChoiceModal } from './ChoiceModal'
 import { ClosestModal, LanguagesModal, SubtitlesModal, UnlikelyModal } from './LanguageModals'
 import { UnsureModal } from './UnsureModal'
@@ -46,6 +47,8 @@ export interface AutoOptions {
   anyway?: boolean
   /** The version picked when Auto found several (Extended, Director's Cut, …): it picks among that version's copies only. */
   version?: FilmVersion
+  /** A book: the edition picked in its window (a FoundEdition id); absent = the best copy of any. */
+  edition?: string
 }
 
 /** Auto found nothing because these sites were waiting for the human check: it runs again once one passes. */
@@ -98,8 +101,11 @@ type Languages =
   | { kind: 'subtitles'; title: string; copy: ConfirmCopy; missing: AudioLanguage[]; take(): void; others(): void }
 
 export interface Grab {
-  /** Auto: asks which languages (video), then queues the best copy, or asks what it needs to first. */
-  auto(target: GrabTarget): Promise<void>
+  /**
+   * Auto: asks which languages (video, books), then queues the best copy, or asks what it needs to first.
+   * `listen`: the book can also be had read aloud, so its window offers that too.
+   */
+  auto(target: GrabTarget, options?: { listen?: boolean }): Promise<void>
   /** Interactive: opens the list of copies. `title` is only shown while the list loads. */
   interactive(target: GrabTarget, options?: { title?: string }): void
   /** Download one row of the list. Resolves with the outcome, or null when the call failed. */
@@ -157,6 +163,8 @@ export function GrabScope({ children, background = false }: { children: ReactNod
   const [languages, setLanguages] = useState<Languages | null>(null)
   /** A book's language, asked before every download and every list, and never remembered. */
   const [bookLanguage, setBookLanguage] = useState<{ goOn(language: BookLanguage): void } | null>(null)
+  /** Auto on one book or one volume: the language and the edition, in one window. */
+  const [bookAsk, setBookAsk] = useState<{ target: OneBookTarget; listen: boolean } | null>(null)
   const { begin, end } = useDownloadActivity()
   // Auto runs waiting for a site's check. A screen keeps only its newest run's; the background
   // scope keeps one per target, since several closed screens may have handed theirs over.
@@ -446,9 +454,10 @@ export function GrabScope({ children, background = false }: { children: ReactNod
 
   const value = useMemo<Grab>(
     () => ({
-      auto: async (target) => {
-        if (isBook(target) && !target.language) setBookLanguage({ goOn: (chosen) => void auto({ ...target, language: chosen }) })
-        else await askLanguages(target, null, false)
+      auto: async (target, options) => {
+        if (!isBook(target) || target.language) await askLanguages(target, null, false)
+        else if (target.kind === 'bookSeries') setBookLanguage({ goOn: (chosen) => void auto({ ...target, language: chosen }) })
+        else setBookAsk({ target, listen: options?.listen ?? false })
       },
       interactive: (target, options) => {
         if (isBook(target) && !target.language) setBookLanguage({ goOn: (chosen) => goInteractive({ ...target, language: chosen }, options?.title) })
@@ -516,6 +525,9 @@ export function GrabScope({ children, background = false }: { children: ReactNod
     setConfirm(null)
     answer(format)
   }
+
+  // The app's language comes first, so Enter takes it.
+  const bookLanguages = [...BOOK_LANGUAGES].sort((a, b) => Number(b === language) - Number(a === language))
 
   return (
     <GrabContext.Provider value={value}>
@@ -595,17 +607,26 @@ export function GrabScope({ children, background = false }: { children: ReactNod
         <ChoiceModal
           title={t('grab.bookLanguage.title')}
           text={t('grab.bookLanguage.text')}
-          // The app's language comes first, so Enter takes it.
-          choices={[...BOOK_LANGUAGES]
-            .sort((a, b) => Number(b === language) - Number(a === language))
-            .map((code) => ({
-              label: endonym(code),
-              onPick: () => {
-                setBookLanguage(null)
-                bookLanguage.goOn(code)
-              }
-            }))}
+          choices={bookLanguages.map((code) => ({
+            label: endonym(code),
+            onPick: () => {
+              setBookLanguage(null)
+              bookLanguage.goOn(code)
+            }
+          }))}
           onCancel={() => setBookLanguage(null)}
+        />
+      ) : null}
+      {bookAsk ? (
+        <BookModal
+          target={bookAsk.target}
+          listen={bookAsk.listen}
+          languages={bookLanguages}
+          onDownload={(target, edition) => {
+            setBookAsk(null)
+            void auto(target, edition === undefined ? {} : { edition })
+          }}
+          onCancel={() => setBookAsk(null)}
         />
       ) : null}
       {languages?.kind === 'choose' ? (

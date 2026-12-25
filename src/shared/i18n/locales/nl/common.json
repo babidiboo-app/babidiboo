@@ -98,8 +98,31 @@
     "all": "Alle {{count}} opnieuw",
     "allSub": "Voor het geval je er een paar hebt verwijderd of kwijt bent",
     "bookLanguage": {
-      "title": "In welke taal wil je het lezen?",
+      "title": "In welke taal?",
       "text": "Ik zoek alleen kopieën in de taal die je kiest."
+    },
+    "reading": {
+      "choice": "Lezen of luisteren",
+      "read": "Lezen",
+      "listen": "Luisteren",
+      "title": "Voorgelezen door",
+      "bestSub": "De beste kopie, wie er ook voorleest",
+      "looking": "Luisterboeken zoeken…",
+      "none": "Geen luisterboek gevonden in deze taal.",
+      "notStated": "Voorlezer niet vermeld",
+      "abridged": "Ingekort",
+      "dramatised": "Als hoorspel"
+    },
+    "edition": {
+      "title": "Editie",
+      "best": "Beste beschikbaar",
+      "bestSub": "De beste kopie, welke editie het ook is",
+      "looking": "Edities zoeken…",
+      "none": "Geen aparte edities gevonden in deze taal.",
+      "notStated": "Editie niet vermeld",
+      "copies_one": "{{count}} kopie",
+      "copies_other": "{{count}} kopieën",
+      "download": "Downloaden"
     },
     "languages": {
       "title": "Welke talen voor {{title}}?",

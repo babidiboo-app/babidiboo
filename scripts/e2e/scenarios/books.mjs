@@ -1,12 +1,14 @@
 // Books, end to end: search and open a book, a comic series and a manga, then Auto on a public-domain book
-// (Pride and Prejudice, in English) and check that a real EPUB landed in the books folder.
+// (Pride and Prejudice, in English) and check that a real EPUB landed in the books folder. Then the same book
+// read aloud by LibriVox's volunteers (free of rights too), found with "audiobook" typed after its title.
 // --no-download: stop at the pages.
 // Run: BABI_E2E_SOCKS=<ip:port> scripts/e2e/run.sh scripts/e2e/scenarios/books.mjs
+import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { strFromU8, unzipSync } from 'fflate'
-import { startSession } from '../lib.mjs'
+import { startSession, until } from '../lib.mjs'
 
 const { values: opts } = parseArgs({
   options: {
@@ -31,6 +33,35 @@ async function openBook(query, match) {
   return { results: names.slice(0, 8), ...shown }
 }
 
+/** Waits for the newest download to finish. Z-Library's daily limit is met with "Not now": another copy is taken. */
+async function newestDone(shot, known) {
+  const states = []
+  const row = await until(
+    'the download to finish',
+    async () => {
+      const notNow = page.locator('[role=dialog] button').filter({ hasText: /^\s*Not now\s*$/ })
+      if (await notNow.isVisible()) {
+        await session.screenshot('daily-limit')
+        await notNow.click()
+        states.push('daily limit: Not now')
+      }
+      const row = (await session.call('downloads.list')).find(({ id }) => !known.includes(id))
+      if (row && states.at(-1) !== row.state) states.push(row.state)
+      return row && ['done', 'failed'].includes(row.state) ? row : null
+    },
+    20 * 60_000,
+    1000
+  )
+  await session.tab('downloads')
+  await session.screenshot(shot)
+  if (row.state !== 'done') throw new Error(JSON.stringify(row))
+  return { id: row.id, method: row.method, states }
+}
+
+const downloadIds = async () => (await session.call('downloads.list')).map(({ id }) => id)
+
+const booksOnDisk = (extension) => readdirSync(join(session.media, 'books'), { recursive: true }).filter((file) => extension.test(file)).sort()
+
 try {
   for (const [query, match] of [
     ['Saga', /saga/i],
@@ -49,26 +80,56 @@ try {
       await english.waitFor({ timeout: 30_000 })
       await session.screenshot('language')
       await english.click()
+      await page.locator('[role=dialog] [data-first]').click()
     })
-    await step('downloaded', async () => {
-      const states = []
-      const row = await session.waitDownload(/pride and prejudice/i, {
-        timeoutMs: 15 * 60_000,
-        onRow: (r) => {
-          if (states.at(-1) !== r.state) states.push(r.state)
-        }
-      })
-      await session.tab('downloads')
-      await session.screenshot('downloads')
-      if (row.state !== 'done') throw new Error(JSON.stringify(row))
-      return { method: row.method, states }
-    })
-    await step('the file is a real EPUB', () => {
-      const files = readdirSync(join(session.media, 'books'), { recursive: true }).filter((file) => file.endsWith('.epub'))
+    // Soft: a book only Z-Library has waits for tomorrow once today's limit is used up; the audiobook is still tried.
+    await step('downloaded, a real EPUB', async () => {
+      const done = await newestDone('downloads', [])
+      const files = booksOnDisk(/\.epub$/)
       if (files.length !== 1) throw new Error(`one EPUB expected: ${files.join(', ') || 'none'}`)
       const parts = unzipSync(readFileSync(join(session.media, 'books', files[0])))
       if (!parts.mimetype || strFromU8(parts.mimetype).trim() !== 'application/epub+zip') throw new Error(`${files[0]} is not an EPUB`)
-      return { file: files[0], parts: Object.keys(parts).length }
+      return { ...done, file: files[0], parts: Object.keys(parts).length }
+    }, { soft: true })
+
+    await pace()
+    await step('search and open the audiobook', async () => {
+      const opened = await openBook('Pride and Prejudice audiobook', /^pride and prejudice/i)
+      const fold = page.locator('details.eds').filter({ has: page.locator('summary', { hasText: 'Audiobooks' }) })
+      await fold.waitFor({ timeout: 90_000 })
+      await fold.locator('summary').click()
+      await fold.scrollIntoViewIfNeeded()
+      await session.screenshot('audiobook-editions')
+      return { ...opened, audiobooks: await fold.innerText() }
+    })
+    await pace()
+    const before = await downloadIds()
+    await step('Auto, to listen to', async () => {
+      await session.autoDownload()
+      const dialog = page.locator('[role=dialog]')
+      await dialog.getByRole('button', { name: 'Listen', exact: true }).click()
+      const readings = dialog.locator('.bk-eds button')
+      const libriVox = readings.filter({ hasText: 'LibriVox' }).first()
+      await libriVox.waitFor({ timeout: 90_000 })
+      const offered = await readings.allInnerTexts()
+      if ((await readings.first().getAttribute('aria-pressed')) !== 'true') throw new Error('"Best available" is not the one chosen')
+      await libriVox.click()
+      await session.screenshot('readings')
+      await dialog.locator('[data-first]').click()
+      return { offered }
+    })
+    await step('audiobook downloaded', () => newestDone('downloads-audiobook', before))
+    await step('the audiobook is real sound, in order', () => {
+      const files = booksOnDisk(/\.(?:mp3|m4a|m4b)$/)
+      const parts = files.map((file) => {
+        const probe = ['-v', 'error', '-show_entries', 'format=duration:format_tags=title,track', '-of', 'json', join(session.media, 'books', file)]
+        const { format } = JSON.parse(execFileSync('ffprobe', probe, { encoding: 'utf8' }))
+        return { file, seconds: Math.round(Number(format.duration)), track: format.tags?.track, title: format.tags?.title }
+      })
+      if (!parts.length || parts.some(({ seconds }) => !(seconds > 0))) throw new Error(`not sound: ${JSON.stringify(parts)}`)
+      const tracks = parts.map(({ track }) => Number.parseInt(track, 10)).filter(Number.isFinite)
+      if (tracks.some((track, i) => i > 0 && track < tracks[i - 1])) throw new Error(`out of order: ${JSON.stringify(parts)}`)
+      return { count: parts.length, hours: Math.round(parts.reduce((sum, { seconds }) => sum + seconds, 0) / 360) / 10, parts }
     })
   }
 } catch {

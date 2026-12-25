@@ -31,6 +31,8 @@ export interface ParsedTitle {
   /** "Complete" series / collection wording. */
   complete?: boolean
   remux?: boolean
+  /** ISO, BDMV, BD50, DVD9 …: a whole disc as it is, which holds no file per film or episode. */
+  discImage?: boolean
   /** The cut the name states (Extended, Director's Cut…); absent = the standard one (theatrical, or not said). */
   version?: FilmVersion
   group?: string
@@ -46,8 +48,8 @@ export interface RankInput {
   releases: RawRelease[]
   settings: Settings
   /**
-   * For size-per-minute limits; null when unknown (no size filter). Movie runtime for movies, one
-   * episode's runtime for TV targets. Music has no size limits.
+   * For size-per-minute limits; null when unknown (no size filter). Movie runtime for movies, the
+   * show's usual episode runtime for TV targets. Music has no size limits.
    */
   runtimeMinutes: number | null
   /** TMDB's original language (ISO 639-1) of the movie or show, for "Original version" audio; null/absent = unknown. */
@@ -59,6 +61,11 @@ export interface RankInput {
    * episode count. Without it a pack's size cannot be judged, so Auto skips packs.
    */
   seasonEpisodes?: Readonly<Record<number, number>>
+  /**
+   * TV only: season number → episode number → its minutes, where TMDB gives them. A copy's size is judged
+   * against the episodes it holds; `runtimeMinutes` stands in when none of them has a length.
+   */
+  episodeMinutes?: Readonly<Record<number, Readonly<Record<number, number>>>>
   /** Movies: the film's years, for the year part of the score (score.ts yearFit); absent = the year is not weighed. */
   years?: FilmYears
   /** Video: the languages asked for this search (Auto's question); absent = the saved ones (`settings.languages`). */
@@ -85,8 +92,8 @@ export interface Ranked {
   askFirst: boolean
   /** It passes every hard limit, so Auto may take it (asking first when `askFirst`). */
   ok: boolean
-  /** It passes every hard limit but one: it is known to lack a must-have spoken language, so Auto leaves it (SPEC › What a copy speaks). */
-  wrongLanguage: boolean
+  /** It passes every hard limit but these must-have spoken languages, which it lacks or most likely lacks, so Auto leaves it (SPEC › What a copy speaks). Empty otherwise. */
+  missing: string[]
 }
 
 export interface RankResult {

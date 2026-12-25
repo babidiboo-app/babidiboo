@@ -329,6 +329,25 @@ search:
     expect(new URL(urls()[0]!).searchParams.get('cat')).toBe('7')
   })
 
+  it('asks for an audiobook the sites that carry them; where the category does not say, the name must', async () => {
+    const site = (id: string, category: string) => defA.replaceAll('alpha', id).replace('Movies/HD', category)
+    const answer = { hits: [...hit('Dune - Frank Herbert', HASH_A, 5).hits, ...hit('Dune [Audiobook]', HASH_B, 5).hits] }
+    const { service, urls } = setup({
+      recommended: ['aloud', 'songs', 'mixed'],
+      definitions: { aloud: site('aloud', 'Audio/Audiobook'), songs: site('songs', 'Audio/MP3'), mixed: site('mixed', 'Audio/Audiobook').replace('category: {text: 1}', 'category: {text: 99}') },
+      routes: [
+        { match: /aloud1\.test/, handle: () => ok(hit('Dune - Frank Herbert', 'c'.repeat(40), 5)) },
+        { match: /mixed1\.test/, handle: () => ok(answer) }
+      ]
+    })
+    const found = await service.search({ media: 'audiobook', text: 'dune' })
+    expect(found.map((r) => [r.definitionId, r.title]).sort()).toEqual([
+      ['aloud', 'Dune - Frank Herbert'],
+      ['mixed', 'Dune [Audiobook]']
+    ])
+    expect(urls().some((url) => url.includes('songs'))).toBe(false)
+  })
+
   it('honours the recommended file: a site flagged as not carrying music is not asked for music', async () => {
     const { service, requests } = setup({
       recommended: [{ id: 'alpha', music: false, video: true }],

@@ -2,6 +2,7 @@
   "title": "Téléchargements",
   "sub": "Votre journal de quête. Tout ce que vous avez demandé est ici.",
   "clearFinished": "Effacer les terminés",
+  "audiobook": "Livre audio",
   "lists": {
     "title": "Listes",
     "line": "{{name}} : {{parts}}",

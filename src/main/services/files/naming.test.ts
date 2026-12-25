@@ -273,6 +273,12 @@ describe('naming.book and naming.bookVolume (SPEC › Books)', () => {
     expect(naming.book({ title: 'Dune: Messiah?', author: 'Frank Herbert', year: 1969, extension: 'epub' })).toBe('Frank Herbert/Dune Messiah (1969).epub')
   })
 
+  it('numbers the files of an audiobook in a folder of their own, so they sort in listening order', () => {
+    const part = (number: number, of: number) => naming.book({ title: 'Dune', author: 'Frank Herbert', year: 1965, part: { number, of }, extension: 'mp3' })
+    expect(part(3, 12)).toBe('Frank Herbert/Dune (1965)/Dune (1965) - 03.mp3')
+    expect(part(3, 120)).toBe('Frank Herbert/Dune (1965)/Dune (1965) - 003.mp3')
+  })
+
   it('leaves out what is unknown: no year in brackets, no author folder', () => {
     expect(naming.book({ title: 'Beowulf', author: null, year: null, extension: 'epub' })).toBe('Beowulf.epub')
   })

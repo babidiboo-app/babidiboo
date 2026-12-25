@@ -1,6 +1,24 @@
 import { describe, expect, it } from 'vitest'
 import { artistAndTitleTypos } from './search'
-import { norm, sameName, significant, words } from './text'
+import { creditBeforeGuests, norm, sameName, significant, words } from './text'
+
+describe('creditBeforeGuests', () => {
+  const credit = (...parts: [name: string, joinphrase?: string][]) => parts.map(([name, joinphrase]) => ({ name, joinphrase, artist: { id: name, name } }))
+
+  it.each([' with ', ' feat. ', ' ft. ', ' featuring '])('drops the names after "%s"', (join) => {
+    expect(creditBeforeGuests(credit(['Stromae', join], ['Angel Haze']))).toBe('Stromae')
+  })
+
+  it('keeps artists who share the credit, and drops every guest', () => {
+    expect(creditBeforeGuests(credit(['Simon', ' & '], ['Garfunkel', ' feat. '], ['A', ' & '], ['B']))).toBe('Simon & Garfunkel')
+  })
+
+  it('leaves a credit without guests alone, even a band with "with" in its name', () => {
+    expect(creditBeforeGuests(credit(['Sleeping with Sirens']))).toBeUndefined()
+    expect(creditBeforeGuests(credit(['Simon', ' & '], ['Garfunkel']))).toBeUndefined()
+    expect(creditBeforeGuests(undefined)).toBeUndefined()
+  })
+})
 
 describe('norm', () => {
   it('spells "&" as a joining word', () => {

@@ -5,6 +5,7 @@ import { useNav } from '../../app/nav'
 import { call } from '../../lib/babi'
 import { ActionButtons, BackButton, errorText, GrabScope, MarkBadge, Poster, useGrab, useRefreshOnDownload } from '../../components/media'
 import { GrabButtons } from '../../components/media/GrabButtons'
+import { Editions } from './Editions'
 
 export function Book() {
   return (
@@ -101,7 +102,7 @@ function BookPage() {
                 onInteractive={() => grab.interactive(series, { title: book.title })}
               />
             ) : (
-              <ActionButtons target={{ kind: 'book', bookId: book.id }} title={book.title} />
+              <ActionButtons listen={book.kind === 'book'} target={{ kind: 'book', bookId: book.id }} title={book.title} />
             )}
           </div>
           <dl className="facts">
@@ -132,6 +133,7 @@ function BookPage() {
           </div>
         </>
       ) : null}
+      {book.volumes === null ? <Editions key={book.id} bookId={book.id} /> : null}
     </div>
   )
 }
@@ -143,7 +145,7 @@ function VolumeRow({ book, volume }: { book: BookDetails; volume: BookVolume }) 
     <div className="ep">
       <span className="cur" />
       <span className="n">{String(volume.number).padStart(2, '0')}</span>
-      {volume.coverUrl ? <Poster src={volume.coverUrl} width={40} height={60} /> : null}
+      {volume.coverUrl ? <Poster src={volume.coverUrl} width={40} height={60} whenSeen /> : null}
       <div className="grow">
         <div className="nm">{volume.title ?? name}</div>
       </div>

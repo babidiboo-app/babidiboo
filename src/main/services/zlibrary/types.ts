@@ -14,6 +14,11 @@ export interface ZlibraryCopy {
   /** Stated by the site; null when empty (the number is then often in the title). */
   volume: number | null
   year: number | null
+  publisher: string | null
+  /** "2nd", "Collector's": the site's own words. */
+  edition: string | null
+  /** ISBNs and Amazon numbers it carries, in capitals without hyphens; other codes may sit among them. */
+  identifiers: string[]
   /** ISO 639-1 when it is one the app asks for; null otherwise. */
   language: BookLanguage | null
   /** Lowercase, without the dot. */

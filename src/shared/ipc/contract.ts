@@ -18,6 +18,8 @@ import type {
   ArtistRow,
   ArtistView,
   BookDetails,
+  BookEditions,
+  FoundEdition,
   BookSearch,
   BrowseView,
   CatalogEntry,
@@ -96,7 +98,7 @@ export const grabTargetSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('song'), recordingId: mbid, albumId: mbid }).strict(),
   z.object({ kind: z.literal('album'), albumId: mbid }).strict(),
   ytmSongTarget,
-  z.object({ kind: z.literal('book'), bookId, language: bookLanguage }).strict(),
+  z.object({ kind: z.literal('book'), bookId, language: bookLanguage, audio: z.literal(true).optional() }).strict(),
   z.object({ kind: z.literal('bookVolume'), bookId, volume: z.number().int().min(0).max(100_000), language: bookLanguage }).strict(),
   z.object({ kind: z.literal('bookSeries'), bookId, language: bookLanguage }).strict()
 ])
@@ -353,6 +355,7 @@ export const contract = {
   /** Books, comics and manga together, best match first. */
   'books.search': method<BookSearch>()(z.object({ query }).strict()),
   'books.details': method<BookDetails>()(z.object({ bookId }).strict()),
+  'books.editions': method<BookEditions>()(z.object({ bookId }).strict()),
   'zlibrary.status': method<ZlibraryStatus>()(empty),
   /** Logs in and keeps the session (never the password). */
   'zlibrary.login': method<ZlibraryLogin>()(
@@ -465,7 +468,9 @@ export const contract = {
         /** The languages this run is for (the pre-search question's answer); absent = the saved ones. */
         languages: languageRequestSchema.optional(),
         anyway: z.boolean().optional(),
-        version: z.enum(FILM_VERSIONS).optional()
+        version: z.enum(FILM_VERSIONS).optional(),
+        /** A book in one edition only (an id grab.editions gave); absent = the best copy of any. */
+        edition: z.string().min(1).max(4000).optional()
       })
       .strict()
   ),
@@ -482,10 +487,13 @@ export const contract = {
         format: z.enum(['confirmed', 'best']).optional(),
         languages: languageRequestSchema.optional(),
         anyway: z.boolean().optional(),
-        version: z.enum(FILM_VERSIONS).optional()
+        version: z.enum(FILM_VERSIONS).optional(),
+        edition: z.string().min(1).max(4000).optional()
       })
       .strict()
   ),
+  /** A book or a volume in the target's language: the editions Auto could take, for the window before it starts. */
+  'grab.editions': method<FoundEdition[]>()(z.object({ target: grabTargetSchema }).strict()),
   /** Video: what the languages window before Auto starts from (saved languages; the show's last ones when they differ). */
   'grab.languages': method<AutoLanguages>()(z.object({ target: grabTargetSchema }).strict()),
   /** Interactive pick of one row from the last releases.list for that target. */

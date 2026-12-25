@@ -49,6 +49,15 @@ export const lucene = (s: string): string => s.replace(/([+\-&|!(){}[\]^"~*?:\\/
 
 export const creditName = (credit: Credit = []): string => credit.map((c) => c.name + (c.joinphrase ?? '')).join('')
 
+const GUEST_JOIN = /\b(with|feat|ft|featuring)\b/i
+
+/** The credit without its guests ("Stromae with Angel Haze" → "Stromae"), or undefined when it names none. */
+export function creditBeforeGuests(credit: Credit = []): string | undefined {
+  const last = credit.findIndex((c) => GUEST_JOIN.test(c.joinphrase ?? ''))
+  if (last === -1) return undefined
+  return creditName(credit.slice(0, last)) + credit[last]!.name
+}
+
 /** The song's name without "(live)", "- remix" and the like, so a version sits under its original. */
 export const baseTitle = (t: string): string => norm(t.replace(/\s*[([].*?[)\]]\s*/g, ' ').replace(/\s+-\s+.*$/, ''))
 

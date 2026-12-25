@@ -65,6 +65,9 @@ function languagesOf(raw: ParserResult): string[] | null {
 /** Where the title ends: a year, a resolution or an episode tag. Words before it ("The French Connection") are not audio tags. */
 const AFTER_TITLE = /\b(?:19|20)\d{2}\b|\b(?:480|576|720|1080|2160)[pi]\b|\b4K\b|\bS\d{1,2}(?:[ ._-]?E\d{1,3})?\b|\bSeasons?\b/i
 
+/** An untouched disc: an ISO image or the disc's own folders, not a file a player opens. Capitals only, "iso" is a word. */
+const DISC_IMAGE = /\b(?:(?:BD|DVD|UHD)[ ._-]?)?ISO\b|\bBDMV\b|\bVIDEO_TS\b|\bBD-?(?:25|50|66|100)\b|\bDVD-?[59]\b/
+
 /** Two-letter tags (FR, NL) are read in capitals only: in lower case they are ordinary words. */
 const AUDIO_TAGS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:TRUEFRENCH|FRENCH|VFF|VFQ|VFI|VF2|VF)\b/i, 'fr'],
@@ -112,9 +115,40 @@ const EPISODE_TAG = /\bS\d{1,2}(?:[ ._-]?E\d{1,3})+\b/i
 /** Where an episode's title ends: the first resolution, source, codec or packaging word. */
 const RELEASE_WORD =
   /\b(?:(?:480|576|720|1080|2160)[pi]|4K|UHD|WEB(?:[ ._-]?(?:DL|Rip))?|Blu[ ._-]?Ray|BDRip|BRRip|HDTV|PDTV|DVDRip|DVD|HDRip|AMZN|NF|HMAX|DSNP|ATVP|HULU|ALL4|x26[45]|H[ ._]?26[45]|HEVC|AVC|XviD|DivX|AAC\d?|E?AC3|DDP?\d?|REPACK|PROPER|INTERNAL|mkv|mp4|avi)\b/i
-// Multi-track words first: "GERMAN DL" is one tag only while GERMAN is still there.
-const TAG_WORDS = [new RegExp(MULTI.source, 'gi'), new RegExp(DUAL.source, 'gi'), new RegExp(ORIGINAL_WITH_SUBS.source, 'gi'), ...AUDIO_TAGS_ALL.map(([re]) => re)]
 const blank = (text: string, re: RegExp): string => text.replace(re, (m) => ' '.repeat(m.length))
+
+/**
+ * Capital language codes ("JA", "ITA", "ENG"). Bare in a title they are words ("It", "Up"), so they are read only
+ * inside brackets or parentheses, in a dash/plus group of several codes ("FR-JA", "JPN+ENG"), or as a row of several
+ * three-letter codes after the title ("Dual GER ENG").
+ * UK, SE, HI and TR are left out on purpose: Britain, special edition, hearing-impaired subtitles, Turkish/torrent.
+ */
+const CODES: Readonly<Record<string, string>> = {
+  JA: 'ja', JP: 'ja', JPN: 'ja', JAP: 'ja',
+  IT: 'it', ITA: 'it',
+  EN: 'en', ENG: 'en',
+  FR: 'fr', FRE: 'fr', FRA: 'fr',
+  DE: 'de', GER: 'de', DEU: 'de',
+  ES: 'es', SPA: 'es', ESP: 'es',
+  RU: 'ru', RUS: 'ru', UKR: 'uk',
+  NL: 'nl', DUT: 'nl',
+  PT: 'pt', POR: 'pt',
+  PL: 'pl', POL: 'pl',
+  KO: 'ko', KOR: 'ko',
+  ZH: 'zh', CHI: 'zh',
+  SV: 'sv', SWE: 'sv'
+}
+const CODE = Object.keys(CODES).join('|')
+const CODE_GROUP = new RegExp(`(?<![A-Za-z0-9])(?:${CODE})(?:\\s*[-+/&]\\s*(?:${CODE}))+(?![A-Za-z0-9])`, 'g')
+// LAT (Latin or Latvian) belongs to the row but says no language we can name.
+const LONG_CODE = [...Object.keys(CODES).filter((c) => c.length === 3), 'LAT'].join('|')
+const CODE_ROW = new RegExp(`(?<![A-Za-z0-9])(?:${LONG_CODE})(?:[ ._,+/&-]+(?:${LONG_CODE}))+(?![A-Za-z0-9])`, 'g')
+/** Several codes after a subtitle word ("Subs ENG FRE SPA") are all subtitles. */
+const SUBTITLE_ROW = new RegExp(`\\b(?:subs?|subtitles?)[ ._:-]+(?:${CODE})(?:[ ._,+/&-]+(?:${CODE}))+(?![A-Za-z0-9])`, 'gi')
+/** So is every code after VOST ("VOST FR EN"); VOST itself still says the original sound. */
+const VOST_ROW = new RegExp(`(?<=\\bVOST[ ._-]+)(?:${CODE})(?:[ ._,+/&-]+(?:${CODE}))*(?![A-Za-z0-9])`, 'gi')
+// Multi-track words first: "GERMAN DL" is one tag only while GERMAN is still there.
+const TAG_WORDS = [new RegExp(MULTI.source, 'gi'), new RegExp(DUAL.source, 'gi'), new RegExp(ORIGINAL_WITH_SUBS.source, 'gi'), CODE_ROW, ...AUDIO_TAGS_ALL.map(([re]) => re)]
 
 /**
  * Is the language word at `at` part of an episode's own title ("Taskmaster S08E02 A Novel About Russian Gulags
@@ -134,28 +168,6 @@ function inEpisodeTitle(name: string): (at: number) => boolean {
   return (at) => at >= start && at < end && /\p{L}/u.test(words.slice(at - start))
 }
 
-/**
- * Capital language codes ("JA", "ITA", "ENG"). Bare in a title they are words ("It", "Up"), so they are read only
- * inside brackets or parentheses, or in a dash/plus group of several codes ("FR-JA", "JPN+ENG").
- * UK, SE, HI and TR are left out on purpose: Britain, special edition, hearing-impaired subtitles, Turkish/torrent.
- */
-const CODES: Readonly<Record<string, string>> = {
-  JA: 'ja', JP: 'ja', JPN: 'ja',
-  IT: 'it', ITA: 'it',
-  EN: 'en', ENG: 'en',
-  FR: 'fr', FRE: 'fr', FRA: 'fr',
-  DE: 'de', GER: 'de', DEU: 'de',
-  ES: 'es', SPA: 'es', ESP: 'es',
-  RU: 'ru', RUS: 'ru', UKR: 'uk',
-  NL: 'nl', DUT: 'nl',
-  PT: 'pt', POR: 'pt',
-  PL: 'pl', POL: 'pl',
-  KO: 'ko', KOR: 'ko',
-  ZH: 'zh', CHI: 'zh',
-  SV: 'sv', SWE: 'sv'
-}
-const CODE = Object.keys(CODES).join('|')
-const CODE_GROUP = new RegExp(`(?<![A-Za-z0-9])(?:${CODE})(?:\\s*[-+/&]\\s*(?:${CODE}))+(?![A-Za-z0-9])`, 'g')
 const BRACKETS = /[[(]([^\])]*)[\])]/g
 /** A language next to a subtitle word ("ENG SUB", "Sub ITA", "EngSub") names subtitles, not sound. */
 const SUBTITLED = /\b[A-Za-z]{2,10}[ ._-]+(?:subs?|subbed|subtitles?)\b|\b(?:subs?|subtitles?)[ ._:-]+[A-Za-z]{2,10}\b|\b[A-Za-z]{2,3}subs?\b/gi
@@ -175,13 +187,14 @@ function tagsIn(text: string, at: number, codes: boolean): [number, string][] {
 
 function audioOf(rawName: string): Pick<ParsedTitle, 'audioLanguages' | 'multiAudio' | 'dualAudio' | 'originalAudio'> {
   // Subtitle phrases are blanked (same length, so offsets hold) before any language is read.
-  const name = rawName.replace(SUBTITLED, (m) => ' '.repeat(m.length))
+  const name = blank(blank(blank(rawName, SUBTITLE_ROW), VOST_ROW), SUBTITLED)
   const cut = AFTER_TITLE.exec(rawName)
   const from = cut ? cut.index : 0
   const text = name.slice(from)
   const out: Pick<ParsedTitle, 'audioLanguages' | 'multiAudio' | 'dualAudio' | 'originalAudio'> = {}
   const titleWord = inEpisodeTitle(name)
-  const found = tagsIn(text, from, false).filter(([at]) => !titleWord(at))
+  const rows = [...text.matchAll(CODE_ROW)].flatMap((m) => tagsIn(m[0], from + m.index, true))
+  const found = [...tagsIn(text, from, false), ...rows].filter(([at]) => !titleWord(at))
   for (const m of name.matchAll(BRACKETS)) found.push(...tagsIn(m[1] ?? '', m.index + 1, true))
   for (const m of name.matchAll(CODE_GROUP)) found.push(...tagsIn(m[0], m.index, true))
   // In the order the name gives them: "[FR-JA]" is French then Japanese.
@@ -238,6 +251,8 @@ function episodesOf(name: string, raw: ParserResult): number[] {
 }
 
 const BITRATES = '96|112|128|160|192|224|256|320'
+/** "Hi-Res", "24bit", "[24 48]", "24-96": 24-bit sound, which only the lossless formats are shared in, FLAC in practice. */
+const HI_RES = /\bHi-?[ ._]?Res\b|\b24[ ._-]?bits?\b|\b24[ ._/-](?:44(?:[ .]1)?|48|88(?:[ .]2)?|96|176(?:[ .]4)?|192)(?:[ ._-]?k?Hz)?(?=[\])]|$)/i
 
 function musicFacts(name: string): { audioFormat?: AudioFormat; bitrateKbps?: number } {
   let audioFormat: AudioFormat | undefined
@@ -248,6 +263,7 @@ function musicFacts(name: string): { audioFormat?: AudioFormat; bitrateKbps?: nu
   else if (/\bMP3\b/i.test(name)) audioFormat = 'mp3'
   else if (/\bAAC\b|\bM4A\b/i.test(name)) audioFormat = 'aac'
   else if (/\b(?:OGG|OPUS|VORBIS|WMA)\b/i.test(name)) audioFormat = 'other'
+  else if (HI_RES.test(name)) audioFormat = 'flac'
 
   let bitrateKbps: number | undefined
   const vbr = /(?<![A-Za-z0-9])V([0-2])(?![A-Za-z0-9])/.exec(name)
@@ -303,6 +319,8 @@ export function parseTitle(rawName: string): ParsedTitle {
     out.title = out.title.replace(/\s+(?:the\s+)?(?:complete|int[eé]grale)(?:\s+(?:series|s[eé]rie|collection))?$/i, '') || out.title
   }
   if (raw.remux) out.remux = true
+  const titleEnd = AFTER_TITLE.exec(rawName)?.index ?? 0
+  if (DISC_IMAGE.test(rawName.slice(titleEnd))) out.discImage = true
   const version = VERSION_FLAGS.find(([, flag]) => raw[flag] === true)?.[0]
   if (version) out.version = version
   if (raw.group) out.group = raw.group

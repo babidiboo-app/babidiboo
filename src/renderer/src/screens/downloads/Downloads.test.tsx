@@ -146,6 +146,17 @@ describe('thumbnail', () => {
     expect(box.compareDocumentPosition(within(li).getByText('Dune')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
+  it('tells an audiobook from the text of the same book', async () => {
+    const book = { title: 'Emma', media: 'book' as const }
+    rows = [
+      row({ id: 1, ...book, target: { kind: 'book', bookId: 'ol:emma', language: 'en' } }),
+      row({ id: 2, ...book, target: { kind: 'book', bookId: 'ol:emma', language: 'en', audio: true } })
+    ]
+    await show()
+    const marked = screen.getAllByText('Emma').map((title) => within(title.closest('li')!).queryByText('Audiobook') !== null)
+    expect(marked).toEqual([false, true])
+  })
+
   it('shows an album cover as a square', async () => {
     rows = [row({ id: 1, title: 'Linkin Park — Meteora', media: 'music', artwork: 'babi-img://music/cover/abc' })]
     await show()

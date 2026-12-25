@@ -16,7 +16,7 @@ export function BookCard({ book, onOpen }: Props) {
     <article className="card movie">
       <span className="cur" />
       <button className="pic" aria-label={t('open', { title: book.title })} onClick={open}>
-        <Poster src={book.coverUrl} width={84} height={126} />
+        <Poster src={book.coverUrl} width={84} height={126} whenSeen />
       </button>
       <div className="mi2">
         <h3>
@@ -32,7 +32,7 @@ export function BookCard({ book, onOpen }: Props) {
         <p className="ov one">{book.authors.join(', ')}</p>
         <div className="btns">
           {book.kind === 'book' ? (
-            <ActionButtons small target={{ kind: 'book', bookId: book.id }} title={book.title} />
+            <ActionButtons small listen target={{ kind: 'book', bookId: book.id }} title={book.title} />
           ) : (
             // A comic or manga may run to a hundred volumes, and a search result does not say: one press must not
             // fetch them all, so both buttons open the page where the volumes are chosen.

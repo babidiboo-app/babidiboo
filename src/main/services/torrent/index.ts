@@ -79,8 +79,8 @@ interface Plan {
   seed: 'seed' | 'off' | 'hiddenCap'
   /** Torrent file indexes being fetched. */
   files: number[]
-  /** itemId → torrent file index. */
-  selection: Record<string, number>
+  /** itemId → torrent file index; for an audiobook, all of its files in order. */
+  selection: Record<string, number | number[]>
 }
 
 const MAX_RESTARTS = 6
@@ -315,12 +315,12 @@ export function createTorrentEngine(deps: ServiceDeps, options: TorrentEngineOpt
       signal
     )
     const { infohash } = first
-    const { matched, missing } = matchFiles(first.files, job.items)
+    const { matched, parts, missing } = matchFiles(first.files, job.items)
     if (missing.length > 0) {
       await callQuietly('remove', { infohash })
       throw missingFailure(missing)
     }
-    const wanted = [...new Set(matched.values())].sort((a, b) => a - b)
+    const wanted = [...new Set([...matched.values(), ...[...parts.values()].flat()])].sort((a, b) => a - b)
     const bytes = first.files.filter((f) => wanted.includes(f.index)).reduce((sum, f) => sum + f.size, 0)
 
     // No await from here to store.begin: two music downloads must not both claim the last room.
@@ -358,7 +358,7 @@ export function createTorrentEngine(deps: ServiceDeps, options: TorrentEngineOpt
     uploadBase.set(infohash, 0)
     // A torrent the helper already had (a retry) may sit in another folder: start it afresh here.
     if (first.alreadyManaged || folder !== job.workDir) await call('remove', { infohash })
-    return { infohash, folder, hidden, seed, files: wanted, selection: Object.fromEntries(matched) }
+    return { infohash, folder, hidden, seed, files: wanted, selection: Object.fromEntries([...matched, ...parts]) }
   }
 
   /** Starts (or resumes) the plan's torrent in the helper. */
@@ -448,12 +448,13 @@ export function createTorrentEngine(deps: ServiceDeps, options: TorrentEngineOpt
   async function complete(job: DownloadJob, plan: Plan): Promise<FetchedFile[]> {
     const detail = await call<TorrentStatus>('status', { infohash: plan.infohash })
     const files = detail.files ?? []
-    const fetched = job.items.map((item): FetchedFile => {
-      const index = plan.selection[String(item.itemId)]
-      const file = files.find((f) => f.index === index)
-      if (!file?.path) throw new MethodFailure('notFoundOnDisk', `The torrent has no file for item ${item.itemId}`)
-      return { itemId: item.itemId, path: file.path }
-    })
+    const fetched = job.items.flatMap((item) =>
+      [plan.selection[String(item.itemId)]].flat().map((index): FetchedFile => {
+        const file = files.find((f) => f.index === index)
+        if (!file?.path) throw new MethodFailure('notFoundOnDisk', `The torrent has no file for item ${item.itemId}`)
+        return { itemId: item.itemId, path: file.path }
+      })
+    )
     store.setPaths(
       plan.infohash,
       files.filter((f) => f.selected && f.path).map((f) => ({ index: f.index, path: f.path }))
@@ -525,7 +526,7 @@ export function createTorrentEngine(deps: ServiceDeps, options: TorrentEngineOpt
             try {
               await mkdir(job.workDir, { recursive: true })
               // librqbit fetches the pieces just ahead of a reader first, so the head comes before the rest.
-              const args: ReadHeadArgs = { infohash, fileIndex: plan.selection[String(job.items[0]!.itemId)]!, bytes: PEEK_BYTES, path: head }
+              const args: ReadHeadArgs = { infohash, fileIndex: [plan.selection[String(job.items[0]!.itemId)]!].flat()[0]!, bytes: PEEK_BYTES, path: head }
               const judged = call('readHead', args, peekSignal).then(() => check(head, peekSignal))
               // A stall, crash or torrent error ends the wait; the torrent finishing early does not skip the look.
               await Promise.race([judged, finished.then(() => new Promise<never>(() => {}))])

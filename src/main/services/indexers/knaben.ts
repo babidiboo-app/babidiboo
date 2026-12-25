@@ -20,7 +20,7 @@ export const KNABEN_ENTRY: CatalogEntry = {
 }
 
 // Top-level Knaben categories.
-const CATEGORY: Record<IndexerQuery['media'], number> = { music: 1000000, tv: 2000000, movie: 3000000, book: 9000000 }
+const CATEGORY: Record<IndexerQuery['media'], number> = { music: 1000000, audiobook: 1003000, tv: 2000000, movie: 3000000, book: 9000000 }
 // One page only, so the page must hold the best-seeded copies: newest first fills it with other
 // shows' latest episodes ("The Bear S01" matches 442 torrents, the season packs are not the newest 50).
 const PAGE_SIZE = 50

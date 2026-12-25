@@ -121,7 +121,10 @@ describe('search', () => {
     series: 'Austens',
     filesize: 326551,
     md5: 'd0695c9c06a54ec12bf559247cf65ea3',
-    dl: '/dl/YDXYjKZPzb'
+    dl: '/dl/YDXYjKZPzb',
+    publisher: 'Mariner',
+    edition: '2nd',
+    identifier: '978-0618002245,b002ria062'
   }
 
   it('reads the copies, leaves out what it cannot fetch, and asks for the language and formats', async () => {
@@ -143,6 +146,9 @@ describe('search', () => {
         series: 'Austens',
         volume: 5,
         year: 2020,
+        publisher: 'Mariner',
+        edition: '2nd',
+        identifiers: ['9780618002245', 'B002RIA062'],
         language: 'en',
         extension: 'epub',
         sizeBytes: 326551,
@@ -167,6 +173,18 @@ describe('search', () => {
     web.assertDone()
     onion.assertDone()
     expect(leases.open).toBe(0)
+  })
+
+  it('does not take one server error for a blocked address: the download still goes there', async () => {
+    const window = fakeWindow([READING, LIMIT])
+    const { service, onion, job } = setup([{ method: 'POST', url: `${WEB}/eapi/book/search`, status: 500, body: '<html>Oops</html>' }], {
+      onion: [{ method: 'POST', url: `${ONION}/eapi/book/search`, body: { success: 1, books: [book] } }],
+      driver: window.driver
+    })
+    expect(await service.search({ text: 'emma' })).toHaveLength(1)
+    onion.assertDone()
+    // The window was opened and the site itself answered (here: its daily limit).
+    await expect(service.fetch(job(), recorder().report, never)).rejects.toMatchObject({ name: 'DailyLimit' })
   })
 })
 

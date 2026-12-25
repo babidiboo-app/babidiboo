@@ -150,6 +150,9 @@ export async function readFileTracks(ffmpeg: Ffmpeg, path: string, signal?: Abor
   return tracks
 }
 
+/** The tracks a copy is checked on. ffmpeg writes the chapters of an mp4 or mov as a data track of its own, which the original may not have. */
+export const withoutData = (tracks: readonly MediaTrack[]): MediaTrack[] => tracks.filter((t) => t.kind !== 'data')
+
 export interface ReplaceFile {
   path: string
   ffmpeg: Ffmpeg
@@ -377,9 +380,10 @@ export function createTrackKeeper(options: TrackKeeperOptions): TrackKeeper {
       before,
       report,
       check: (after) => {
+        const copied = withoutData(after.tracks)
         const whole =
-          after.tracks.length === kept.length &&
-          after.tracks.every((t, i) => t.kind === kept[i]!.kind && t.codec === kept[i]!.codec && (kept[i]!.language === null || t.language === kept[i]!.language))
+          copied.length === kept.length &&
+          copied.every((t, i) => t.kind === kept[i]!.kind && t.codec === kept[i]!.codec && (kept[i]!.language === null || t.language === kept[i]!.language))
         if (!whole) throw new KeepFailure('failed', `The rewritten copy of ${path} does not hold what was kept`)
       },
       replacing: async () => {

@@ -97,17 +97,25 @@ const ROOTS: Record<IndexerQuery['media'], { prefix: string; type: string }> = {
   movie: { prefix: 'Movies', type: 'movie' },
   tv: { prefix: 'TV', type: 'tvsearch' },
   music: { prefix: 'Audio', type: 'music' },
+  audiobook: { prefix: 'Audio/Audiobook', type: 'book' },
   book: { prefix: 'Books', type: 'book' }
 }
 
-export function categoryRoot(cat: string | null): IndexerQuery['media'] | 'other' | 'unrelated' | null {
+export type CategoryRoot = IndexerQuery['media'] | 'other' | 'unrelated' | null
+
+export function categoryRoot(cat: string | null): CategoryRoot {
   if (!cat) return null
   if (cat.startsWith('Movies')) return 'movie'
   if (cat.startsWith('TV')) return 'tv'
+  if (cat.startsWith('Audio/Audiobook')) return 'audiobook'
   if (cat.startsWith('Audio')) return 'music'
   if (cat.startsWith('Books')) return 'book'
   return cat.startsWith('Other') ? 'other' : 'unrelated'
 }
+
+/** Whether a category answers a search: sites file audiobooks as a kind of audio, so a music search takes them too. */
+export const rootServes = (root: CategoryRoot, media: IndexerQuery['media']): boolean =>
+  root === media || (media === 'music' && root === 'audiobook')
 
 /** The query text, with the season/episode tag added when the caller gave numbers but not the tag. */
 export function textWithSeasonTag(query: IndexerQuery): string {
@@ -134,7 +142,7 @@ function queryVars(def: Definition, query: IndexerQuery, base: TemplateVars): Te
   set('Artist', query.artist)
   set('Album', query.album)
   set('Author', query.author)
-  vars['.Categories'] = def.categorymappings.filter((m) => categoryRoot(m.cat) === query.media).map((m) => m.id)
+  vars['.Categories'] = def.categorymappings.filter((m) => rootServes(categoryRoot(m.cat), query.media)).map((m) => m.id)
   return vars
 }
 
@@ -278,7 +286,7 @@ function categoryOf(site: SiteConfig, id: string | null | undefined, media: Inde
   const key = id?.trim()
   if (!key) return null
   const all = site.def.categorymappings.filter((m) => m.id === key)
-  return (all.find((m) => categoryRoot(m.cat) === media) ?? all[0])?.cat ?? null
+  return (all.find((m) => rootServes(categoryRoot(m.cat), media)) ?? all[0])?.cat ?? null
 }
 
 function toCandidate(site: SiteConfig, r: Record<string, string | null>, media: IndexerQuery['media']): Candidate | null {

@@ -38,8 +38,9 @@ export type GrabTarget =
   /**
    * A book on its own, one volume of a series, or the whole series. `language` is the one it is wanted in, asked
    * before every download: a button has none yet (it stands for the book in any language), a search always has one.
+   * `audio` = the book read aloud, asked in the same window; text books on their own only.
    */
-  | { kind: 'book'; bookId: string; language?: BookLanguage }
+  | { kind: 'book'; bookId: string; language?: BookLanguage; audio?: true }
   | { kind: 'bookVolume'; bookId: string; volume: number; language?: BookLanguage }
   | { kind: 'bookSeries'; bookId: string; language?: BookLanguage }
 

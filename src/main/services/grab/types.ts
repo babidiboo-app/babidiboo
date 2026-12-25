@@ -50,8 +50,8 @@ export interface Candidate {
   askFirst: boolean
   /** Video: it passes every hard limit, so Auto may take it (asking first when `askFirst`). */
   ok: boolean
-  /** Video: it would pass every hard limit but lacks a must-have spoken language (`row.missingMust`); Auto leaves it, and may offer it as a closest copy. */
-  wrongLanguage: boolean
+  /** Video: it would pass every hard limit but for these must-have spoken languages; Auto leaves it, and may offer it as a closest copy. Wider than `row.missingMust`, which holds only what the copy is known to lack. */
+  missing: string[]
   /** Video: the score it earned in its ranking (see releases/score.ts); higher is better. */
   score: number
 }

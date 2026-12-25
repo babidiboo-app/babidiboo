@@ -1,7 +1,7 @@
 // Turns Open Library's entries into what a person means by a book: duplicates become one book, and the
 // separate entries of a series' volumes become one series.
 import { fold, sameName } from '@shared/fuzzy'
-import { collectedBase, isLatin, volumeLabel, type VolumeLabel } from './labels'
+import { collectedBase, isLatin, volumeIn, volumeLabel, withoutPart, type VolumeLabel } from './labels'
 import type { Work } from './openLibrary'
 
 export interface Group {
@@ -115,6 +115,19 @@ function seriesGroup(cluster: Cluster): Group {
   return { kind, title, works, volumes, names: [...names.values()].reverse() }
 }
 
+/** Two volumes of one series, or one volume and the whole of it. */
+const apartInSeries = (a: Work, b: Work): boolean => a.position !== b.position && a.series.some((name) => b.series.some((other) => fold(name) === fold(other)))
+
+/** One book under two entries. Editions are often titled after the series ("The Hunger Games" for "Catching Fire"), so theirs count only outside it. */
+function sameBook(work: Work, first: Work, base: string | null): boolean {
+  const own = [work.title, withoutPart(work.title), ...(base === null ? [] : [base])]
+  const firstOwn = [first.title, withoutPart(first.title)]
+  if (own.some((title) => firstOwn.some((other) => sameName(title, other)))) return true
+  if (apartInSeries(work, first)) return false
+  const all = [...own, ...(work.editionTitle ? [work.editionTitle] : [])]
+  return all.some((title) => [...firstOwn, ...(first.editionTitle ? [first.editionTitle] : [])].some((other) => sameName(title, other)))
+}
+
 export function groupWorks(works: readonly Work[]): Group[] {
   const sorted = [...works].sort(byReaders)
   const labels = new Map(sorted.map((work) => [work, labelOf(work)]))
@@ -149,6 +162,15 @@ export function groupWorks(works: readonly Work[]): Group[] {
       shelf.numbered.push({ work, label: volume! })
       continue
     }
+    if (!labels.get(work) && !volume) {
+      const named = series
+        .filter((c) => c.numbered.some((n) => n.work.kind !== 'book') && sharesAuthor(work.authorKeys, c.authorKeys))
+        .flatMap((c) => c.bases.flatMap((name) => volumeIn(name, work.title) ?? []).map((found) => ({ c, found })))[0]
+      if (named) {
+        named.c.numbered.push({ work, label: named.found })
+        continue
+      }
+    }
     const base = collectedBase(work.title)
     const home = series.find(
       (c) =>
@@ -160,13 +182,8 @@ export function groupWorks(works: readonly Work[]): Group[] {
       continue
     }
     const label = labels.get(work)
-    const titles = [work.title, ...(work.editionTitle ? [work.editionTitle] : []), ...(label && work.kind === 'book' ? [label.base] : [])]
-    const twin = books.find(
-      ({ works: [first], authorKeys }) =>
-        first!.kind === work.kind &&
-        titles.some((title) => sameName(title, first!.title) || (first!.editionTitle !== null && sameName(title, first!.editionTitle))) &&
-        sharesAuthor(work.authorKeys, authorKeys)
-    )
+    const own = label && work.kind === 'book' ? label.base : null
+    const twin = books.find(({ works: [first], authorKeys }) => first!.kind === work.kind && sameBook(work, first!, own) && sharesAuthor(work.authorKeys, authorKeys))
     if (twin) twin.works.push(work)
     else books.push({ works: [work], authorKeys: work.authorKeys })
   }

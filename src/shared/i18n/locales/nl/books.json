@@ -1,13 +1,13 @@
 {
   "title": "Boeken",
-  "sub": "Zoek een boek, strip of manga en druk op de pijl om te downloaden, of op de lijst om zelf een versie te kiezen. Open een resultaat voor meer.",
-  "searchLabel": "Zoek een boek, strip of manga",
+  "sub": "Zoek een boek, luisterboek, strip of manga en druk op de pijl om te downloaden, of op de lijst om zelf een versie te kiezen. Open een resultaat voor meer.",
+  "searchLabel": "Zoek een boek, luisterboek, strip of manga",
   "loading": "Zoeken…",
   "empty": "Niets gevonden voor “{{query}}”.",
   "retry": "Opnieuw proberen",
   "stillLooking": "Nog aan het zoeken: er kunnen zo meer boeken verschijnen.",
   "incomplete": "Misschien ontbreken er boeken: een deel van de zoekopdracht gaf geen antwoord.",
-  "start": "Wat wil je lezen? Typ hierboven een titel of een schrijver.",
+  "start": "Wat wil je lezen of luisteren? Typ hierboven een titel of een schrijver.",
   "open": "{{title}} openen",
   "openSeries": "Openen en kiezen wat je wilt downloaden",
   "kind": {
@@ -25,5 +25,13 @@
   "wholeSeriesTip": "Alle delen downloaden",
   "story": "Verhaal",
   "volumes": "Delen",
-  "volume": "Deel {{number}}"
+  "volume": "Deel {{number}}",
+  "editions": {
+    "title": "Edities",
+    "audiobooks": "Luisterboeken",
+    "noLanguage": "Taal niet vermeld",
+    "noFacts": "Meer is er niet over bekend",
+    "more_one": "En nog {{count}} editie.",
+    "more_other": "En nog {{count}} edities."
+  }
 }

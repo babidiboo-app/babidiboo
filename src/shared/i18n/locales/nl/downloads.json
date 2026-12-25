@@ -2,6 +2,7 @@
   "title": "Downloads",
   "sub": "Je lijst met alles wat je hebt aangevraagd.",
   "clearFinished": "Voltooide wissen",
+  "audiobook": "Luisterboek",
   "lists": {
     "title": "Lijsten",
     "line": "{{name}}: {{parts}}",

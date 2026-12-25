@@ -18,6 +18,7 @@ describe('mediaOf', () => {
   it('names the kinds of media the categories cover, in a fixed order', () => {
     expect(mediaOf({ categorymappings: [{ cat: 'Audio/MP3' }, { cat: 'TV/HD' }, { cat: 'Movies' }] })).toEqual(['movie', 'tv', 'music'])
     expect(mediaOf({ categorymappings: [{ cat: 'Books/Comics' }, { cat: 'PC/Games' }] })).toEqual(['book'])
+    expect(mediaOf({ categorymappings: [{ cat: 'Audio/Audiobook' }] })).toEqual(['music'])
     expect(mediaOf({ categorymappings: [{ cat: 'PC/Games' }] })).toEqual([])
     expect(mediaOf(undefined)).toEqual([])
   })

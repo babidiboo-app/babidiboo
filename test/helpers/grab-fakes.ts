@@ -145,6 +145,7 @@ export function episodes(season: number, count: number, aired = count): Episode[
     title: `Episode ${i + 1}`,
     airDate: i < aired ? '2024-01-01' : '2099-01-01',
     aired: i < aired,
+    runtimeMin: null,
     stillUrl: null,
     mark: 'none' as const
   }))
@@ -271,7 +272,7 @@ export function makeHarness(options: { real?: boolean } = {}): Harness {
       score: (release.seeders ?? 0) / 100,
       askFirst: h.askFirst.has(release.title),
       ok: (release.seeders ?? 0) >= 5 && !h.missingMust.has(release.title),
-      wrongLanguage: (release.seeders ?? 0) >= 5 && h.missingMust.has(release.title)
+      missing: (release.seeders ?? 0) >= 5 ? (h.missingMust.get(release.title) ?? []) : []
     }))
     // The best copy Auto may take (a guessed one included), and the best it may take without asking.
     const best = rows.find((r) => r.ok) ?? null
@@ -422,6 +423,9 @@ export function makeHarness(options: { real?: boolean } = {}): Harness {
           const book = h.books.get(id)
           if (!book) throw new Error(`no book ${id}`)
           return book
+        },
+        editions: async () => {
+          throw new Error('unused')
         }
       },
       zlibrary: {
@@ -473,10 +477,14 @@ export function addHistory(
     | { kind: 'movie'; tmdbId: number; release?: string }
     | { kind: 'episode'; tmdbId: number; season: number; episode: number }
     | { kind: 'song'; recordingId: string; albumId: string }
-    | { kind: 'book'; bookId: string; volume: number | null }
+    | { kind: 'book'; bookId: string; volume: number | null; audio?: boolean }
 ): void {
   if (row.kind === 'book') {
-    db.prepare("INSERT INTO history (item_kind, book_id, volume, title, method, dest_path, downloaded_at) VALUES ('book', ?, ?, 't', 'zlibrary', '/x', '2026-01-01T00:00:00Z')").run(row.bookId, row.volume)
+    db.prepare("INSERT INTO history (item_kind, book_id, volume, audio, title, method, dest_path, downloaded_at) VALUES ('book', ?, ?, ?, 't', 'zlibrary', '/x', '2026-01-01T00:00:00Z')").run(
+      row.bookId,
+      row.volume,
+      row.audio ? 1 : 0
+    )
     return
   }
   const base = "INSERT INTO history (item_kind, tmdb_id, season, episode, recording_id, album_id, title, method, dest_path, downloaded_at, release_name) VALUES (?,?,?,?,?,?,?,?,?,?,?)"

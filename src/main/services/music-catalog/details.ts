@@ -7,7 +7,7 @@ import { popularity } from './listenbrainz'
 import { albumMark, songMark, type HistoryIndex } from './marks'
 import { MB, type RG, type Recording, type Release } from './musicbrainz'
 import { coverUrl } from './pictures'
-import { creditName, lucene, norm } from './text'
+import { creditBeforeGuests, creditName, lucene, norm } from './text'
 
 /**
  * The song page. `onPartial` gets the page as soon as the recording itself is known (its own albums,
@@ -83,6 +83,7 @@ function songView(history: HistoryIndex, id: string, r: Recording, artistId: str
     title: r.title,
     kind: versionKind(r, home?.['secondary-types']),
     artist: creditName(r['artist-credit']),
+    mainArtist: creditBeforeGuests(r['artist-credit']),
     artistId,
     lengthMs: r.length ?? null,
     // Earliest date across the studio recordings, not the one opened (a 2010 live take of a 2003 song).
@@ -123,6 +124,7 @@ export async function albumDetails(http: MusicHttp, history: HistoryIndex, id: s
     id,
     title: rg.title,
     artist: creditName(rg['artist-credit']),
+    mainArtist: creditBeforeGuests(rg['artist-credit']),
     artistId: rg['artist-credit']?.[0]?.artist.id ?? '',
     type: rg['primary-type'] ?? '',
     kind: mainAlbumKind(kinds),

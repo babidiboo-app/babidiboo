@@ -1,7 +1,7 @@
 // The picker's catalogue: what Prowlarr's index says about each torrent site, reduced to what a
 // person needs to choose (name, what it carries, language, whether it needs an account).
 import type { CatalogEntry, CredentialField, SiteMedia } from '@shared/types'
-import { categoryRoot } from './cardigann/execute'
+import { categoryRoot, rootServes } from './cardigann/execute'
 import { KNABEN_ENTRY } from './knaben'
 
 /** What the Prowlarr index says about one site. */
@@ -54,8 +54,8 @@ export function credentialFields(settings: { name: string; type: string; label?:
 /** What a site carries, from its category names ("Movies/HD", "TV/Anime", "Audio/Lossless"). */
 export function mediaOf(caps: IndexEntry['caps']): SiteMedia[] {
   const names = [...(caps?.categorymappings ?? []).map((m) => m.cat ?? ''), ...Object.values(caps?.categories ?? {})]
-  const roots = new Set(names.map((cat) => categoryRoot(cat)))
-  return (['movie', 'tv', 'music', 'book'] as const).filter((m) => roots.has(m))
+  const roots = names.map((cat) => categoryRoot(cat))
+  return (['movie', 'tv', 'music', 'book'] as const).filter((m) => roots.some((root) => rootServes(root, m)))
 }
 
 /** True when every address needs I2P or Tor, which this app does not speak. */

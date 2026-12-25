@@ -17,7 +17,7 @@ function spokenList(codes: readonly string[], t: TFunction, language: string): s
 }
 
 /** The window frame every question here shares: `#app` inert, `[data-first]` focused, Escape = `onCancel`, focus given back. */
-function Modal({ id, title, narrow, onCancel, children }: { id: string; title: string; narrow?: boolean; onCancel(): void; children: ReactNode }) {
+export function Modal({ id, title, narrow, onCancel, children }: { id: string; title: string; narrow?: boolean; onCancel(): void; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null)
   const cancel = useRef(onCancel)
   cancel.current = onCancel

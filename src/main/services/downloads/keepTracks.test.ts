@@ -1,7 +1,7 @@
 // The language step of a finished film or episode, as the Downloads tab sees it (SPEC › Downloads tab, Keeping only
 // some languages): the row is not Complete until the person has answered, "Ask me later" comes back by itself, and
 // music never waits. ffmpeg is faked: it describes a file with Japanese and Italian voices.
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -43,20 +43,20 @@ const ffmpeg: RunProcess = async ({ onStderrLine }) => {
 /** The film's own language (Japanese here) with English subtitles. */
 const japanese: LanguageRequest = { audio: [{ lang: 'original', need: 'must' }], playsFirst: 'original', subtitles: ['en'] }
 
-const method: DownloadMethod = {
+const methodWriting = (extension: string): DownloadMethod => ({
   kind: 'torrent',
   async fetch(job) {
     await mkdir(job.workDir, { recursive: true })
     return Promise.all(
       job.items.map(async (item) => {
-        const path = join(job.workDir, `item-${item.itemId}.${item.kind === 'song' ? 'mp3' : 'mkv'}`)
+        const path = join(job.workDir, `item-${item.itemId}.${item.kind === 'song' ? 'mp3' : extension}`)
         await writeFile(path, 'data')
         return { itemId: item.itemId, path }
       })
     )
   },
   discard: async () => undefined
-}
+})
 
 const movie = (): EnqueueRequest => ({
   title: 'Spirited Away (2001)',
@@ -82,7 +82,7 @@ let root: string
 let db: Db
 let emitted: DownloadRow[]
 
-function build(): DownloadsQueue {
+function build(run: RunProcess = ffmpeg, extension = 'mkv'): DownloadsQueue {
   const events = createEventBus()
   events.subscribe((event, payload) => void (event === 'downloads.updated' && emitted.push(payload as DownloadRow)))
   const deps = {
@@ -98,7 +98,7 @@ function build(): DownloadsQueue {
       })
     }
   } as unknown as ServiceDeps
-  const service = createDownloadsService(deps, [method], { naming, parse, networkRetryMs: [], tracks: { run: ffmpeg, ffmpeg: () => 'ffmpeg' } })
+  const service = createDownloadsService(deps, [methodWriting(extension)], { naming, parse, networkRetryMs: [], tracks: { run, ffmpeg: () => 'ffmpeg' } })
   service.start()
   return service
 }
@@ -203,5 +203,67 @@ describe('"Ask me later"', () => {
     await next.settled()
     await vi.waitFor(() => expect(rowOf(next, id).extraLanguages).toMatchObject({ state: 'offer', askAt: null, drops: ['it'] }))
     expect(rowOf(next, id)).toMatchObject({ state: 'done', progress: 0.9 })
+  })
+})
+
+// An mp4 with chapters: ffmpeg writes them into the copy as a data track the original does not show (Sissi, 1955).
+describe('an mp4 whose chapters become a track of the copy', () => {
+  const head = ['  Duration: 00:00:06.02, start: 0.000000, bitrate: 847 kb/s', '  Stream #0:0[0x1](und): Video: h264 (avc1 / 0x31637661), yuv420p, 640x360, 24 fps (default)']
+  const audio = (tag: string) => `  Stream #0:1[0x2](${tag}): Audio: aac (mp4a / 0x6134706D), 48000 Hz, 5.1, fltp, 384 kb/s (default)`
+  const chapters = ['  Stream #0:2[0x3](eng): Data: bin_data (text / 0x74786574)', '    Metadata:', '      handler_name    : SubtitleHandler']
+  const original = [...head, audio('und')]
+  const german: LanguageRequest = { audio: [{ lang: 'de', need: 'must' }], playsFirst: 'de', subtitles: [] }
+  const sissi = (): EnqueueRequest => {
+    const request = movie()
+    return { ...request, title: 'Sissi (1955)', originalLanguage: 'de', languages: german, release: { ...request.release, audioLanguages: ['de'] } as EnqueueRequest['release'] }
+  }
+
+  /** ffmpeg that writes 'copy' as the rewritten file and describes that copy as `copy`; `broken`: the original's frames share timestamps. */
+  const writing =
+    (copy: string[], broken = false): RunProcess =>
+    async ({ args, onStderrLine, onStdoutLine }) => {
+      const isCopy = (await readFile(args[args.indexOf('-i') + 1]!, 'utf8')) === 'copy'
+      if (args.includes('framecrc')) {
+        onStdoutLine?.('#tb 0: 1/1000')
+        for (let i = 0; i < 100; i++) onStdoutLine?.(`0, ${i * 40}, ${broken && !isCopy ? Math.floor(i / 4) * 160 : i * 40}, 40, 100, 0x0`)
+        return 0
+      }
+      if (args.includes('-progress')) {
+        await writeFile(args.at(-1)!, 'copy')
+        return 0
+      }
+      for (const line of isCopy ? copy : original) onStderrLine?.(line)
+      return 1
+    }
+
+  const fileOf = (id: number) => (db.prepare('SELECT dest_path FROM download_items WHERE download_id = ?').get(id) as { dest_path: string }).dest_path
+
+  async function giveClearNames(run: RunProcess) {
+    const svc = build(run, 'mp4')
+    const id = await finishedAndAsking(svc, sissi())
+    const choice = (await svc.tracks(id))!
+    const result = await svc.keepTracks({ id, itemId: choice.itemId, keep: choice.keep, sameForOthers: false })
+    return { svc, id, result }
+  }
+
+  it('gets its clear names once and never asks again', async () => {
+    const { svc, id, result } = await giveClearNames(writing([...head, audio('ger'), '    Metadata:', '      name            : German 5.1', ...chapters]))
+    expect(result).toEqual({ ok: true })
+    expect(rowOf(svc, id)).toMatchObject({ state: 'done', progress: 1, extraLanguages: null })
+    expect(await readFile(fileOf(id), 'utf8')).toBe('copy')
+  })
+
+  it('still refuses a copy that lost its sound, chapters or not', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { svc, id, result } = await giveClearNames(writing([...head, ...chapters]))
+    expect(result).toEqual({ ok: false, reason: 'failed' })
+    expect(rowOf(svc, id).extraLanguages).toMatchObject({ state: 'offer', failure: 'failed' })
+    expect(await readFile(fileOf(id), 'utf8')).toBe('data')
+  })
+
+  it('has its broken picture replaced too', async () => {
+    const svc = build(writing([...original, ...chapters], true), 'mp4')
+    const id = await finishedAndAsking(svc, sissi())
+    expect(await readFile(fileOf(id), 'utf8')).toBe('copy')
   })
 })

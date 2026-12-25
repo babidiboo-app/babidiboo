@@ -1,17 +1,19 @@
 // The catalog behind the Books tab: books and comics from Open Library, manga from AniList, as one list.
 import { AppError } from '@shared/errors'
-import type { BookDetails, BookHit, BookVolume } from '@shared/types'
+import type { BookDetails, BookEditions, BookHit, BookVolume } from '@shared/types'
 import { fold, sameName } from '@shared/fuzzy'
 import type { ServiceDeps } from '../deps'
 import { titleFit } from '../tmdb/rank'
 import type { ZlibraryService } from '../zlibrary/types'
 import { createAniList, type Manga } from './anilist'
+import { withoutAudioWords } from './audio'
+import { listEditions, type CatalogEdition } from './editions'
 import { fillVolumes, groupWorks, isKnockOff, labelOf, sharesAuthor, type Group } from './groups'
-import { createBookPictures, openLibraryCover } from './images'
+import { createBookPictures, largeCover, openLibraryCover } from './images'
 import { collectedBase, isLatin, isStudyGuide } from './labels'
 import { bookMark, downloadedVolumes, loadHistory, type BookHistory } from './marks'
 import { matchBook, volumesOf } from './match'
-import { createOpenLibrary, type Work } from './openLibrary'
+import { createOpenLibrary, EDITIONS_PAGE, usualTitles, type Work } from './openLibrary'
 import type { BookPictures, BooksService } from './types'
 
 const MINUTE = 60_000
@@ -20,10 +22,19 @@ const CACHE_LIMIT = 200
 /** One slow catalog must not hold back the other's answers. */
 const PATIENCE_MS = 20_000
 const HIT_LIMIT = 40
+/** One book may stand under several entries of the catalog: how many are asked for their editions, and in how many pages. */
+const EDITIONS_LIMIT = { entries: 8, pages: 10 }
+/** Search results whose entries are remembered. */
+const SIBLINGS_LIMIT = 500
 /** AniList counts its members, Open Library its readers: this many members weigh one reader. */
 const MEMBERS_PER_READER = 25
 /** An exact title read this many times less than one that starts with the same words loses its lead. */
 const UNREAD = 20
+/** A word that makes up less than this share of an edition's title does not lead to it: "Das Haus an der Düne" for "dune". */
+const EDITION_SHARE = 1 / 3
+/** Amazon's number of a Kindle book. */
+const ASIN = /^B0[0-9A-Z]{8}$/i
+const ISBN = /^(?:97[89]\d{10}|\d{9}[\dX])$/
 /** "MisÃ©rables": a title read in the wrong character set. */
 const GARBLED = /Ã[\u0080-\u00bf]/
 
@@ -36,6 +47,21 @@ interface Card {
   members: Map<string, number | null>
   /** null for a book on its own; empty for a series whose volumes are not known yet. */
   volumes: number[] | null
+  /** A name only an edition carries, often a translation; also among `titles`. */
+  editionTitle: string | null
+  /** The series of novels it is a part of; `number` null = the whole of it. */
+  series: { name: string; number: number | null } | null
+}
+
+interface Ranked {
+  card: Card
+  fit: number
+}
+
+interface Found {
+  ranked: Ranked[]
+  /** false: a catalog did not answer. */
+  complete: boolean
 }
 
 export interface BooksOptions {
@@ -75,7 +101,9 @@ function groupCard(group: Group): Card {
     titles: group.names,
     popularity: group.works.reduce((sum, work) => sum + work.readers, 0),
     members: membersOf(group),
-    volumes: group.volumes && fillVolumes(group.volumes.keys())
+    volumes: group.volumes && fillVolumes(group.volumes.keys()),
+    editionTitle: group.volumes ? null : first.editionTitle,
+    series: group.volumes || !first.series[0] ? null : { name: first.series[0], number: first.position }
   }
 }
 
@@ -87,7 +115,9 @@ function mangaCard(manga: Manga, entries: readonly Group[]): Card {
     titles: manga.titles,
     popularity: manga.popularity / MEMBERS_PER_READER,
     members,
-    volumes: manga.oneBook ? null : fillVolumes([], manga.volumeCount ?? 0)
+    volumes: manga.oneBook ? null : fillVolumes([], manga.volumeCount ?? 0),
+    editionTitle: null,
+    series: null
   }
 }
 
@@ -101,20 +131,66 @@ function isManga(group: Group, manga: Manga): boolean {
 
 /** How well a card fits what was typed, 0 best, 5 not at all; the author's name counts for less than the title. */
 function fitOf(card: Card, query: string): number {
-  const fit = titleFit(query, card.titles)
+  const { editionTitle } = card
+  const own = titleFit(query, card.titles.filter((title) => title !== editionTitle || title === card.hit.title))
+  const small = editionTitle !== null && fold(query).length < fold(editionTitle).length * EDITION_SHARE
+  const fit = Math.min(own, Math.max(small ? 2 : 0, titleFit(query, [editionTitle ?? undefined])))
   if (fit <= 1) return fit
   const [author] = card.hit.authors
   return author === undefined ? fit : Math.min(fit, Math.max(1, titleFit(query, [...card.hit.authors, `${card.hit.title} ${author}`])))
 }
 
-function rank(cards: readonly Card[], query: string): { card: Card; fit: number }[] {
-  const fitted = cards.map((card) => ({ card, fit: fitOf(card, query) }))
+const ARTICLE = /^(?:the|an?|les?|la|l|der|die|das|de|het|een) /
+const bareName = (name: string): string => fold(name).replace(ARTICLE, '')
+
+/** The one book that is the whole of its series: "The Lord of the Rings". */
+function isWhole({ series, titles }: Card): boolean {
+  return series?.number === null && titles.some((title) => sameName(bareName(title), bareName(series.name)))
+}
+
+/** The names of a card's series: its own, and those of the entry that is the whole of it ("Le Seigneur des anneaux"). */
+function seriesNames(card: Card, cards: readonly Card[]): string[] {
+  const { series } = card
+  if (series === null || (series.number === null && !isWhole(card))) return []
+  const key = fold(series.name)
+  const whole = cards.filter((other) => isWhole(other) && fold(other.series!.name) === key)
+  return [series.name, ...whole.flatMap((other) => other.titles)]
+}
+
+/** "lord of the rings", "lord of the rings tolkien": the words are the name of the series, with or without its author. */
+function isNamed(names: readonly string[], authors: readonly string[], query: string): boolean {
+  const author = new Set(authors.flatMap((name) => fold(name).split(' ')))
+  const typed = fold(query)
+  const withoutAuthor = typed
+    .split(' ')
+    .filter((word) => !author.has(word))
+    .join(' ')
+  return names.some((name) => [typed, withoutAuthor].some((words) => words !== '' && sameName(bareName(words), bareName(name))))
+}
+
+function rank(cards: readonly Card[], query: string): Ranked[] {
+  const names = new Map(cards.map((card) => [card, seriesNames(card, cards)]))
+  /** The series that was typed, whole and in volumes: they need not repeat its name ("The Two Towers"). */
+  const volumes = new Set(cards.filter((card) => isNamed(names.get(card)!, card.hit.authors, query)))
+  const fitted = cards.map((card): Ranked => {
+    const fit = fitOf(card, query)
+    return { card, fit: volumes.has(card) ? Math.min(fit, 1) : Math.min(fit, Math.max(2, titleFit(query, names.get(card)!))) }
+  })
   // Leaflets named just "Asterix" must not stand before the albums everyone reads.
   const liked = fitted.reduce((most, { card, fit }) => (fit <= 1 ? Math.max(most, card.popularity) : most), 0)
   for (const entry of fitted) if (entry.fit === 0 && entry.card.popularity * UNREAD < liked) entry.fit = 1
   const ranked = fitted.sort((a, b) => a.fit - b.fit || b.card.popularity - a.card.popularity)
   // Nothing alike: the catalog knows the name under a language the entry does not show.
-  return ranked[0]?.fit === 5 ? ranked : ranked.filter(({ fit }) => fit < 5)
+  if (ranked[0]?.fit === 5) return ranked
+  const found = ranked.filter(({ fit }) => fit < 5)
+  const first = found.findIndex(({ card }) => volumes.has(card))
+  if (first === -1) return found
+  const place = ({ card }: Ranked): number => (titleFit(query, [card.hit.title]) === 0 ? -1 : (card.series!.number ?? 0))
+  // The volumes of the series that was typed stand together, in the order they are read.
+  const together = found
+    .filter(({ card }) => volumes.has(card))
+    .sort((a, b) => place(a) - place(b))
+  return [...found.slice(0, first), ...together, ...found.slice(first).filter(({ card }) => !volumes.has(card))]
 }
 
 /** Title of a volume, when it says more than the series and its number do. */
@@ -128,7 +204,10 @@ export function createBooksService(deps: ServiceDeps, options: BooksOptions): Bo
   const patienceMs = options.patienceMs ?? PATIENCE_MS
   const openLibrary = createOpenLibrary(deps.http)
   const aniList = createAniList(deps.http)
+  const pictures = createBookPictures(deps)
   const cache = new Map<string, { at: number; value: Promise<unknown> }>()
+  /** Catalog entries merged into a search result, by the id of the result. */
+  const siblings = new Map<string, string[]>()
 
   /** Remembered for `ttl`; identical calls at the same time share one request; failures are forgotten. */
   function cached<T>(key: string, ttl: number, ask: () => Promise<T>): Promise<T> {
@@ -200,11 +279,43 @@ export function createBooksService(deps: ServiceDeps, options: BooksOptions): Bo
     }
     return {
       ...card.hit,
+      coverUrl: largeCover(card.hit.coverUrl),
       mark: bookMark(got, card.volumes),
       otherTitles: [...titles.values()],
       description: more.description,
       volumes: card.volumes && volumeList(card.volumes, groups, card.titles, got)
     }
+  }
+
+  const editionsOf = (id: string, page: number): Promise<{ size: number; entries: CatalogEdition[] }> =>
+    cached(`editions/${id}/${page}`, TTL.details, () => openLibrary.editions(id, page * EDITIONS_PAGE))
+
+  /** The entries of the same book as `id`, itself first. A search result knows them; a book opened from elsewhere is looked up. */
+  async function entriesOf(id: string): Promise<string[]> {
+    const known = siblings.get(id)
+    if (known) return [id, ...known.filter((other) => other !== id)]
+    const language = deps.settings.get().language
+    const work = await cached(`work/${id}?${language}`, TTL.details, () => openLibrary.work(id, language))
+    if (!work) throw new AppError('NOT_FOUND', `No such book: ${id}`)
+    const named = await cached(`named/${id}?${language}`, TTL.details, () => openLibrary.seriesEntries([work.title], work.authors.slice(0, 2), false, language)).catch(() => [])
+    const group = groupWorks(named).find((g) => g.volumes === null && g.works.some((entry) => entry.id === id))
+    return [id, ...(group?.works.map((entry) => entry.id).filter((other) => other !== id) ?? [])]
+  }
+
+  async function workEditions(id: string): Promise<BookEditions> {
+    const entries: CatalogEdition[] = []
+    let more = 0
+    let pages = 0
+    for (const entry of (await entriesOf(id)).slice(0, EDITIONS_LIMIT.entries)) {
+      let left = 1
+      for (let page = 0; left > 0 && pages < EDITIONS_LIMIT.pages; page++, pages++) {
+        const answer = await editionsOf(entry, page)
+        entries.push(...answer.entries)
+        left = Math.max(0, answer.size - (page + 1) * EDITIONS_PAGE)
+      }
+      more += left
+    }
+    return { editions: listEditions(entries), more }
   }
 
   async function workDetails(id: string): Promise<BookDetails> {
@@ -228,7 +339,11 @@ export function createBooksService(deps: ServiceDeps, options: BooksOptions): Bo
     // The page is worth showing without them.
     const [description, titles] = await Promise.all([
       cached(`description/${main.id}`, TTL.details, () => openLibrary.description(main.id)).catch(() => null),
-      found.volumes ? [] : cached(`titles/${main.id}`, TTL.details, () => openLibrary.translatedTitles(main.id)).catch(() => [])
+      found.volumes
+        ? []
+        : editionsOf(main.id, 0)
+            .then(({ entries }) => usualTitles(entries))
+            .catch(() => [])
     ])
     const card = groupCard(found)
     return detailsOf({ ...card, hit: { ...card.hit, id: `ol:${id}` } }, [found], loadHistory(deps.db), { titles, description })
@@ -267,48 +382,83 @@ export function createBooksService(deps: ServiceDeps, options: BooksOptions): Bo
     return detailsOf({ ...card, volumes }, groups, loadHistory(deps.db), { titles: [], description: manga.description })
   }
 
+  async function find(query: string): Promise<Found> {
+    const language = deps.settings.get().language
+    const key = fold(query)
+    const [works, mangas] = await Promise.allSettled([
+      inTime('Open Library', cached(`ol?${key}?${language}`, TTL.search, () => openLibrary.search(query, language))),
+      searchAniList(query)
+    ])
+    for (const answer of [works, mangas]) {
+      if (answer.status === 'rejected') console.warn(`[books] search went on without a catalog: ${answer.reason instanceof Error ? answer.reason.message : String(answer.reason)}`)
+    }
+    if (works.status === 'rejected' && mangas.status === 'rejected') throw works.reason
+    const foundWorks = works.status === 'fulfilled' ? works.value : []
+    const foundMangas = mangas.status === 'fulfilled' ? mangas.value : []
+    let ranked = rank(cardsOf(foundWorks, foundMangas, query), query)
+
+    // Neither catalog forgives a typo: ask again, more loosely, when nothing holds the words as typed.
+    if ((ranked[0]?.fit ?? 5) > 2 && works.status === 'fulfilled' && /\p{L}{5}/u.test(query)) {
+      const forgiving = await inTime('Open Library', cached(`ol~${key}?${language}`, TTL.search, () => openLibrary.searchForgiving(query, language))).catch(() => [])
+      const seen = new Set(foundWorks.map((work) => work.id))
+      const allWorks = [...foundWorks, ...forgiving.filter((work) => !seen.has(work.id))]
+      ranked = rank(cardsOf(allWorks, foundMangas, query), query)
+      const meant = ranked[0]
+      if (meant && meant.fit < 5 && meant.card.hit.kind === 'manga' && meant.card.hit.id.startsWith('ol:')) {
+        const more = await searchAniList(meant.card.hit.title).catch(() => [])
+        ranked = rank(cardsOf(allWorks, [...foundMangas, ...more], query), query)
+      }
+    }
+    return { ranked, complete: works.status === 'fulfilled' && mangas.status === 'fulfilled' }
+  }
+
+  /** Open Library knows few Amazon numbers. Z-Library's copies carry them next to the ISBN of the same book, which it does know. */
+  async function findByAsin(asin: string): Promise<Found> {
+    const copies = await inTime('Z-Library', cached(`asin/${asin}`, TTL.search, () => options.zlibrary.search({ text: asin })))
+    const copy = copies.find(({ identifiers }) => identifiers.includes(asin))
+    if (!copy) return { ranked: [], complete: true }
+    const isbn = copy.identifiers.find((code) => ISBN.test(code))
+    const byIsbn = isbn === undefined ? null : await find(isbn)
+    return byIsbn && byIsbn.ranked.length > 0 ? byIsbn : find(`${copy.title} ${copy.author ?? ''}`.trim())
+  }
+
   return {
-    ...createBookPictures(deps),
+    ...pictures,
 
     async search(typed) {
-      const query = typed.trim()
+      const query = withoutAudioWords(typed)
       if (!query) return { hits: [], complete: true }
-      const language = deps.settings.get().language
-      const key = fold(query)
-      const [works, mangas] = await Promise.allSettled([
-        inTime('Open Library', cached(`ol?${key}?${language}`, TTL.search, () => openLibrary.search(query, language))),
-        searchAniList(query)
-      ])
-      for (const answer of [works, mangas]) {
-        if (answer.status === 'rejected') console.warn(`[books] search went on without a catalog: ${answer.reason instanceof Error ? answer.reason.message : String(answer.reason)}`)
+      const page = pictures.page()
+      let answer = await find(query)
+      if (answer.ranked.length === 0 && ASIN.test(query)) {
+        answer = await findByAsin(query.toUpperCase()).catch((error: unknown): Found => {
+          console.warn(`[books] nobody could say which book ${query} is: ${error instanceof Error ? error.message : String(error)}`)
+          return { ranked: [], complete: false }
+        })
       }
-      if (works.status === 'rejected' && mangas.status === 'rejected') throw works.reason
-      const foundWorks = works.status === 'fulfilled' ? works.value : []
-      const foundMangas = mangas.status === 'fulfilled' ? mangas.value : []
-      let ranked = rank(cardsOf(foundWorks, foundMangas, query), query)
-
-      // Neither catalog forgives a typo: ask again, more loosely, when nothing holds the words as typed.
-      if ((ranked[0]?.fit ?? 5) > 2 && works.status === 'fulfilled' && /\p{L}{5}/u.test(query)) {
-        const forgiving = await inTime('Open Library', cached(`ol~${key}?${language}`, TTL.search, () => openLibrary.searchForgiving(query, language))).catch(() => [])
-        const seen = new Set(foundWorks.map((work) => work.id))
-        const allWorks = [...foundWorks, ...forgiving.filter((work) => !seen.has(work.id))]
-        ranked = rank(cardsOf(allWorks, foundMangas, query), query)
-        const meant = ranked[0]
-        if (meant && meant.fit < 5 && meant.card.hit.kind === 'manga' && meant.card.hit.id.startsWith('ol:')) {
-          const more = await searchAniList(meant.card.hit.title).catch(() => [])
-          ranked = rank(cardsOf(allWorks, [...foundMangas, ...more], query), query)
-        }
-      }
-
       const history = loadHistory(deps.db)
+      const cards = answer.ranked.slice(0, HIT_LIMIT).map(({ card }) => card)
+      for (const { hit, members, volumes } of cards) {
+        const id = hit.id.slice(3)
+        if (volumes !== null || !hit.id.startsWith('ol:')) continue
+        siblings.delete(id)
+        siblings.set(id, [...members.keys()].map((member) => member.slice(3)))
+        if (siblings.size > SIBLINGS_LIMIT) siblings.delete(siblings.keys().next().value as string)
+      }
+      pictures.prepare(cards.map(({ hit }) => hit.coverUrl), page)
       return {
-        hits: ranked.slice(0, HIT_LIMIT).map(({ card }) => ({ ...card.hit, mark: bookMark(downloadedVolumes(history, card.members), card.volumes) })),
-        complete: works.status === 'fulfilled' && mangas.status === 'fulfilled'
+        hits: cards.map(({ hit, members, volumes }) => ({ ...hit, mark: bookMark(downloadedVolumes(history, members), volumes) })),
+        complete: answer.complete
       }
     },
 
     details(bookId) {
       return bookId.startsWith('al:') ? mangaDetails(Number(bookId.slice(3))) : workDetails(bookId.slice(3))
+    },
+
+    async editions(bookId) {
+      // Editions of a manga are those of its volumes.
+      return bookId.startsWith('al:') ? { editions: [], more: 0 } : workEditions(bookId.slice(3))
     }
   }
 }

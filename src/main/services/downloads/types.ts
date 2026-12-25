@@ -55,8 +55,12 @@ export interface JobItem {
   fileIndex: number | null
   /** Songs: the album the song is wanted from, so a copy of many albums gives the file from that album's folder. */
   album?: string | null
-  /** Books: what finds the right file in a copy of many. `volume` null = a book on its own; `titles` = every name of the book or series. */
-  book?: { kind: BookKind; volume: number | null; titles: string[]; authors: string[] }
+  /**
+   * Books: what finds the right file in a copy of many. `volume` null = a book on its own; `titles` = every name of the book or series.
+   * `audio` = the book read aloud: all the sound files of the copy, one FetchedFile each, in order. `part` (from 1) = only
+   * that one of them.
+   */
+  book?: { kind: BookKind; volume: number | null; titles: string[]; authors: string[]; audio?: boolean; part?: number }
 }
 
 export interface DownloadJob {
@@ -135,7 +139,7 @@ export function stallWatch(now: () => number): (asking: boolean, started: boolea
   }
 }
 
-/** Where the fetched files ended up, before naming/moving. */
+/** Where the fetched files ended up, before naming/moving. An audiobook's item comes back once per file, in listening order. */
 export interface FetchedFile {
   itemId: number
   path: string
@@ -244,6 +248,11 @@ export interface EnqueueItem {
   authors?: string[]
   series?: string
   bookTitles?: string[]
+  /** The book read aloud. */
+  audio?: true
+  /** Set by the queue once an audiobook turned out to be several files: which of them this item is, from 1, and how many there are. */
+  part?: number
+  parts?: number
 }
 
 /** What grab hands to the queue. */

@@ -2,6 +2,7 @@
   "title": "Downloads",
   "sub": "Dein Questbuch. Hier steht alles, was du dir gewünscht hast.",
   "clearFinished": "Fertige entfernen",
+  "audiobook": "Hörbuch",
   "lists": {
     "title": "Listen",
     "line": "{{name}}: {{parts}}",

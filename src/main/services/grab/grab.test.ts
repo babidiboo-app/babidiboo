@@ -320,13 +320,17 @@ function bear(seasons = [season(1, 8), season(2, 10), season(3, 10, 6)]): void {
 
 describe('episode', () => {
   it('fetches the episode and describes it for naming', async () => {
-    bear()
+    const third = season(3, 10, 6)
+    third.episodes[1]!.runtimeMin = 41
+    third.episodes[9]!.runtimeMin = 90 // not aired
+    bear([season(1, 8), season(2, 10), third])
     h.results = (q) => (q.text === 'The Bear S02E03' ? [raw('The.Bear.S02E03.1080p', 120), raw('The.Bear.S02E04.1080p', 500)] : [])
     const out = await h.grab.auto(ep(2, 3))
     expect(out).toEqual({ status: 'queued', title: 'The Bear — S02E03', downloadIds: [1] })
     expect(h.searches[0]).toEqual({ media: 'tv', text: 'The Bear S02E03', imdbId: 'tt14452776', tmdbId: 5, season: 2, episode: 3 })
     expect(h.rankInputs[0]?.runtimeMinutes).toBe(40)
     expect(h.rankInputs[0]?.seasonEpisodes).toEqual({ 1: 8, 2: 10, 3: 6 })
+    expect(h.rankInputs[0]?.episodeMinutes).toEqual({ 1: {}, 2: {}, 3: { 2: 41 } })
     expect(h.enqueued[0]).toMatchObject({
       title: 'The Bear — S02E03',
       media: 'tv',
@@ -610,6 +614,16 @@ describe('song', () => {
     h.results = (q) => (q.album ? [] : [raw('Linkin Park - Foreword [FLAC]', 30)])
     expect((await h.grab.auto(songT)).status).toBe('queued')
     expect(h.searches.map((s) => s.text)).toEqual(['Linkin Park Meteora', 'Linkin Park Foreword'])
+  })
+
+  it('looks for a song with guests under its main artist, and keeps the full credit on the download', async () => {
+    meteora()
+    h.yt.videos.clear()
+    h.music.songs.set('rec-1', { ...songView('rec-1', 'Foreword', 187_000), artist: 'Linkin Park with Jay-Z', mainArtist: 'Linkin Park' })
+    h.results = (q) => (q.album ? [] : [raw('Linkin Park - Foreword [FLAC]', 30)])
+    expect((await h.grab.auto(songT)).status).toBe('queued')
+    expect(h.searches.map((s) => s.text)).toEqual(['Linkin Park Meteora', 'Linkin Park Foreword'])
+    expect(h.enqueued[0]).toMatchObject({ title: 'Linkin Park with Jay-Z — Foreword', items: [{ artist: 'Linkin Park with Jay-Z' }] })
   })
 
   it('a song found on YouTube Music by its names is queued from that video, with no lookup and no torrent search', async () => {

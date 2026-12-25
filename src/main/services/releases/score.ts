@@ -113,6 +113,7 @@ const PLAYS_FIRST = 0.05
 export interface CopySound {
   /** The spoken languages its name or page states (VOSTFR and friends state the original); null = none. */
   stated: string[] | null
+  /** Its name says several sound tracks without listing them all: it may hold one more than `stated`. */
   multiAudio: boolean
   /** What it most likely speaks when `stated` is null (languageGuess.ts). */
   guess: LanguageGuess[] | null

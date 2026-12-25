@@ -1,7 +1,7 @@
 // Which files of a torrent a grab needs. Grab only knows what it wants (a movie, S01E05, a song
 // title), never the torrent's file list, so the engine matches them once the details are known.
 import { posix } from 'node:path'
-import { BOOK_FORMATS } from '@shared/types'
+import { AUDIOBOOK_FORMATS, BOOK_FORMATS } from '@shared/types'
 import { fold } from '@shared/fuzzy'
 import { holdsTitle, matchBook, volumesOf } from '../books/match'
 import { MethodFailure, type JobItem } from '../downloads/types'
@@ -18,8 +18,10 @@ export interface TorrentFileInfo {
 export type WantedItem = JobItem
 
 export interface Selection {
-  /** itemId → file index. */
+  /** itemId → file index (an audiobook's first one). */
   matched: Map<number, number>
+  /** Audiobooks only: itemId → all the files of the reading, in listening order. */
+  parts: Map<number, number[]>
   missing: WantedItem[]
 }
 
@@ -147,8 +149,29 @@ function pickBook(book: WantedBookFile, pool: readonly TorrentFileInfo[], itemCo
   return bestCopy(readable.map((file) => ({ file, sure: 0 })), book.kind)
 }
 
+const inOrder = new Intl.Collator('en', { numeric: true, sensitivity: 'base' })
+
 /**
- * Matches every wanted item to one file. Items nobody matches come back in `missing`. Songs go
+ * The files of an audiobook, in listening order ("CD 2/01.mp3" after "CD 1/12.mp3"). A copy that holds the reading
+ * in several formats gives the best one; a format with a sliver of the sound is a sample or a jingle, not the book.
+ */
+function audiobookFiles(files: readonly TorrentFileInfo[]): TorrentFileInfo[] {
+  const byFormat = new Map<string, { files: TorrentFileInfo[]; size: number }>()
+  for (const file of files) {
+    const format = extensionOf(file.relativePath)
+    if (!AUDIOBOOK_FORMATS.includes(format) || isSample(baseName(file.relativePath))) continue
+    const of = byFormat.get(format) ?? { files: [], size: 0 }
+    of.files.push(file)
+    of.size += file.size
+    byFormat.set(format, of)
+  }
+  const most = Math.max(0, ...[...byFormat.values()].map((of) => of.size))
+  const best = AUDIOBOOK_FORMATS.map((format) => byFormat.get(format)).find((of) => of && of.size >= most / 10)
+  return (best?.files ?? []).sort((a, b) => inOrder.compare(a.relativePath, b.relativePath))
+}
+
+/**
+ * Matches every wanted item to one file, an audiobook to all of its own. Items nobody matches come back in `missing`. Songs go
  * twice: first by title as written, then, for those still without a file, give or take a
  * spelling slip ("Numb" in "13 - Nubm.mp3"), so a slip never takes a file another song names exactly.
  */
@@ -158,6 +181,7 @@ export function matchFiles(
   parse: (raw: string) => ParsedTitle = parseTitle
 ): Selection {
   const matched = new Map<number, number>()
+  const parts = new Map<number, number[]>()
   const taken = new Set<number>()
   const byIndex = new Map(files.map((f) => [f.index, f]))
   // The volumes of one series read the same files: once is enough for a hundred of them.
@@ -169,7 +193,16 @@ export function matchFiles(
     return known
   }
 
+  const takeAudiobook = (item: WantedItem, part: number | undefined): void => {
+    const all = audiobookFiles(files)
+    const found = part === undefined ? all : all.slice(part - 1, part)
+    if (found.length === 0) return
+    matched.set(item.itemId, found[0]!.index)
+    parts.set(item.itemId, found.map((f) => f.index))
+  }
+
   const take = (item: WantedItem, loose: boolean): void => {
+    if (item.book?.audio) return takeAudiobook(item, item.book.part)
     const known = item.fileIndex === null ? undefined : byIndex.get(item.fileIndex)
     const pool = files.filter((f) => !taken.has(f.index))
     const found =
@@ -185,7 +218,7 @@ export function matchFiles(
   }
   for (const item of items) take(item, false)
   for (const item of items) if (item.kind === 'song' && !matched.has(item.itemId)) take(item, true)
-  return { matched, missing: items.filter((item) => !matched.has(item.itemId)) }
+  return { matched, parts, missing: items.filter((item) => !matched.has(item.itemId)) }
 }
 
 /** How well a file name reads as the song title: 3 the name itself, 2 inside it, 1 with a spelling slip (loose only), 0 not at all. */

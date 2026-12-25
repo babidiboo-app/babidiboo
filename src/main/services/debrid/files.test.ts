@@ -34,20 +34,20 @@ const pack = [
 describe('assignFiles', () => {
   it('uses the index an item carries', () => {
     const got = assignFiles([item(10, 1), item(11, 0)], season)
-    expect(got.get(10)?.path).toBe('S03/E02.mkv')
-    expect(got.get(11)?.path).toBe('S03/E01.mkv')
+    expect(got.get(10)?.[0]?.path).toBe('S03/E02.mkv')
+    expect(got.get(11)?.[0]?.path).toBe('S03/E01.mkv')
   })
 
   it('never gives a song another song of a many-file copy just because it is the biggest', () => {
     const numb: JobItem = { itemId: 1, kind: 'song', title: 'Nubm', season: null, episode: null, fileIndex: null }
     const discography = [file(0, 'LP - Discography/Meteora/12 - Breaking the Habit.mp3', 9), file(1, 'LP - Discography/Hybrid Theory/08 - In the End.mp3', 8)]
     expect(() => assignFiles([numb], discography)).toThrow(MethodFailure)
-    expect(assignFiles([numb], [file(0, 'track01.mp3', 9), file(1, 'cover.jpg', 1)]).get(1)?.path).toBe('track01.mp3')
+    expect(assignFiles([numb], [file(0, 'track01.mp3', 9), file(1, 'cover.jpg', 1)]).get(1)?.[0]?.path).toBe('track01.mp3')
   })
 
   it('falls back to any non-sample file for a lone movie when nothing looks like media', () => {
     const movie: JobItem = { itemId: 1, kind: 'movie', title: 'Test', season: null, episode: null, fileIndex: null }
-    expect(assignFiles([movie], [file(0, 'a.bin', 10), file(1, 'b.bin', 30)]).get(1)?.path).toBe('b.bin')
+    expect(assignFiles([movie], [file(0, 'a.bin', 10), file(1, 'b.bin', 30)]).get(1)?.[0]?.path).toBe('b.bin')
   })
 
   it('never gives a book the biggest file when no file is that volume', () => {
@@ -67,18 +67,18 @@ describe('assignFiles', () => {
   it('takes the one episode that was asked for from a season pack, not the biggest file', () => {
     const got = assignFiles([episode(1, 2, 2)], pack)
     expect([...got]).toHaveLength(1)
-    expect(got.get(1)?.path).toBe('Show.S02.1080p.WEB-DL/Show.S02E02.1080p.WEB-DL.mkv')
+    expect(got.get(1)?.[0]?.path).toBe('Show.S02.1080p.WEB-DL/Show.S02E02.1080p.WEB-DL.mkv')
   })
 
   it('takes each wanted episode of one pack, and nothing else', () => {
     const got = assignFiles([episode(1, 2, 1), episode(2, 2, 3), episode(3, 2, 4)], pack)
-    expect([...got.values()].map((f) => f.index).sort()).toEqual([0, 2, 3])
-    expect(got.get(2)?.index).toBe(2)
+    expect([...got.values()].flat().map((f) => f.index).sort()).toEqual([0, 2, 3])
+    expect(got.get(2)?.[0]?.index).toBe(2)
   })
 
   it('never takes a sample, an extra or a file of another season', () => {
     const other = [...pack, file(6, 'Show.S01E02.mkv', 9000)]
-    expect(assignFiles([episode(1, 2, 2)], other).get(1)?.index).toBe(1)
+    expect(assignFiles([episode(1, 2, 2)], other).get(1)?.[0]?.index).toBe(1)
   })
 
   it('fails with noSource naming the one missing episode, and only that one', () => {
@@ -105,6 +105,12 @@ describe('assignFiles', () => {
     } catch (error) {
       expect((error as MethodFailure).code).toBe('noSource')
     }
+  })
+
+  it('gives an audiobook all its files, in listening order', () => {
+    const audiobook: JobItem = { ...item(1, null), kind: 'book', title: 'Dune', book: { kind: 'book', volume: null, titles: ['Dune'], authors: ['Frank Herbert'], audio: true } }
+    const got = assignFiles([audiobook], [file(0, 'Dune/10.mp3', 900), file(1, 'Dune/cover.jpg', 5), file(2, 'Dune/2.mp3', 1000)])
+    expect(got.get(1)?.map((f) => f.path)).toEqual(['Dune/2.mp3', 'Dune/10.mp3'])
   })
 
   it('fails with noSource when the torrent is empty', () => {

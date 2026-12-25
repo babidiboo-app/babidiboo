@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPoliteClient, type HttpRequest } from '../../http/polite'
 import { createBookPictures } from './images'
 
@@ -12,13 +12,19 @@ describe('createBookPictures', () => {
   beforeEach(async () => {
     userData = await mkdtemp(join(tmpdir(), 'babi-books-'))
   })
-  afterEach(() => rm(userData, { recursive: true, force: true }))
+  afterEach(() => {
+    vi.restoreAllMocks()
+    return rm(userData, { recursive: true, force: true })
+  })
 
   function build() {
     const asked: string[] = []
     const gate = Promise.withResolvers<void>()
     const transport = async (request: HttpRequest) => {
-      asked.push(/(\d+)-L/.exec(request.url)![1]!)
+      const number = /(\d+)-L/.exec(request.url)?.[1]
+      // AniList's covers wait in another line: they are answered at once.
+      if (number === undefined) return { status: 200, headers: {}, body: JPEG }
+      asked.push(number)
       await gate.promise
       request.signal?.throwIfAborted()
       return { status: 200, headers: {}, body: JPEG }
@@ -31,8 +37,9 @@ describe('createBookPictures', () => {
   it('drops the covers of a left page, so the opened book does not wait behind them', async () => {
     const { pictures, asked, answer } = build()
     pictures.openPage('search dune')
-    const left = Promise.allSettled(['ol/1', 'ol/2', 'ol/3'].map((path) => pictures.image(path)))
+    const first = pictures.image('ol/1')
     await expect.poll(() => asked).toEqual(['1'])
+    const left = Promise.allSettled([first, ...['ol/2', 'ol/3'].map((path) => pictures.image(path))])
 
     pictures.openPage('ol:OL1W')
     const cover = pictures.image('ol/9')
@@ -45,11 +52,28 @@ describe('createBookPictures', () => {
     expect((await pictures.image('ol/2'))?.status).toBe(200)
   })
 
+  it('asks for the covers just scrolled to before those that went by', async () => {
+    const { pictures, asked, answer } = build()
+    pictures.openPage('search dune')
+    const first = pictures.image('ol/1')
+    await expect.poll(() => asked).toEqual(['1'])
+    const above = [first, ...['ol/2', 'ol/3'].map((path) => pictures.image(path))]
+    const later = performance.now() + 1000
+    vi.spyOn(performance, 'now').mockReturnValue(later)
+    const below = ['ol/8', 'ol/9'].map((path) => pictures.image(path))
+    // By the time this one is asked, answered and kept, the two above have left the disk and stand in line.
+    await pictures.image('al/bx1.jpg')
+    answer()
+    await Promise.all([...above, ...below])
+    expect([asked[0], asked.slice(1, 3).sort(), asked.slice(3).sort()]).toEqual(['1', ['8', '9'], ['2', '3']])
+  })
+
   it('keeps the covers of a page that refreshes itself', async () => {
     const { pictures, asked, answer } = build()
     pictures.openPage('search dune')
-    const covers = Promise.all(['ol/1', 'ol/2'].map((path) => pictures.image(path)))
+    const first = pictures.image('ol/1')
     await expect.poll(() => asked).toEqual(['1'])
+    const covers = Promise.all([first, pictures.image('ol/2')])
     pictures.openPage('search dune')
     answer()
     expect((await covers).map((cover) => cover?.status)).toEqual([200, 200])

@@ -8,9 +8,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/babidiboo-app/babidiboo/releases/download/v0.1.39/babidiboo-0.1.39-setup.exe"><img src="docs/images/get-windows.png" alt="Download for Windows" width="240"></a>
-  <a href="https://github.com/babidiboo-app/babidiboo/releases/download/v0.1.39/babidiboo-0.1.39-arm64-mac.dmg"><img src="docs/images/get-mac-apple.png" alt="Download for Macs with an Apple chip" width="240"></a>
-  <a href="https://github.com/babidiboo-app/babidiboo/releases/download/v0.1.39/babidiboo-0.1.39-x64-mac.dmg"><img src="docs/images/get-mac-intel.png" alt="Download for Macs with an Intel chip" width="240"></a>
+  <a href="https://github.com/babidiboo-app/babidiboo/releases/download/v0.1.41/babidiboo-0.1.41-setup.exe"><img src="docs/images/get-windows.png" alt="Download for Windows" width="240"></a>
+  <a href="https://github.com/babidiboo-app/babidiboo/releases/download/v0.1.41/babidiboo-0.1.41-arm64-mac.dmg"><img src="docs/images/get-mac-apple.png" alt="Download for Macs with an Apple chip" width="240"></a>
+  <a href="https://github.com/babidiboo-app/babidiboo/releases/download/v0.1.41/babidiboo-0.1.41-x64-mac.dmg"><img src="docs/images/get-mac-intel.png" alt="Download for Macs with an Intel chip" width="240"></a>
 </p>
 
 <p align="center">
@@ -90,10 +90,10 @@ The first time you open it, your computer will warn you that it does not know ba
 ### On Linux
 
 <p>
-  <a href="https://github.com/babidiboo-app/babidiboo/releases/download/v0.1.39/babidiboo-0.1.39-amd64.deb"><img src="docs/images/get-linux-deb.png" alt="Download the .deb file for Ubuntu, Debian and Mint" width="205"></a>
-  <a href="https://github.com/babidiboo-app/babidiboo/releases/download/v0.1.39/babidiboo-0.1.39-x86_64.rpm"><img src="docs/images/get-linux-rpm.png" alt="Download the .rpm file for Fedora and openSUSE" width="205"></a>
-  <a href="https://github.com/babidiboo-app/babidiboo/releases/download/v0.1.39/babidiboo-0.1.39-x64.pacman"><img src="docs/images/get-linux-arch.png" alt="Download the .pacman file for Arch and Manjaro" width="205"></a>
-  <a href="https://github.com/babidiboo-app/babidiboo/releases/download/v0.1.39/babidiboo-0.1.39-x86_64.AppImage"><img src="docs/images/get-linux-appimage.png" alt="Download the AppImage for any other Linux" width="205"></a>
+  <a href="https://github.com/babidiboo-app/babidiboo/releases/download/v0.1.41/babidiboo-0.1.41-amd64.deb"><img src="docs/images/get-linux-deb.png" alt="Download the .deb file for Ubuntu, Debian and Mint" width="205"></a>
+  <a href="https://github.com/babidiboo-app/babidiboo/releases/download/v0.1.41/babidiboo-0.1.41-x86_64.rpm"><img src="docs/images/get-linux-rpm.png" alt="Download the .rpm file for Fedora and openSUSE" width="205"></a>
+  <a href="https://github.com/babidiboo-app/babidiboo/releases/download/v0.1.41/babidiboo-0.1.41-x64.pacman"><img src="docs/images/get-linux-arch.png" alt="Download the .pacman file for Arch and Manjaro" width="205"></a>
+  <a href="https://github.com/babidiboo-app/babidiboo/releases/download/v0.1.41/babidiboo-0.1.41-x86_64.AppImage"><img src="docs/images/get-linux-appimage.png" alt="Download the AppImage for any other Linux" width="205"></a>
 </p>
 
 ## Questions

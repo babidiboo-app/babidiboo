@@ -23,6 +23,12 @@ describe('covers', () => {
     expect(covers({ kind: 'song', recordingId: 'r', albumId: 'a' }, { kind: 'song', recordingId: 'r', albumId: 'b' })).toBe(true)
     expect(covers({ kind: 'song', recordingId: 'r', albumId: 'a' }, { kind: 'song', recordingId: 'x', albumId: 'a' })).toBe(false)
   })
+  it('a book to read and the same book to listen to are two downloads', () => {
+    const text: GrabTarget = { kind: 'book', bookId: 'ol:1', language: 'en' }
+    const audio: GrabTarget = { ...text, audio: true }
+    expect(targetKey(text)).not.toBe(targetKey(audio))
+    expect([covers(text, audio), covers(audio, text), covers(audio, audio)]).toEqual([false, false, true])
+  })
   it('keys never collide across kinds', () => {
     expect(new Set([show, season, episode, { kind: 'movie', tmdbId: 10 } as GrabTarget].map(targetKey)).size).toBe(4)
   })

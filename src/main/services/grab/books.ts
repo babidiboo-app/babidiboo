@@ -1,15 +1,17 @@
 // Books, comics and manga: Z-Library and the torrent sites are asked at the same time and every copy found is
 // ranked in one list (SPEC › Books — where it comes from). A series is a list of volumes; the whole series is looked
-// for as packs first, then volume by volume.
+// for as packs first, then volume by volume. An audiobook comes from the torrent sites alone: Z-Library has text only.
 import { AppError } from '@shared/errors'
 import { BOOK_FORMATS, type BookDetails, type BookLanguage, type GrabTarget, type ReleaseRow } from '@shared/types'
+import { matchAudiobook, type AudiobookMatch } from '../books/audio'
 import { matchBook } from '../books/match'
 import type { BookMatch, WantedBook } from '../books/types'
 import type { ChosenRelease, EnqueueItem, EnqueueRequest } from '../downloads/types'
 import type { RawRelease } from '../indexers'
 import { MIN_SEEDERS, trustOf, TRUST_PIPS } from '../releases'
 import type { ZlibraryCopy } from '../zlibrary/types'
-import { chosenTorrent, mergeReleases, releaseKey, SEARCH_BUDGET_MS, searchGroup, type Gather } from './search'
+import { groupEditions, groupReadings, type CopyEdition } from './bookEditions'
+import { chosenTorrent, mergeReleases, newGather, releaseKey, SEARCH_BUDGET_MS, searchGroup, type Gather, type Looked } from './search'
 import type { AutoResult, Candidate, Kit, Ranking } from './types'
 
 /** How the windows name Z-Library among the sites asked. */
@@ -31,6 +33,8 @@ export interface BookCtx {
   target: BookTarget
   title: string
   language: BookLanguage
+  /** The book read aloud is wanted, not its text. */
+  audio: boolean
   book: BookDetails
   /** What a copy must be. */
   wanted: WantedBook
@@ -55,20 +59,22 @@ function bookItem(book: BookDetails, volume: number | null): EnqueueItem {
 /** `volumes`: for a series, the ones to fetch. */
 export function bookCtx(kit: Kit, target: BookTarget, book: BookDetails, volumes: readonly number[] = []): BookCtx {
   const volume = target.kind === 'bookVolume' ? target.volume : null
+  const audio = target.kind === 'book' && target.audio === true
   if (volume !== null && !book.volumes?.some((v) => v.number === volume)) throw new AppError('NOT_FOUND', `${book.title} has no volume ${volume}`)
   return {
     target,
     title: volume === null ? book.title : `${book.title} — Vol. ${volume}`,
     // The screens ask for the language before every search; a target without one comes from a button.
     language: target.language ?? 'en',
+    audio,
     book,
     wanted: { kind: book.kind, titles: [book.title, ...book.otherTitles], authors: book.authors, volume: target.kind === 'bookSeries' ? 'all' : volume },
-    items: target.kind === 'bookSeries' ? volumes.map((v) => bookItem(book, v)) : [bookItem(book, volume)],
+    items: target.kind === 'bookSeries' ? volumes.map((v) => bookItem(book, v)) : [{ ...bookItem(book, volume), ...(audio ? { audio } : {}) }],
     downloadedNames: kit.services.downloads.downloadedNames()
   }
 }
 
-function roundsFor({ book, wanted }: BookCtx): Round[] {
+function roundsFor({ audio, book, wanted }: BookCtx): Round[] {
   const { title } = book
   const others = book.otherTitles.filter((t) => t.toLowerCase() !== title.toLowerCase()).slice(0, OTHER_NAMES)
   // A torrent site finds packs and volumes alike by the series' name alone.
@@ -81,7 +87,7 @@ function roundsFor({ book, wanted }: BookCtx): Round[] {
   const family = book.authors[0]?.split(/\s+/).at(-1)
   const short = title.split(':')[0]!.trim()
   const texts = [...new Set([family ? `${short} ${family}` : short, short, ...others])]
-  return texts.map((t) => ({ zlibrary: t, torrent: t }))
+  return texts.map((t) => ({ zlibrary: audio ? null : t, torrent: t }))
 }
 
 /** One Z-Library search, kept in `gather` so the same question is never asked twice. False when the site did not answer. */
@@ -89,8 +95,8 @@ async function askZlibrary(kit: Kit, ctx: BookCtx, text: string, gather: Gather,
   gather.sites.set(ZLIBRARY, 'searching')
   gather.onChange?.()
   try {
-    const copies = await kit.services.zlibrary.search({ text, language: ctx.language, extensions: BOOK_FORMATS[ctx.book.kind] }, signal)
-    gather.zlibrary.set(text, copies)
+    const known = (await gather.looked)?.answers.get(text)
+    gather.zlibrary.set(text, known ?? (await kit.services.zlibrary.search({ text, language: ctx.language, extensions: BOOK_FORMATS[ctx.book.kind] }, signal)))
     return true
   } catch (error) {
     console.info(`[grab] Z-Library "${text}": ${String(error)}`)
@@ -120,8 +126,16 @@ interface BookCandidate extends Candidate {
   match: BookMatch
 }
 
-function candidate(ctx: BookCtx, gather: Gather, newId: () => string, key: string, match: BookMatch, copy: Pick<ReleaseRow, 'source' | 'sizeBytes' | 'rawName' | 'site' | 'trust' | 'trustPips'>, request: Pick<EnqueueRequest, 'method' | 'release'>, facts: { format: string | null; language: BookLanguage | null; ok: boolean }, raw: RawRelease | null): BookCandidate | null {
-  const rank = formatRank(ctx.book.kind, facts.format)
+/** `rank`: 0 = the form wanted most (a format, or for an audiobook the whole text read); null = nothing the app fetches. */
+interface CopyFacts {
+  format: string | null
+  rank: number | null
+  language: BookLanguage | null
+  ok: boolean
+}
+
+function candidate(ctx: BookCtx, gather: Gather, newId: () => string, key: string, match: BookMatch, copy: Pick<ReleaseRow, 'source' | 'sizeBytes' | 'rawName' | 'site' | 'trust' | 'trustPips'>, request: Pick<EnqueueRequest, 'method' | 'release'>, facts: CopyFacts, raw: RawRelease | null): BookCandidate | null {
+  const { rank } = facts
   // Neither another language nor a file the app does not fetch is what was asked for.
   if (rank === null || (facts.language !== null && facts.language !== ctx.language)) return null
   const id = gather.ids.get(key) ?? newId()
@@ -132,7 +146,7 @@ function candidate(ctx: BookCtx, gather: Gather, newId: () => string, key: strin
     raw,
     askFirst: false,
     ok,
-    wrongLanguage: false,
+    missing: [],
     score: (ok ? 100 : 0) - rank * 10 + match.sureness,
     row: {
       ...copy,
@@ -173,14 +187,26 @@ function zlibraryCandidate(kit: Kit, ctx: BookCtx, gather: Gather, c: ZlibraryCo
     { source: 'zlibrary', sizeBytes, rawName: title, site: ZLIBRARY, trust: null, trustPips: 0 },
     { method: 'zlibrary', release },
     // The site states a language for nearly every book: one it leaves out may be any.
-    { format: extension, language: c.language, ok: c.language !== null },
+    { format: extension, rank: formatRank(ctx.book.kind, extension), language: c.language, ok: c.language !== null },
     null
   )
 }
 
+/** What a torrent's name says of the book wanted, with how good its form is; null = not this book. */
+function matchTorrent(ctx: BookCtx, name: string): { match: BookMatch; rank: number | null } | null {
+  if (ctx.audio) {
+    const match = matchAudiobook(name, ctx.wanted)
+    // A sound file plays whatever its format: the whole text read comes before a shortened or acted one.
+    return match && { match, rank: match.form ? 1 : 0 }
+  }
+  const match = matchBook({ name }, ctx.wanted)
+  return match && { match, rank: formatRank(ctx.book.kind, match.parsed.format) }
+}
+
 function torrentCandidate(kit: Kit, ctx: BookCtx, gather: Gather, raw: RawRelease): BookCandidate | null {
-  const match = matchBook({ name: raw.title }, ctx.wanted)
-  if (!match) return null
+  const matched = matchTorrent(ctx, raw.title)
+  if (!matched) return null
+  const { match, rank } = matched
   const { format, language } = match.parsed
   const trust = trustOf(raw.seeders)
   return candidate(
@@ -192,7 +218,7 @@ function torrentCandidate(kit: Kit, ctx: BookCtx, gather: Gather, raw: RawReleas
     { source: 'torrent', sizeBytes: raw.sizeBytes, rawName: raw.title, site: raw.site, trust, trustPips: TRUST_PIPS[trust] },
     { method: kit.settings().downloadMethod, release: chosenTorrent(raw) },
     // A name that states no language is English.
-    { format, language, ok: (raw.seeders ?? 0) >= MIN_SEEDERS && (language ?? 'en') === ctx.language },
+    { format, rank, language, ok: (raw.seeders ?? 0) >= MIN_SEEDERS && (language ?? 'en') === ctx.language },
     raw
   )
 }
@@ -207,19 +233,81 @@ function byBest(a: BookCandidate, b: BookCandidate): number {
   )
 }
 
+/** The editions Auto could take a copy of, the one with the best copy first. */
+function editionsIn(kit: Kit, ctx: BookCtx, gather: Gather): CopyEdition[] {
+  if (ctx.audio) return readingsIn(kit, ctx, gather)
+  const usable = zlibraryCopies(gather).flatMap((copy) => {
+    const found = zlibraryCandidate(kit, ctx, gather, copy)
+    return found?.ok ? [{ copy, found }] : []
+  })
+  return groupEditions(usable.sort((a, b) => byBest(a.found, b.found)).map(({ copy }) => copy))
+}
+
+function readingsIn(kit: Kit, ctx: BookCtx, gather: Gather): CopyEdition[] {
+  const usable = gather.pool.flatMap((raw) => {
+    const found = torrentCandidate(kit, ctx, gather, raw)
+    const match: AudiobookMatch | null = matchAudiobook(raw.title, ctx.wanted)
+    return found?.ok && match ? [{ key: releaseKey(raw), match, found }] : []
+  })
+  return groupReadings(usable.sort((a, b) => byBest(a.found, b.found)))
+}
+
+/** The editions, with what the sites answered for the Auto that follows. */
+export interface EditionsLook extends Looked {
+  editions: CopyEdition[]
+}
+
+/**
+ * What can be had of one book or one volume, by edition: from Z-Library alone, since a torrent does not say which it
+ * is. An audiobook's readings come from the torrent sites.
+ */
+export async function lookForEditions(kit: Kit, ctx: BookCtx): Promise<EditionsLook> {
+  const gather = newGather()
+  if (ctx.audio) {
+    await search(kit, ctx, gather, undefined, () => readingsIn(kit, ctx, gather).length > 0)
+    return { answers: gather.zlibrary, pool: gather.pool, editions: readingsIn(kit, ctx, gather) }
+  }
+  const signal = AbortSignal.timeout(SEARCH_BUDGET_MS)
+  for (const { zlibrary } of roundsFor(ctx)) {
+    if (zlibrary === null || gather.zlibrary.has(zlibrary)) continue
+    if (!(await askZlibrary(kit, ctx, zlibrary, gather, signal))) break
+    const editions = editionsIn(kit, ctx, gather)
+    if (editions.length > 0) return { answers: gather.zlibrary, pool: [], editions }
+  }
+  return { answers: gather.zlibrary, pool: [], editions: [] }
+}
+
+/**
+ * The copies tried after `taken`, best first. Every Z-Library copy hits the same daily limit, so the best torrent takes
+ * the last place when it would otherwise be left out.
+ */
+function nextCopies(usable: BookCandidate[], taken: BookCandidate): ChosenRelease[] {
+  const others = usable.filter((o) => o !== taken)
+  const next = others.slice(0, FALLBACKS)
+  const torrent = others.find((o) => o.raw !== null)
+  if (torrent && !next.some((o) => o.raw !== null)) next[next.length - 1] = torrent
+  return next.map((o) => o.request.release)
+}
+
 /** Ranks everything gathered so far for `ctx`, each usable copy carrying the next ones as fallbacks. */
 function rankBooks(kit: Kit, ctx: BookCtx, gather: Gather): BookCandidate[] {
-  const all = [
-    ...zlibraryCopies(gather).map((c) => zlibraryCandidate(kit, ctx, gather, c)),
-    ...gather.pool.map((raw) => torrentCandidate(kit, ctx, gather, raw))
-  ]
+  const { edition } = gather
+  let copies = zlibraryCopies(gather)
+  let torrents = gather.pool
+  if (edition !== undefined) {
+    const chosen = new Set(editionsIn(kit, ctx, gather).find((e) => e.ids.includes(edition))?.ids)
+    copies = copies.filter((c) => chosen.has(c.id))
+    // The torrent of a text does not say which edition it is: none is ever among the chosen.
+    torrents = torrents.filter((raw) => chosen.has(releaseKey(raw)))
+  }
+  const all = [...copies.map((c) => zlibraryCandidate(kit, ctx, gather, c)), ...torrents.map((raw) => torrentCandidate(kit, ctx, gather, raw))]
     .filter((c) => c !== null)
     .sort(byBest)
   if (ctx.wanted.volume === 'all') return all
   const usable = all.filter((c) => c.ok)
   return all.map((c, i) => {
-    const fallbacks = usable.filter((o) => o !== c).slice(0, FALLBACKS)
-    return { ...c, row: { ...c.row, best: i === 0 && c.ok }, request: fallbacks.length > 0 ? { ...c.request, fallbacks: fallbacks.map((o) => o.request.release) } : c.request }
+    const fallbacks = nextCopies(usable, c)
+    return { ...c, row: { ...c.row, best: i === 0 && c.ok }, request: fallbacks.length > 0 ? { ...c.request, fallbacks } : c.request }
   })
 }
 
@@ -231,17 +319,21 @@ const toRanking = (candidates: Candidate[]): Ranking => {
 /** Asks both sources round by round until `enough`, keeping everything in `gather`. With `only`, that one site alone. */
 async function search(kit: Kit, ctx: BookCtx, gather: Gather, only: string | undefined, enough: () => boolean): Promise<void> {
   if (gather.settled) return
+  if (ctx.audio && only === undefined && gather.looked) {
+    gather.pool = mergeReleases(gather.pool, (await gather.looked).pool)
+    if (enough()) return
+  }
   const deadlineAt = kit.now() + SEARCH_BUDGET_MS
   const signal = AbortSignal.timeout(SEARCH_BUDGET_MS)
   const author = ctx.book.authors[0]
   for (const { zlibrary, torrent } of roundsFor(ctx)) {
     const [found] = await Promise.all([
-      torrent === null
+      torrent === null || (gather.edition !== undefined && !ctx.audio)
         ? []
-        : searchGroup(kit, [{ media: 'book', text: torrent, ...(author ? { author } : {}), ...(ctx.book.kind === 'manga' ? { content: ['anime' as const] } : {}) }], {
+        : searchGroup(kit, [{ media: ctx.audio ? 'audiobook' : 'book', text: torrent, ...(author ? { author } : {}), ...(ctx.book.kind === 'manga' ? { content: ['anime' as const] } : {}) }], {
             deadlineAt,
             gather,
-            accept: (title) => matchBook({ name: title }, ctx.wanted) !== null,
+            accept: (title) => matchTorrent(ctx, title) !== null,
             ...(only === undefined ? {} : { only })
           }),
       zlibrary === null || only !== undefined || gather.zlibrary.has(zlibrary) ? true : askZlibrary(kit, ctx, zlibrary, gather, signal)

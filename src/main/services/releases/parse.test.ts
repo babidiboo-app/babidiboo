@@ -72,6 +72,13 @@ describe('parseTitle', () => {
       return { languages: p.audioLanguages, multi: p.multiAudio, original: p.originalAudio }
     }
     it.each([
+      ['Das Boot (1981) 1080p H 264 Dual GER ENG theater version (moviesbyrizzo)', ['de', 'en']],
+      ['Film 2020 1080p BluRay GER ENG ITA FRE x265', ['de', 'en', 'it', 'fr']],
+      ['Film.2020.MULTi.FRE.LAT.ITA.JAP.RUS.1080p.x264-G', ['fr', 'it', 'ja', 'ru']],
+      ['Film 2020 1080p ITA SPA ENG MULTI x265', ['it', 'es', 'en']],
+      ['Film 2020 1080p AC3 ITA ENG Subs ENG FRE SPA', ['it', 'en']],
+      ['Show S01E05 GER ENG 1080p WEB x264-G', ['de', 'en']],
+      ['Film 2020 1080p GER x264-G', undefined],
       ['Film.2020.FRENCH.1080p.WEB.x264-G', ['fr']],
       ['Film.2020.TRUEFRENCH.1080p.WEB.x264-G', ['fr']],
       ['Film.2020.VFF.1080p.WEB.x264-G', ['fr']],
@@ -115,6 +122,7 @@ describe('parseTitle', () => {
     })
     it('VOSTFR is the original sound with subtitles, not French audio', () => {
       expect(audio('Film.2020.VOSTFR.1080p.BluRay.x264-G')).toEqual({ languages: undefined, multi: undefined, original: true })
+      expect(audio('Film 1985 VOST FR EN JP 1080p x264')).toEqual({ languages: undefined, multi: undefined, original: true })
     })
     it('says nothing when the name says nothing', () => {
       expect(audio('Film.2020.1080p.BluRay.x264-G')).toEqual({ languages: undefined, multi: undefined, original: undefined })
@@ -189,6 +197,23 @@ describe('parseTitle', () => {
     })
   })
 
+  it.each([
+    'KAAMELOTT.2005.INTEGRALE.VOF.1080p.BLURAY.ISO.DTS.HD.MA.5.1.AVC-NoTAG',
+    'Le.Fabuleux.Destin.d.Amelie.Poulain.2001.VOF.1080p.BluRay.BDMV.DTS.HD.MA.5.1.AVC-PTer',
+    '[Hindi]Lagaan  Once Upon a Time in India 2001 NTSC DVD9 Ary',
+    'Film.2020.1080p.BD50.AVC-G'
+  ])('flags a whole disc: %s', (name) => {
+    expect(parseTitle(name).discImage).toBe(true)
+  })
+
+  it.each([
+    'Le.Bateau.1981.DC.MULTI.VFF.1080p.BLURAY.REMUX.DTS.HD.MA.5.1.AVC-SNBX',
+    'Kaamelott.2005.INTEGRALE.VFF.1080p.BluRay.AC3.5.1.x264-Dam',
+    'ISO.2020.1080p.WEB-DL.x264-G'
+  ])('does not take a file or a title for a disc: %s', (name) => {
+    expect(parseTitle(name).discImage).toBeUndefined()
+  })
+
   it('flags remuxes', () => {
     expect(parseTitle('Film.2020.1080p.BluRay.REMUX.AVC-G').remux).toBe(true)
     expect(parseTitle('Film.2020.1080p.BluRay.x264-G').remux).toBeUndefined()
@@ -206,6 +231,21 @@ describe('parseTitle', () => {
       ['Linkin Park - Meteora (2003) [MP3 128]', 'mp3', 128]
     ])('%s → %s %s', (name, format, rate) => {
       expect(parseTitle(name)).toMatchObject({ audioFormat: format, bitrateKbps: rate })
+    })
+
+    it.each([
+      'Rosalia  El Mal Querer (2018) Hi Res',
+      'Rosalia  El Mal Querer (2018) [24 48]',
+      'Rosalia - El Mal Querer (2018) [24-44.1]',
+      'Rosalia - El Mal Querer (2018) 24bit WEB'
+    ])('a 24-bit album that names no format is lossless: %s', (name) => {
+      expect(parseTitle(name)).toMatchObject({ audioFormat: 'flac' })
+    })
+
+    it('a named format wins over Hi-Res, and two numbers alone say nothing', () => {
+      expect(parseTitle('Rosalia - El Mal Querer (2018) Hi-Res [MP3 320]')).toMatchObject({ audioFormat: 'mp3', bitrateKbps: 320 })
+      expect(parseTitle('Bach - Preludes 24 48 Pieces (2018)').audioFormat).toBeUndefined()
+      expect(parseTitle('Rosalia - El Mal Querer (2018) [16-44]').audioFormat).toBeUndefined()
     })
 
     it('FLAC has no bitrate', () => {

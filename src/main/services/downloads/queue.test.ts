@@ -49,6 +49,8 @@ interface Call {
   signal: AbortSignal
   /** Writes one file per item (in `dir`, default the job's work folder; `content` in each) and resolves the fetch. */
   finish: (dir?: string, content?: string) => Promise<FetchedFile[]>
+  /** Resolves with these files for every item, each holding its own name; an item that is one part gets only that one. */
+  finishAudio: (names: string[]) => Promise<void>
   fail: (error: unknown) => void
 }
 
@@ -99,6 +101,15 @@ function fakeMethod(kind: DownloadMethod['kind'] = 'torrent'): FakeMethod {
             const files = await writeItems(job, dir ?? job.workDir, content)
             resolve(files)
             return files
+          },
+          finishAudio: async (names) => {
+            await mkdir(job.workDir, { recursive: true })
+            await Promise.all(names.map((name) => writeFile(join(job.workDir, name), name)))
+            resolve(
+              job.items.flatMap(({ itemId, book }) =>
+                names.filter((_, i) => book?.part === undefined || book.part === i + 1).map((name) => ({ itemId, path: join(job.workDir, name) }))
+              )
+            )
           },
           fail: reject
         })
@@ -1533,6 +1544,95 @@ describe('books', () => {
     await vi.waitFor(() => expect(row(svc, id)).toMatchObject({ state: 'paused', loginAsked: true }))
     return { svc, zlibrary, torrent, id }
   }
+
+  describe('read aloud', () => {
+    const target: GrabTarget = { kind: 'book', bookId: 'ol:OL893415W', audio: true }
+    const audiobook = (fallbacks: ChosenRelease[] = []): EnqueueRequest =>
+      bookRequest(fallbacks, { target, method: 'torrent', release: bookTorrent, items: bookRequest().items.map((item) => ({ ...item, audio: true })) })
+    const placed = async () => (await files(join(root, 'Books'))).filter((path) => /\.\w+$/.test(path)).sort()
+    const partsOf = (id: number) =>
+      db
+        .prepare('SELECT state, naming FROM download_items WHERE download_id = ? ORDER BY id')
+        .all(id)
+        .map(({ state, naming }) => {
+          const { part, parts } = JSON.parse(String(naming)) as { part?: number; parts?: number }
+          return { state, part, parts }
+        })
+    /** Moves files, except the attempts listed (from 1), whose file is gone. */
+    const losing = (...lost: number[]): ItemMover => {
+      const real = createFileMover(db)
+      let attempt = 0
+      return {
+        ...real,
+        place: async (...args) => {
+          if (lost.includes(++attempt)) throw Object.assign(new Error('gone'), { code: 'ENOENT' })
+          return real.place(...args)
+        }
+      }
+    }
+
+    it('numbers its files in listening order in a folder of their own', async () => {
+      const torrent = fakeMethod()
+      const svc = build({ methods: [torrent] })
+      const id = svc.enqueue(audiobook())
+      svc.start()
+      await untilCalls(torrent, 1)
+      await nth(torrent.calls, 0).finishAudio(['b-first.mp3', 'a-second.mp3'])
+      await vi.waitFor(() => expect(state(svc, id)).toBe('done'))
+      expect(await placed()).toEqual(['Frank Herbert/Dune (1965)/Dune (1965) - 01.mp3', 'Frank Herbert/Dune (1965)/Dune (1965) - 02.mp3'])
+      expect(await readFile(join(root, 'Books', 'Frank Herbert', 'Dune (1965)', 'Dune (1965) - 01.mp3'), 'utf8')).toBe('b-first.mp3')
+      expect(historyRows()).toMatchObject([{ book_id: 'ol:OL893415W', audio: 1 }, { book_id: 'ol:OL893415W', audio: 1 }])
+    })
+
+    it('files a single file like any book', async () => {
+      const torrent = fakeMethod()
+      const svc = build({ methods: [torrent] })
+      const id = svc.enqueue(audiobook())
+      svc.start()
+      await untilCalls(torrent, 1)
+      await nth(torrent.calls, 0).finishAudio(['dune.m4b'])
+      await vi.waitFor(() => expect(state(svc, id)).toBe('done'))
+      expect(await placed()).toEqual(['Frank Herbert/Dune (1965).m4b'])
+    })
+
+    it('gets again only the part that vanished, under its own number', async () => {
+      const torrent = fakeMethod()
+      const svc = build({ methods: [torrent], mover: losing(2) })
+      const id = svc.enqueue(audiobook())
+      svc.start()
+      await untilCalls(torrent, 1)
+      await nth(torrent.calls, 0).finishAudio(['1.mp3', '2.mp3'])
+      await vi.waitFor(() => expect(row(svc, id)).toMatchObject({ state: 'failed', failure: 'notFoundOnDisk' }))
+      svc.retry(id)
+      await untilCalls(torrent, 2)
+      expect(nth(torrent.calls, 1).job.items.map((item) => item.book?.part)).toEqual([2])
+      await nth(torrent.calls, 1).finishAudio(['1.mp3', '2.mp3'])
+      await vi.waitFor(() => expect(state(svc, id)).toBe('done'))
+      expect(await placed()).toEqual(['Frank Herbert/Dune (1965)/Dune (1965) - 01.mp3', 'Frank Herbert/Dune (1965)/Dune (1965) - 02.mp3'])
+      expect(await readFile(join(root, 'Books', 'Frank Herbert', 'Dune (1965)', 'Dune (1965) - 02.mp3'), 'utf8')).toBe('2.mp3')
+    })
+
+    it('forgets the parts of a copy it leaves: the next one is cut differently', async () => {
+      const torrent = fakeMethod()
+      const svc = build({ methods: [torrent], mover: losing(1, 2) })
+      const id = svc.enqueue(audiobook([{ ...bookTorrent, rawName: 'Dune, another reading', magnet: 'magnet:?xt=urn:btih:b01' }]))
+      svc.start()
+      await untilCalls(torrent, 1)
+      await nth(torrent.calls, 0).finishAudio(['1.mp3', '2.mp3'])
+      await vi.waitFor(() => expect(state(svc, id)).toBe('failed'))
+      svc.retry(id)
+      await vi.waitFor(() => expect(partsOf(id)).toEqual([{ state: 'pending', part: 1, parts: 2 }, { state: 'failed', part: 2, parts: 2 }]))
+      await vi.waitFor(() => expect(state(svc, id)).toBe('failed'))
+      svc.retry(id)
+      await untilCalls(torrent, 2)
+      nth(torrent.calls, 1).fail(new MethodFailure('noSource', 'no one is sharing it'))
+      await untilCalls(torrent, 3)
+      expect(partsOf(id)).toEqual([{ state: 'fetching', part: undefined, parts: undefined }])
+      await nth(torrent.calls, 2).finishAudio(['whole.m4b'])
+      await vi.waitFor(() => expect(state(svc, id)).toBe('done'))
+      expect(await placed()).toEqual(['Frank Herbert/Dune (1965).m4b'])
+    })
+  })
 
   it('files volumes under their series and tells the method which volume it wants', async () => {
     const zlibrary = fakeMethod('zlibrary')

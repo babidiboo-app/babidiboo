@@ -376,6 +376,20 @@ describe('resolution choice', () => {
   })
 })
 
+describe('whole discs (ISO, BDMV)', () => {
+  const disc = rel('Film.2020.1080p.BluRay.ISO.AVC-D', 4 * GB, 500)
+
+  it('are listed but never taken, whatever their size and even with Allow lossless', () => {
+    const s = settings()
+    s.quality.video.mode = 'custom'
+    s.quality.video.allowLossless = true
+    for (const out of [run([disc]), run([disc], { settings: s })]) {
+      expect(out.best).toBeNull()
+      expect(titles(out)).toEqual([disc.title])
+    }
+  })
+})
+
 describe('lossless video (remux)', () => {
   const remux = rel('Film.2020.1080p.BluRay.REMUX.AVC-R', 30 * GB, 200)
   const web = rel('Film.2020.1080p.WEB-DL.x264-W', 4 * GB, 50)
@@ -560,6 +574,24 @@ describe('TV targets', () => {
     expect(at(4.5 * GB - 10)).toBe(false)
     expect(at(36 * GB)).toBe(true)
     expect(at(36 * GB + 10)).toBe(false)
+  })
+
+  it('a copy’s size is judged against the length of the episodes it holds, not the show’s usual one (Kaamelott)', () => {
+    // Season 1: 100 episodes of 4 minutes; season 6: 9 episodes of 45. The show's usual length says 40.
+    const minutes = (count: number, each: number) => Object.fromEntries(Array.from({ length: count }, (_, i) => [i + 1, each]))
+    const opts = { seasonEpisodes: { 1: 100, 6: 9 }, episodeMinutes: { 1: minutes(100, 4), 6: minutes(9, 45) }, runtimeMinutes: 40 }
+    const takes = (name: string, bytes: number, target: GrabTarget, extra = {}) => run([rel(name, bytes, 50)], { target, ...opts, ...extra }).best !== null
+    const show: GrabTarget = { kind: 'show', tmdbId: 7 }
+    // Season 1 at 1080p: 40 to 320 MB an episode.
+    expect(takes('Show.S01.1080p.BluRay.x265-A', 17.2 * GB, season(1))).toBe(true)
+    expect(takes('Show.S01.1080p.BluRay.x265-A', 100 * GB, season(1))).toBe(false)
+    expect(takes('Show.S01E02.1080p.BluRay.x265-A', 170 * MB, episode(1, 2))).toBe(true)
+    expect(takes('Show.S06.1080p.BluRay.x265-A', 9 * GB, season(6))).toBe(true)
+    // The whole show: 805 minutes, so at most 64.4 GB.
+    expect(takes('Show.INTEGRALE.1080p.BluRay.x264-A', 40 * GB, show)).toBe(true)
+    expect(takes('Show.INTEGRALE.1080p.BluRay.x264-A', 90 * GB, show)).toBe(false)
+    // No length for the season's episodes: the usual one stands in.
+    expect(takes('Show.S01.1080p.BluRay.x265-A', 17.2 * GB, season(1), { episodeMinutes: { 1: {} } })).toBe(false)
   })
 
   it('season: 6.4 GB episodes of 100 minutes (64 MB/min) are taken when nothing smaller fits (Inspector Morse, audit #227)', () => {
@@ -755,12 +787,12 @@ describe('audio language', () => {
   })
 
   it('French: VOSTFR is not French sound', () => {
-    expect(best([vostfr, plain], 'fr')).toBe(plain.title)
+    expect(best([vostfr, multi], 'fr')).toBe(multi.title)
   })
 
-  it('German: a GERMAN copy wins; a French one never does against one that does not say', () => {
+  it('German: a GERMAN copy wins; neither a French one nor one that does not say is taken', () => {
     expect(best([plain, german], 'de')).toBe(german.title)
-    expect(best([french, plain], 'de')).toBe(plain.title)
+    expect(best([french, plain], 'de')).toBeUndefined()
   })
 
   it('Original version with MULTi: mildly ahead of a silent copy, behind a copy that spells the original out', () => {
@@ -780,13 +812,13 @@ describe('audio language', () => {
 
   it('never lifts a copy over a hard limit: a wanted-language copy that is too big is still out', () => {
     const huge = rel('Film.2020.FRENCH.1080p.WEB-DL.x264-H', 10 * GB, 300)
-    expect(best([huge, plain], 'fr')).toBe(plain.title)
+    expect(best([huge, multi], 'fr')).toBe(multi.title)
   })
 
   it('Auto never takes a copy clearly in another language; the list keeps it, and says what it speaks', () => {
     const r = run([french], { settings: withAudio('original'), originalLanguage: 'en' })
     expect(r.best).toBeNull()
-    expect(r.rows.map((x) => [x.release.title, x.ok, x.wrongLanguage])).toEqual([[french.title, false, true]])
+    expect(r.rows.map((x) => [x.release.title, x.ok, x.missing])).toEqual([[french.title, false, ['en']]])
     expect(r.wrongLanguages).toEqual(['fr'])
   })
 
@@ -798,10 +830,34 @@ describe('audio language', () => {
     expect(r.wrongLanguages).toEqual(['hi'])
   })
 
-  it('a MULTi copy carrying other languages, or a copy that does not say, is never refused for language', () => {
-    expect(best([rel('Film.2020.MULTi.GERMAN.ITALIAN.1080p.WEB-DL.x264-M', GOOD, 200)], 'fr')).toBe('Film.2020.MULTi.GERMAN.ITALIAN.1080p.WEB-DL.x264-M')
-    expect(best([plain], 'de')).toBe(plain.title)
+  it('a MULTi or Dual copy that lists its languages is refused when the wanted one is not among them', () => {
+    const boot = rel('Film (2020) 1080p H 264 Dual GER ENG theater version (someone)', GOOD, 200)
+    const vfi = rel('Film.2020.MULTI.VFI.1080p.BluRay.x265-B', 2 * GOOD, 20)
+    expect(best([boot, vfi], 'fr', 'de')).toBe(vfi.title)
+    expect(run([boot], { settings: withAudio('fr'), originalLanguage: 'de' }).rows[0]!.row.missingMust).toEqual(['fr'])
+    expect(best([boot], 'original', 'de')).toBe(boot.title)
+  })
+
+  it('a MULTi copy naming only one other language, or naming none, is never refused for language', () => {
+    expect(best([rel('Film.2020.MULTi.GERMAN.1080p.WEB-DL.x264-M', GOOD, 200)], 'fr')).toBe('Film.2020.MULTi.GERMAN.1080p.WEB-DL.x264-M')
+    expect(best([multi], 'de')).toBe(multi.title)
+  })
+
+  it('a copy that does not say is left when nothing hints at the must-have dub, and offered as lacking it', () => {
+    const r = run([plain], { settings: withAudio('fr'), originalLanguage: 'en' })
+    expect(r.best).toBeNull()
+    expect(r.rows.map((x) => [x.ok, x.missing])).toEqual([[false, ['fr']]])
+    // Only what a copy is known to lack hides it from the list's language filter.
+    expect(r.rows[0]!.row.missingMust).toEqual([])
+    const dual = rel('Film.2020.Dual.Audio.1080p.WEB-DL.x264-U', GOOD, 200)
+    expect(best([dual], 'fr', 'ja')).toBeUndefined()
+    expect(best([dual], 'en', 'ja')).toBe(dual.title)
+  })
+
+  it('a copy that does not say is taken for the original, for the language of its site, and when the original is unknown', () => {
     expect(best([plain], 'original', 'ja')).toBe(plain.title)
+    expect(best([{ ...plain, siteLanguage: 'fr' }], 'fr')).toBe(plain.title)
+    expect(best([plain], 'fr', null)).toBe(plain.title)
   })
 
   it('names nothing when a copy fails another limit too, or when another copy will do', () => {

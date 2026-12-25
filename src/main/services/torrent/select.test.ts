@@ -57,6 +57,30 @@ describe('matching files to a book', () => {
     expect(matched.get(1) ?? null).toBe(expected)
   })
 
+  describe('read aloud', () => {
+    const aloud = (part?: number) => book({ ...dune, audio: true, ...(part === undefined ? {} : { part }) })
+    const cds = files(['Dune/CD 2/01.mp3', MB], ['Dune/CD 1/10.mp3', MB], ['Dune/CD 1/2.mp3', MB], ['Dune/cover.jpg', 1], ['Dune/CD 1/1.mp3', MB])
+
+    it('takes every sound file, in listening order', () => {
+      expect(matchFiles(cds, [aloud()]).parts.get(1)).toEqual([4, 2, 1, 0])
+    })
+
+    it('takes one part when only that one is missing', () => {
+      expect(matchFiles(cds, [aloud(2)]).parts.get(1)).toEqual([2])
+    })
+
+    it('takes the book once when it comes in two formats, and not a stray sample', () => {
+      const both = files(['Dune/mp3/01.mp3', 200 * MB], ['Dune/mp3/02.mp3', 200 * MB], ['Dune/Dune.m4b', 300 * MB])
+      expect(matchFiles(both, [aloud()]).parts.get(1)).toEqual([2])
+      const sample = files(['Dune/01.mp3', 200 * MB], ['Dune/02.mp3', 200 * MB], ['Dune/preview.m4b', 3 * MB])
+      expect(matchFiles(sample, [aloud()]).parts.get(1)).toEqual([0, 1])
+    })
+
+    it('finds nothing in a copy with no sound in it', () => {
+      expect(matchFiles(files(['Dune/Dune.epub', MB]), [aloud()]).missing).toHaveLength(1)
+    })
+  })
+
   it('gives every volume its own file and names the ones that are not there', () => {
     const list = files(['One Piece/One Piece v01.cbz', MB], ['One Piece/One Piece v02.cbz', MB], ['One Piece/cover.pdf', MB])
     const { matched, missing } = matchFiles(list, [1, 2, 3].map((volume) => book({ ...onePiece, volume }, volume)))
@@ -159,7 +183,7 @@ describe('matching files to what was asked for', () => {
       ['Linkin Park - Discography (2000-2017)/2000 - Hybrid Theory/08 - In the End.mp3', 8 * MB]
     )
     const numb = { ...song(1, 'Numb'), album: 'Meteora' }
-    expect(matchFiles(discography, [numb])).toEqual({ matched: new Map([[1, 2]]), missing: [] })
+    expect(matchFiles(discography, [numb])).toEqual({ matched: new Map([[1, 2]]), parts: new Map(), missing: [] })
   })
 
   it('takes a self-titled album song from its folder, not from the first folder the artist names', () => {

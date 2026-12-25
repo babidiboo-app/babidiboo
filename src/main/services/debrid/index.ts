@@ -199,7 +199,7 @@ export function createDebridService(deps: ServiceDeps, options: DebridOptions = 
           throw error
         }
         if (status.state === 'choose') {
-          await api.select(remote.remoteId, [...assignFiles(job.items, status.files).values()])
+          await api.select(remote.remoteId, [...assignFiles(job.items, status.files).values()].flat())
           await sleep(settleMs, signal)
           continue
         }
@@ -221,7 +221,7 @@ export function createDebridService(deps: ServiceDeps, options: DebridOptions = 
     const files = await waitUntilReady()
     const assigned = assignFiles(job.items, files)
     // In job order, so the head looked at below is the first wanted video's, before any full download.
-    const wanted = job.items.map((item) => [item.itemId, assigned.get(item.itemId)!] as const)
+    const wanted = job.items.flatMap((item) => assigned.get(item.itemId)!.map((file) => [item.itemId, file] as const))
     const cached = state?.cached === true
     const base = cached ? 0 : 0.5
     const span = cached ? 1 : 0.5

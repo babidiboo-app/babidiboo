@@ -90,6 +90,8 @@ export interface Episode {
   airDate: string | null
   /** airDate is today or earlier. Only aired episodes count for marks and Auto. */
   aired: boolean
+  /** null when TMDB gives no length for it. */
+  runtimeMin: number | null
   stillUrl: string | null
   mark: Mark
 }
