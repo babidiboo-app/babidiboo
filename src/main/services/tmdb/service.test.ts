@@ -660,6 +660,17 @@ describe('namesakeYears', () => {
   })
 })
 
+describe('asianSeries', () => {
+  it('gives the local and the original name of Japanese, Korean and Chinese series only', async () => {
+    const results = [
+      { id: 1, name: "L'Attaque des Titans", original_name: '進撃の巨人', original_language: 'ja' },
+      { id: 2, name: 'Titans', original_name: 'Titans', original_language: 'en' }
+    ]
+    const { service } = setup({ steps: [{ url: /search\/tv\?/, body: { page: 1, results } }] })
+    expect(await service.asianSeries('進撃の巨人')).toEqual([{ name: "L'Attaque des Titans", original: '進撃の巨人' }])
+  })
+})
+
 describe('titles and posters (SPEC "Titles and posters")', () => {
   const lotr = (over: Partial<RawMovieResult> = {}): RawMovieResult => ({
     id: 122,

@@ -42,6 +42,8 @@ import {
 
 /** How long Auto's copies wait for the answer to its question (the window may sit on screen a while). */
 export const ASKED_TTL_MS = 10 * 60 * 1000
+/** How long the editions found wait for the catalog to say which book numbers are one printing. */
+const PRINTINGS_PATIENCE_MS = 6000
 
 export type { GrabDeps, GrabOptions } from './types'
 
@@ -209,12 +211,19 @@ export function createGrabService(deps: ServiceDeps, services: GrabDeps, options
     for (const [key, { at }] of looks) if (kit.now() - at > ASKED_TTL_MS) looks.delete(key)
     return looks.get(targetKey(target))?.look
   }
+  /** Without them an edition's PDF and EPUB may stand apart: not worth a long wait. */
+  const printingsInTime = (bookId: string): Promise<string[][]> => {
+    const late = Promise.withResolvers<string[][]>()
+    const timer = setTimeout(() => late.resolve([]), PRINTINGS_PATIENCE_MS)
+    return Promise.race([services.books.printings(bookId).catch(() => []), late.promise]).finally(() => clearTimeout(timer))
+  }
   const editions = async (target: GrabTarget): Promise<FoundEdition[]> => {
     if (target.kind !== 'book' && target.kind !== 'bookVolume') return []
     let look = freshLook(target)
     if (!look) {
       const key = targetKey(target)
-      look = services.books.details(target.bookId).then((book) => lookForEditions(kit, bookCtx(kit, target, book)))
+      const printings = target.kind === 'book' && !target.audio ? printingsInTime(target.bookId) : Promise.resolve([])
+      look = services.books.details(target.bookId).then((book) => lookForEditions(kit, bookCtx(kit, target, book), printings))
       looks.set(key, { at: kit.now(), look })
       // A look that brought nothing (the site did not answer) is made again next time.
       const forget = (): void => {
@@ -222,7 +231,7 @@ export function createGrabService(deps: ServiceDeps, services: GrabDeps, options
       }
       look.then((found) => found.editions.length === 0 && forget(), forget)
     }
-    return (await look).editions.map(({ ids: _ids, ...edition }) => edition)
+    return (await look).editions.map(({ copies: _copies, ...edition }) => edition)
   }
 
   // Video copies say which version they are (music rows none): the versions found ride along for Auto to ask about.
@@ -547,8 +556,8 @@ export function createGrabService(deps: ServiceDeps, services: GrabDeps, options
     gather.version = version
     gather.edition = edition
     gather.looked = freshLook(target)?.then(
-      ({ answers, pool }) => ({ answers, pool }),
-      () => ({ answers: new Map(), pool: [] })
+      ({ answers, pool, printings }) => ({ answers, pool, printings }),
+      () => ({ answers: new Map(), pool: [], printings: [] })
     )
     // Before searching (video): must-have spoken languages that will probably find nothing are said first.
     if (p.originalLanguage !== undefined && !kept && !anyway) {

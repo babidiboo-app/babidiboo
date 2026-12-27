@@ -44,7 +44,7 @@ export function UpdatesSection() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Failure is shown by the status (installFailed), which main publishes before answering.
+  // Failure is shown by the status (installFailed, waitsForDownloads), which main publishes before answering.
   const restart = () => {
     setInstalling(true)
     call('updates.install')
@@ -124,6 +124,7 @@ export function UpdatesSection() {
             </p>
             {status.needsPassword && version ? <p>{t('updates.fromTo', { from: version, to: status.version })}</p> : null}
             {status.needsPassword ? <p className="help">{t('updates.password')}</p> : null}
+            {status.waitsForDownloads ? <p>{t('updates.waitsForDownloads')}</p> : null}
             {status.installFailed ? (
               <p className="okline bad" role="alert">
                 {t('updates.installFailed')}

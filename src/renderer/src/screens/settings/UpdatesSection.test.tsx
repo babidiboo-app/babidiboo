@@ -88,6 +88,14 @@ describe('Settings › Version and updates', () => {
     expect(b.getByRole('button', { name: tr('settings', 'updates.check') })).toBeTruthy()
   })
 
+  it('says why a restart has to wait while something downloads, without calling it a failure', async () => {
+    const b = await block()
+    show({ state: 'ready', version: '0.2.0', needsPassword: false, waitsForDownloads: true })
+    expect(b.getByText(tr('settings', 'updates.waitsForDownloads'))).toBeTruthy()
+    expect(b.queryByRole('alert')).toBeNull()
+    expect(b.getByRole('button', { name: tr('settings', 'updates.restart') })).toBeTruthy()
+  })
+
   it('warns about the password on deb/rpm/Arch, and offers the download page when installing failed', async () => {
     const b = await block()
     show({ state: 'ready', version: '0.2.0', needsPassword: true, installFailed: true })
@@ -216,6 +224,14 @@ describe('update windows', () => {
     expect(dialog().getByRole('button', { name: tr('common', 'update.install') })).toBeTruthy()
     fireEvent.click(dialog().getByRole('button', { name: tr('common', 'update.downloadPage') }))
     await waitFor(() => expect(main.callsTo('app.openExternal')).toEqual([{ url: downloadPageUrl() }]))
+  })
+
+  it('Install now while something downloads says why it waits, and the window stays', async () => {
+    await windowOn()
+    main.emit('updates.prompt', { kind: 'ready', version: '0.2.0', needsPassword: false })
+    main.emit('updates.status', { state: 'ready', version: '0.2.0', needsPassword: false, waitsForDownloads: true })
+    expect(dialog().getByText(tr('common', 'update.waitsForDownloads'))).toBeTruthy()
+    expect(dialog().getByRole('button', { name: tr('common', 'update.install') })).toBeTruthy()
   })
 
   it('Remind me later and Ignore this update answer for that version and close the window', async () => {

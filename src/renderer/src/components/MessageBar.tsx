@@ -67,7 +67,8 @@ export function MessageBar({ visible, onHide }: Props) {
     timers.current.set(note.id, setTimeout(() => unstamp(note.id), acts ? STAMP_WITH_ACTION_MS : STAMP_MS))
   }
   const stamp = (note: LocalNote) => {
-    setStamps((s) => trim([...s, note]))
+    // The same sentence said again takes the place of the earlier one.
+    setStamps((s) => trim([...s.filter((n) => n.id !== note.id), note]))
     arm(note)
   }
   // The bar says one thing at a time. A question it was showing, still unanswered, moves to the
@@ -113,7 +114,7 @@ export function MessageBar({ visible, onHide }: Props) {
     }
   }, [visible])
 
-  // 'update': restart into the downloaded update; if it does not install, Settings › Version and updates says why and offers the download page.
+  // 'update': restart into the downloaded update; if it does not install (or a download is running), Settings › Version and updates says why.
   // A worded note's own buttons (an Auto answer whose screen was closed): pressing one answers the note, so it goes.
   const actionButton = (note: LocalNote, answered: () => void) =>
     'actions' in note ? (

@@ -60,7 +60,7 @@ interface Options {
   ffmpeg?: (call: RunCall) => ProcessScript | undefined
   /** Cover Art Archive: a picture, 'none' for 404, or a failure. */
   cover?: Uint8Array | 'none' | Error
-  /** The yt-dlp binary is missing and GitHub cannot be reached. */
+  /** The package holds no yt-dlp and GitHub cannot be reached. */
   noBinary?: boolean
   /** The audio-only ffmpeg is not in the bin folder. */
   noFfmpeg?: boolean
@@ -75,6 +75,8 @@ beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), 'babidiboo-musicfetch-'))
 })
 afterEach(() => rm(root, { recursive: true, force: true }))
+
+const isYtDlp = (call: RunCall): boolean => /[\\/]yt-dlp-[^\\/]+$/.test(call.command)
 
 async function world(options: Options = {}): Promise<World> {
   const db = createTestDb()
@@ -95,18 +97,15 @@ async function world(options: Options = {}): Promise<World> {
   }
   const http = createPoliteClient({ transport, sleep: async () => {}, maxRetries: 0 })
   const paths = { userData: join(root, 'data'), seeding: join(root, 'seed'), bin: join(root, 'bin') }
-  await mkdir(join(paths.userData, 'yt-dlp'), { recursive: true })
   await mkdir(paths.bin, { recursive: true })
   if (!options.noFfmpeg) await writeFile(join(paths.bin, 'ffmpeg-linux-x64'), 'binary')
   let clock = 1_800_000_000_000
   if (!options.noBinary) {
-    await writeFile(join(paths.userData, 'yt-dlp', 'yt-dlp'), 'binary')
-    const put = db.prepare("INSERT INTO kv (namespace, key, value, updated_at) VALUES ('ytdlp', ?, ?, 'now')")
-    for (const [key, value] of [['version', '2026.08.19'], ['checkedAt', String(clock)], ['attemptAt', String(clock)]] as const) put.run(key, value)
+    await writeFile(join(paths.bin, 'yt-dlp-2026.08.19-linux-x64'), 'binary')
   }
 
   const runner = fakeRunner((call) => {
-    if (call.command.endsWith('yt-dlp')) {
+    if (isYtDlp(call)) {
       const url = call.args.at(-1) ?? ''
       const videoId = url.slice(url.indexOf('v=') + 2)
       const stem = argAfter(call.args, '-o')!.replace('.%(ext)s', '')
@@ -162,7 +161,7 @@ async function world(options: Options = {}): Promise<World> {
     fetcher,
     db,
     calls: runner.calls,
-    ytdlp: () => runner.calls.filter((call) => call.command.endsWith('yt-dlp')),
+    ytdlp: () => runner.calls.filter(isYtDlp),
     ffmpeg: () => runner.calls.filter((call) => call.command === join(paths.bin, 'ffmpeg-linux-x64')),
     requests,
     stage: (job) => job.workDir,

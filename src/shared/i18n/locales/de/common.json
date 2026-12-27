@@ -75,6 +75,7 @@
   },
   "grab": {
     "queued": "„{{title}}“ hinzugefügt, beste Version.",
+    "queuedChosen": "„{{title}}“ hinzugefügt.",
     "alreadyQueued": "„{{title}}“ ist schon unterwegs.",
     "again": "Das hast du schon heruntergeladen. Nochmal laden?",
     "againYes": "Ja, nochmal laden",
@@ -101,28 +102,34 @@
       "title": "In welcher Sprache?",
       "text": "Ich suche nur Kopien in der Sprache, die du wählst."
     },
+    "book": {
+      "step": "Schritt {{step}} von {{total}}",
+      "by": "{{title}}, von {{authors}}",
+      "kindTitle": "E-Book oder Hörbuch?",
+      "ebook": "E-Book",
+      "ebookSub": "Zum Lesen am Bildschirm",
+      "audiobook": "Hörbuch",
+      "audiobookSub": "Wird dir vorgelesen",
+      "back": "Zurück",
+      "best": "Beste Kopie herunterladen"
+    },
     "reading": {
-      "choice": "Lesen oder hören",
-      "read": "Lesen",
-      "listen": "Hören",
-      "title": "Gelesen von",
-      "bestSub": "Die beste Kopie, egal wer liest",
+      "title": "Welche Lesung?",
+      "text": "Diese Hörbücher habe ich auf {{language}} gefunden. Drück auf einen Knopf, um es herunterzuladen.",
       "looking": "Ich suche nach Hörbüchern …",
-      "none": "Kein Hörbuch in dieser Sprache gefunden.",
+      "none": "Ich habe auf {{language}} kein Hörbuch zur Auswahl gefunden. Ich kann noch einmal suchen und die beste Kopie nehmen, falls es eine gibt.",
+      "by": "Gelesen von {{name}}",
       "notStated": "Sprecher nicht angegeben",
       "abridged": "Gekürzt",
       "dramatised": "Als Hörspiel"
     },
     "edition": {
-      "title": "Ausgabe",
-      "best": "Beste verfügbare",
-      "bestSub": "Die beste Kopie, egal welche Ausgabe",
+      "title": "Welche Ausgabe?",
+      "text": "Diese E-Books habe ich auf {{language}} gefunden. Drück auf einen Knopf, um die Ausgabe herunterzuladen.",
+      "textAny": "Diese Ausgaben habe ich auf {{language}} gefunden. Drück auf einen Knopf, um eine herunterzuladen.",
       "looking": "Ich suche nach Ausgaben …",
-      "none": "Keine einzelnen Ausgaben in dieser Sprache gefunden.",
-      "notStated": "Ausgabe nicht angegeben",
-      "copies_one": "{{count}} Kopie",
-      "copies_other": "{{count}} Kopien",
-      "download": "Herunterladen"
+      "none": "Ich habe auf {{language}} keine Ausgabe zur Auswahl gefunden. Ich kann noch überall suchen und die beste Kopie nehmen, falls es eine gibt.",
+      "notStated": "Ausgabe nicht angegeben"
     },
     "languages": {
       "title": "Welche Sprachen für {{title}}?",
@@ -270,6 +277,7 @@
     "install": "Jetzt installieren",
     "installing": "Wird installiert…",
     "installFailed": "Das Update wurde nicht installiert. Versuch es noch einmal, oder lade die neue Version auf der Download-Seite herunter und installiere sie wie beim ersten Mal.",
+    "waitsForDownloads": "Es wird noch etwas heruntergeladen, und ein Neustart würde das unterbrechen. Das Update wird wieder angeboten, sobald das fertig ist. Um es früher zu installieren, halte zuerst deine Downloads an.",
     "manualText": "babidiboo {{version}} ist erschienen. Du hast Version {{current}}. babidiboo kann sich nur im Ordner Programme selbst aktualisieren: Lade die neue Version herunter und zieh sie in Programme, wie beim ersten Mal.",
     "downloadPage": "Download-Seite öffnen",
     "guideCode": "Die Seite öffnet sich in deinem Browser und fragt nach deinem Download-Code."

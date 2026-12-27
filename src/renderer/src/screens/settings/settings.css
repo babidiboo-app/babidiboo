@@ -1,4 +1,8 @@
 /* Only what quest.css/skin.css do not already give the Settings blocks and the wizard pages. */
+/* How-to steps with pictures scroll, the buttons under them stay in view. */
+.howto-body{overflow-y:auto;min-height:0;max-height:60vh}
+.howto-steps li{margin-bottom:10px}
+.howto-steps img{display:block;max-width:min(100%,460px);height:auto;margin:8px 0 4px;border:2px solid var(--line)}
 .okline.bad{color:var(--warn)}
 .rank{list-style:none}
 .rank .line{margin:4px 0}
@@ -9,7 +13,6 @@
 .addsite{margin-top:10px}
 .yoursites .line .grow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .chs .empty{padding:10px}
-.choice2{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
 .picker{margin-top:6px;min-width:0}
 .picker .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .picker .filters .field{flex:1 1 130px;font-size:15px;padding:4px 10px}
@@ -28,13 +31,13 @@
 .smeta{flex:0 0 auto;margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;font-size:14px;text-align:right;white-space:nowrap}
 .siteform{padding:2px 12px 10px 42px}
 .sextra{padding:0 12px 2px 42px}
-/* Language buttons on the trackers page: raised stone buttons, flag + name + what a click does. */
+/* Language buttons in Sites: raised stone buttons, flag + name + what a click does. */
 .langcards{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 12px}
 .langcard{gap:12px;padding:8px 14px;text-align:left;min-width:220px}
 .langcard .flag{flex:none}
 .langcard .lc-icon{flex:none;font-size:24px;line-height:1}
 .langtrackers .lc-when{font-size:14px}
-/* The content sites window: the cards and an open list scroll, the buttons stay in view. */
+/* The library window: its list scrolls, the buttons stay in view. */
 .cw-body{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0}
 .cw-body>p{margin:0}
 .langcard .lc-text{display:flex;flex-direction:column;line-height:1.2}
@@ -51,8 +54,6 @@
 .langtrackers .siteform{padding-top:0}
 .langtrackers .lt-pending{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 0}
 .langtrackers .lt-pending p{margin:0;flex:1 1 240px}
-.no-sites{margin:12px 0 0}
-.no-sites p{margin:0 0 8px}
 .codec-ico{flex:0 0 24px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:var(--accent)}
 /* The small print under the VPN address box: the only place its technical example appears. */
 p.help.fine,.grp p.help.fine{font-size:13px;margin-top:2px}

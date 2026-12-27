@@ -1296,4 +1296,16 @@ describe('sites for one kind of thing', () => {
     expect(await askedFor(service, { media: 'music', text: 'Joe Hisaishi', content: ['anime'] })).toEqual([])
     expect(requests).toEqual([])
   })
+
+  it('needs no account while the recommended sites are on: asked for anime, and for nothing else', async () => {
+    const { service } = setup({ definitions: nyaa, routes: [answers] })
+    expect(await askedFor(service, { media: 'movie', text: 'Dragon Ball Z Bojack Unbound 1993', content: ['anime'] })).toContain('Nyaa')
+    expect(await askedFor(service, { media: 'movie', text: 'Seven Samurai 1954' })).not.toContain('Nyaa')
+    expect(await askedFor(service, { media: 'music', text: 'Joe Hisaishi', content: ['anime'] })).not.toContain('Nyaa')
+  })
+
+  it('is never asked once the person keeps their own list without it', async () => {
+    const { service } = setup({ useRecommended: false, definitions: nyaa, routes: [answers] })
+    expect(await askedFor(service, { media: 'movie', text: 'Dragon Ball Z Bojack Unbound 1993', content: ['anime'] })).toEqual([])
+  })
 })

@@ -7,6 +7,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { AppError } from '@shared/errors'
 import type { BookLanguage, ZlibraryStatus } from '@shared/types'
 import type { PoliteClient } from '../../http/polite'
+import { zlibraryCover } from '../books/images'
 import type { Tor } from '../builds/tor'
 import { defaultFileFetch, downloadDefaults, downloadFile, removeFile, type FileFetch } from '../debrid/download'
 import { abortError, isAbort, toMethodFailure } from '../debrid/failure'
@@ -74,6 +75,8 @@ function readCopy(book: unknown): ZlibraryCopy[] {
       publisher: text(book.publisher) || null,
       edition: text(book.edition) || null,
       identifiers: text(book.identifier).split(',').map((code) => code.replace(/[\s-]/g, '').toUpperCase()).filter(Boolean),
+      pages: count(book.pages) || null,
+      coverUrl: zlibraryCover(text(book.cover)),
       language: (Object.keys(LANGUAGES) as BookLanguage[]).find((code) => LANGUAGES[code] === language) ?? null,
       extension,
       sizeBytes: count(book.filesize) || null,

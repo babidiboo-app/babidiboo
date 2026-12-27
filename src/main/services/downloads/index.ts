@@ -1147,6 +1147,8 @@ export function createDownloadsService(deps: ServiceDeps, methodList: DownloadMe
       return (db.prepare('SELECT * FROM downloads WHERE cleared = 0 ORDER BY position, id').all() as unknown as DownloadRecord[]).map(toRow)
     },
 
+    running: () => db.prepare("SELECT 1 FROM downloads WHERE state = 'downloading' OR tracks_state = 'working' LIMIT 1").get() !== undefined,
+
     enqueue(request: EnqueueRequest) {
       if (!methods.has(request.method)) throw new AppError('INVALID_REQUEST', `No way to download with ${request.method}`)
       if (request.items.length === 0) throw new AppError('INVALID_REQUEST', 'A download needs at least one file')

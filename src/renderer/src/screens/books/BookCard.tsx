@@ -2,13 +2,14 @@ import { useTranslation } from 'react-i18next'
 import type { BookHit } from '@shared/types'
 import { ActionButtons, MarkBadge, Poster } from '../../components/media'
 import { GrabButtons } from '../../components/media/GrabButtons'
+import { SeriesLine } from './SeriesLine'
 
 interface Props {
   book: BookHit
   onOpen(book: BookHit): void
 }
 
-/** One search result: cover, title, authors, which of the three kinds it is, mark and the two actions. */
+/** One search result: cover, title and year, its place in a series, authors, mark and the two actions; a comic or a manga says so. */
 export function BookCard({ book, onOpen }: Props) {
   const { t } = useTranslation('books')
   const open = () => onOpen(book)
@@ -22,17 +23,20 @@ export function BookCard({ book, onOpen }: Props) {
         <h3>
           <button className="tl" onClick={open}>
             {book.title}
-            {book.year ? <span className="yr"> ({book.year})</span> : null}
           </button>
+          {book.year ? <span className="yr2"> {book.year}</span> : null}
         </h3>
-        <div className="meta">
-          <span className="chip kind">{t(`kind.${book.kind}`)}</span>
-          <MarkBadge mark={book.mark} />
-        </div>
-        <p className="ov one">{book.authors.join(', ')}</p>
+        <SeriesLine place={book.place} />
+        <p className="by">{book.authors.join(', ')}</p>
+        {book.kind !== 'book' || book.mark !== 'none' ? (
+          <div className="meta">
+            {book.kind === 'book' ? null : <span className="chip kind">{t(`kind.${book.kind}`)}</span>}
+            <MarkBadge mark={book.mark} />
+          </div>
+        ) : null}
         <div className="btns">
           {book.kind === 'book' ? (
-            <ActionButtons small listen target={{ kind: 'book', bookId: book.id }} title={book.title} />
+            <ActionButtons small listen book={book} target={{ kind: 'book', bookId: book.id }} title={book.title} />
           ) : (
             // A comic or manga may run to a hundred volumes, and a search result does not say: one press must not
             // fetch them all, so both buttons open the page where the volumes are chosen.

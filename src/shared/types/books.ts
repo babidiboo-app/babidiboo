@@ -23,6 +23,16 @@ export const BOOK_FORMATS: Readonly<Record<BookKind, readonly string[]>> = {
 /** The formats of an audiobook, best first: M4B is made for books (chapters, one file). */
 export const AUDIOBOOK_FORMATS: readonly string[] = ['m4b', 'm4a', 'mp3', 'flac', 'ogg', 'opus', 'aac', 'wma']
 
+/** The place of an entry in the series it belongs to. */
+export interface SeriesPlace {
+  name: string
+  /** First and last volume it holds; the same number twice for one volume. */
+  from: number
+  to: number
+  /** It is the whole series in one book. */
+  whole: boolean
+}
+
 export interface BookHit {
   /** 'ol:OL66554W' (an Open Library work) or 'al:30013' (an AniList manga). */
   id: string
@@ -34,6 +44,8 @@ export interface BookHit {
   year: number | null
   /** `babi-img://` cover from the picture cache; null when there is none. */
   coverUrl: string | null
+  /** null when it is no part of a series, or stands for the series with its volumes. */
+  place: SeriesPlace | null
   mark: Mark
 }
 
@@ -55,6 +67,8 @@ export interface BookVolume {
 export interface BookDetails extends BookHit {
   /** Other names it goes by (original, romanised, translated), used to recognise copies. */
   otherTitles: string[]
+  /** Of a manga's authors, those who only wrote the novel it is drawn from; absent when there is none. */
+  novelists?: string[]
   description: string | null
   /** The volumes of a series in order; null for a book on its own. */
   volumes: BookVolume[] | null
@@ -70,13 +84,25 @@ export interface BookEdition {
   /** "Paperback", "Hardcover": the catalog's own words. */
   format: string | null
   isbn: string | null
+  pages: number | null
+  coverUrl: string | null
 }
 
 export interface BookEditions {
-  /** Newest first. */
+  /** The ones most readers have first, then those with a cover, the newest first. */
   editions: BookEdition[]
   /** Entries the catalog has beyond these. */
   more: number
+}
+
+/** One file format an edition can be had in. */
+export interface FoundFormat {
+  /** What `grab.auto` is given back as `edition` to keep to this edition in this format. */
+  id: string
+  /** Lowercase; null = no copy's name says (torrents only). */
+  format: string | null
+  /** Size of its best copy. */
+  sizeBytes: number | null
 }
 
 /**
@@ -84,7 +110,6 @@ export interface BookEditions {
  * reading. All null = not stated.
  */
 export interface FoundEdition {
-  /** What `grab.auto` is given back to keep to this edition. */
   id: string
   publisher: string | null
   year: number | null
@@ -94,9 +119,12 @@ export interface FoundEdition {
   reader: string | null
   /** An audiobook that is not the plain reading of the whole text; null for text, or when no copy says. */
   form: 'abridged' | 'dramatised' | null
-  /** Format of its best copy, lowercase; null = its name does not say (torrents only). */
-  format: string | null
-  copies: number
+  /** An audiobook's name on the site, to tell apart the readings that do not say who reads; null for text. */
+  releaseName: string | null
+  pages: number | null
+  coverUrl: string | null
+  /** Best first, never empty. */
+  formats: FoundFormat[]
 }
 
 /** The Z-Library login, as the screens may know it. The password is never stored. */

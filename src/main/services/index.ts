@@ -80,7 +80,7 @@ export function createServices(deps: ServiceDeps, options: { webRefused: string 
   })
   const audio = createAudioFinisher({ http: deps.http, binDir: deps.paths.bin })
   const zlibrary = createZlibraryService(deps, { tor })
-  const books = createBooksService(deps, { zlibrary })
+  const books = createBooksService(deps, { zlibrary, tmdb })
   const vpn = createVpnGuard(deps)
   // A failed YouTube Music row asks grab for a torrent copy of the rest; grab is made after the queue, and only asked later.
   const downloads = createDownloadsService(deps, [torrent, debrid, musicFetch, zlibrary], {
@@ -100,6 +100,9 @@ export function createServices(deps: ServiceDeps, options: { webRefused: string 
   })
   // Pasted links and imported files: matched, sent to Auto and followed by a job of their own.
   const lists = createMusicLists({ db: deps.db, events: deps.events, music, musicFetch, grab, downloads, playlists })
-  const updater = createUpdater({ events: deps.events, builds, ignored: kvIgnoreStore(deps.db) }, createElectronHost(deps.paths))
+  const updater = createUpdater(
+    { events: deps.events, builds, ignored: kvIgnoreStore(deps.db), downloadsRunning: () => downloads.running() },
+    createElectronHost(deps.paths)
+  )
   return { settings: deps.settings, doors, tmdb, cloudflare, indexers, music, torrent, debrid, musicFetch, searchRecipe, links, books, zlibrary, downloads, grab, searchHistory, playlists, lists, updater }
 }

@@ -5,11 +5,15 @@ interface Props {
   src: string | null | undefined
   /** The address is still being asked for (no `src` yet): show "..." rather than the grey box. */
   pending?: boolean
-  width: number
-  height: number
+  width?: number
+  height?: number
+  /** Takes the size its place gives it, the whole picture in view, instead of `width` and `height`. */
+  fluid?: boolean
   alt?: string
   /** Ask for the picture only once its box is on screen: in long lists, what the person looks at comes first. */
   whenSeen?: boolean
+  /** There is no picture at `src`, or it never answered. */
+  onMiss?(): void
 }
 
 /** A picture that has not answered after this long shows the grey box; if it arrives later it still replaces it. */
@@ -18,7 +22,7 @@ export const POSTER_PATIENCE_MS = 20_000
 type State = 'loading' | 'ok' | 'miss'
 
 /**
- * A framed, fixed-size picture box. Loading shows "..." while the picture is fetched; a missing or
+ * A framed picture box, of a fixed size unless `fluid`. Loading shows "..." while the picture is fetched; a missing or
  * broken one, or one that never answers, is a grey box.
  */
 export function Poster(props: Props) {
@@ -26,7 +30,7 @@ export function Poster(props: Props) {
   return <PosterBox key={props.src ?? (props.pending ? 'pending' : '')} {...props} />
 }
 
-function PosterBox({ src, pending = false, width, height, alt = '', whenSeen = false }: Props) {
+function PosterBox({ src, pending = false, width, height, fluid = false, alt = '', whenSeen = false, onMiss }: Props) {
   const box = useRef<HTMLSpanElement>(null)
   const [seen, setSeen] = useState(!whenSeen || typeof IntersectionObserver === 'undefined')
   const [state, setState] = useState<State>(src || pending ? 'loading' : 'miss')
@@ -34,6 +38,12 @@ function PosterBox({ src, pending = false, width, height, alt = '', whenSeen = f
   // showing the same address, so a box can receive the drop meant for a page already left; a fresh
   // address (the main process reads only the path) makes it a new request.
   const [again, setAgain] = useState(0)
+
+  const missed = useRef(onMiss)
+  missed.current = onMiss
+  useEffect(() => {
+    if (src && state === 'miss') missed.current?.()
+  }, [src, state])
 
   const answered = useCallback((img: HTMLImageElement) => {
     // 1×1 is the main process's answer for a picture dropped because its page was left
@@ -76,7 +86,7 @@ function PosterBox({ src, pending = false, width, height, alt = '', whenSeen = f
   }, [src, seen])
 
   return (
-    <span ref={box} className={`cv ${state}`} style={{ width, height }}>
+    <span ref={box} className={`cv ${state}${fluid ? ' fluid' : ''}`} style={fluid ? undefined : { width, height }}>
       {src && seen ? (
         <img
           ref={settled}

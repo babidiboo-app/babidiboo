@@ -2,6 +2,7 @@
 export { ActionButtons } from './ActionButtons'
 export { BackButton } from './BackButton'
 export { ChoiceModal } from './ChoiceModal'
+export { Cover } from './Cover'
 export { errorText } from './errorText'
 export { formatDate, formatSize, languageName } from './format'
 export { GrabScope, useGrab, useLeftBehind, type Grab, type Rerun } from './GrabScope'

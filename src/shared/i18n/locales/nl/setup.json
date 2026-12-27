@@ -1,11 +1,10 @@
 {
   "title": "Welkom bij babidiboo",
-  "sub": "Nog een paar vragen en je bent klaar. Bij elke stap staat al een goed antwoord klaar: Volgende is genoeg.",
+  "sub": "Een paar eenvoudige vragen en je bent klaar. Waar het kon, hebben we al een goed antwoord gekozen.",
   "back": "Terug",
   "next": "Volgende",
   "done": "Klaar",
   "progress": "Stap {{n}} van {{total}}",
-  "needKey": "Plak je sleutel en druk op Controleren om verder te gaan, of kies Direct via torrent.",
   "steps": {
     "language": {
       "title": "Taal",
@@ -15,46 +14,71 @@
       "title": "Mappen",
       "sub": "Waar moeten je films, series, muziek en boeken worden opgeslagen?"
     },
-    "method": {
-      "title": "Hoe downloaden",
-      "sub": "Torrents werken meteen, zonder account waar dan ook. Een debrid-dienst is een betaald alternatief dat voor je downloadt, zodat je geen VPN nodig hebt."
+    "protection": {
+      "title": "Veilig downloaden",
+      "sub": "Twee minuten hier kunnen je later problemen besparen. Kies wat bij je past."
     },
-    "sites": {
-      "title": "Sites",
-      "sub": "babidiboo zoekt voor je op meerdere sites. Neem de onze of kies je eigen sites."
+    "debrid": {
+      "title": "Je account koppelen",
+      "sub": "Volg deze stappen, plak aan het eind de sleutel, en je hoeft er nooit meer aan te denken."
     },
-    "trackers": {
-      "title": "Sites voor wat je kijkt",
-      "sub": "Niet verplicht. Een paar extra sites voor films in jouw taal, of voor één soort inhoud die je vaak kijkt. Past er niets, druk dan gewoon op Volgende."
+    "languages": {
+      "title": "Je talen",
+      "sub": "Wil je films en series in een van deze talen? De originele versie zit er altijd bij."
     },
-    "video": {
-      "title": "Videokwaliteit",
-      "sub": "Auto, de download met één klik, kiest met deze keuzes de beste versie voor je."
+    "account": {
+      "title": "Films en series in het {{language}}",
+      "sub": "Voor films en series in het {{language}} heb je een account bij {{sites}} nodig. Je hoeft de details niet te begrijpen: volg de stappen en plak wat er gevraagd wordt."
     },
-    "resolution": {
-      "title": "Videoresolutie",
-      "sub": "Hoe scherp films en series eruitzien. Hoger is scherper, maar neemt meer ruimte in beslag. 1080p is een mooie middenweg."
-    },
-    "audio": {
-      "title": "Gesproken talen",
-      "sub": "In welke talen wil je je films en series horen? De meeste mensen houden de originele taal. Je kunt er meer toevoegen en dit altijd wijzigen in Instellingen › Talen."
-    },
-    "music": {
-      "title": "Muziekkwaliteit",
-      "sub": "De standaardinstellingen zijn voor de meeste mensen goed."
-    },
-    "extras": {
-      "title": "Extra's",
-      "sub": "Niet verplicht. Je mag dit overslaan."
+    "quality": {
+      "title": "Kwaliteit",
+      "sub": "We hebben instellingen gekozen die voor de meeste mensen goed zijn. Druk gewoon op Volgende, of pas ze aan."
     },
     "start": {
       "title": "Starten",
       "sub": "Nog één ding. Daarna kun je beginnen."
     }
   },
-  "noSites": "Zonder sites vindt de zoekopdracht niets.",
-  "noSitesBack": "Sites kiezen",
-  "noSitesGo": "Doorgaan zonder sites",
-  "trackerPending": "Nog niet toegevoegd: {{names}}. Controleer eerst je gegevens.",
-  "trackerSkip": "Verder zonder"
+  "protection": {
+    "recommended": "Aanbevolen",
+    "debrid": {
+      "name": "Een AllDebrid-account gebruiken",
+      "about": "AllDebrid downloadt voor je, dus anderen zien je verbinding nooit. Je hebt geen VPN nodig. Op de volgende pagina laten we zien hoe het werkt."
+    },
+    "vpn": {
+      "name": "Ik heb al een VPN",
+      "about": "Een VPN is een app die je verbinding verbergt. Zet hem aan voordat je downloadt en laat hem aan tot je downloads klaar zijn."
+    },
+    "none": {
+      "name": "Doorgaan zonder een van beide",
+      "about": "Het werkt, maar anderen kunnen je verbinding zien terwijl je downloadt."
+    },
+    "noneWarning": "Afhankelijk van je land kun je een waarschuwing of een boete krijgen. Je kunt altijd bescherming toevoegen in Instellingen.",
+    "cost": "AllDebrid en VPN's zijn betaalde diensten van andere bedrijven. Ze zijn heel goedkoop, een paar euro per maand, en we raden je sterk aan er een te hebben."
+  },
+  "debrid": {
+    "realdebrid": "Ik heb al een Real-Debrid-account",
+    "alldebrid": "Toch AllDebrid gebruiken"
+  },
+  "languages": {
+    "none": "Nee, de originele versie is prima"
+  },
+  "account": {
+    "saved": "{{name}} is gekoppeld. Je kunt verder."
+  },
+  "quality": {
+    "video": "Films en series in 1080p: scherp op elk scherm",
+    "music": "Muziek in goede kwaliteit die overal afspeelt",
+    "size": "Geen heel grote bestanden, zodat je schijf niet volloopt"
+  },
+  "skip": {
+    "debrid": {
+      "help": "Nog geen account? Je kunt zonder verdergaan en het later toevoegen in Instellingen. Tot die tijd zijn je downloads niet beschermd.",
+      "go": "Ik doe dit later"
+    },
+    "account": {
+      "help": "Nog geen account? Je kunt zonder verdergaan en het later toevoegen in Instellingen. Tot die tijd vind je minder in deze taal.",
+      "go": "Ik doe dit later"
+    }
+  }
 }

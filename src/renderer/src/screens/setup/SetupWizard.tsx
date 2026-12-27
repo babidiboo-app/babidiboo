@@ -2,7 +2,7 @@
 // The answers live in a draft until Done, which saves them in one go.
 import { useEffect, useMemo, useState } from 'react'
 import { I18nextProvider, useTranslation } from 'react-i18next'
-import type { Settings, SettingsPatch } from '@shared/types'
+import type { RecommendedSites, Settings, SettingsPatch } from '@shared/types'
 import { call } from '../../lib/babi'
 import { createI18n } from '../../lib/i18n'
 import '../settings/settings.css'
@@ -10,22 +10,32 @@ import './setup.css'
 import { HoverNotes } from '../settings/HoverNotes'
 import { applyPatch } from '../settings/patch'
 import { ErrorScope, useReport } from '../settings/report'
-import { DownloadSection } from '../settings/sections/DownloadSection'
-import { EXTRA_KEYS, ExtrasFields, type ExtraKey } from '../settings/sections/ExtrasSection'
 import { FoldersSection } from '../settings/sections/FoldersSection'
 import { LanguageSection } from '../settings/sections/LanguageSection'
-import { MusicQuality, ResolutionPicker, VideoQuality } from '../settings/sections/QualitySections'
-import { SpokenSection } from '../settings/sections/LanguagesSections'
-import { chosenSiteIds } from '../settings/sections/SitePicker'
-import { SiteCards, SitesChoice } from '../settings/sections/SitesSection'
+import { languageName } from '../settings/sections/SitePicker'
 import { SwitchRow } from '../settings/sections/SwitchRow'
-import { ZlibraryAccount } from '../settings/sections/ZlibrarySection'
 import { useDebridKey } from '../settings/sections/useDebridKey'
-import { pendingTrackers, useSites, useTrackerPicks } from '../settings/sections/useSites'
+import { useSites } from '../settings/sections/useSites'
+import { AccountPage, ContentLanguagesPage, DebridPage, ProtectionPage, QualityPage, type Protection } from './pages'
 
-/** SPEC "First-run setup": the order of the pages. */
-export const STEPS = ['language', 'folders', 'method', 'sites', 'trackers', 'video', 'resolution', 'audio', 'music', 'extras', 'start'] as const
-export type StepId = (typeof STEPS)[number]
+type AccountStep = `account:${string}`
+export type StepId = 'language' | 'folders' | 'protection' | 'debrid' | 'languages' | AccountStep | 'quality' | 'start'
+
+/** SPEC "First-run setup": the pages in order. Two of them depend on earlier answers. */
+export function stepsFor(draft: Settings, recommended: RecommendedSites | null): StepId[] {
+  const wanted = new Set<string>(draft.languages.audio.map((a) => a.lang))
+  const accounts = (recommended?.languages ?? []).filter((l) => l.trackers.length > 0 && wanted.has(l.language))
+  return [
+    'language',
+    'folders',
+    'protection',
+    ...(draft.downloadMethod === 'debrid' ? (['debrid'] as const) : []),
+    'languages',
+    ...accounts.map((l): AccountStep => `account:${l.language}`),
+    'quality',
+    'start'
+  ]
+}
 
 /** Every answer the wizard asks for; account details and the rest stay as main holds them. */
 export function wizardPatch(draft: Settings): SettingsPatch {
@@ -58,82 +68,61 @@ interface WizardProps {
 }
 
 function Wizard({ draft, setDraft, onDone, error, clearError }: WizardProps) {
-  const { t } = useTranslation('setup')
+  const { t, i18n } = useTranslation('setup')
   const { t: ts } = useTranslation('settings')
   const report = useReport()
-  const [index, setIndex] = useState(0)
+  const [step, setStep] = useState<StepId>('language')
   const [working, setWorking] = useState(false)
-  const [extras, setExtras] = useState<Record<ExtraKey, string>>({ tmdbKey: '', fanartKey: '' })
-  const [sitesMode, setSitesMode] = useState<'recommended' | 'own'>('recommended')
-  const [noSitesAsked, setNoSitesAsked] = useState(false)
-  const [pendingAsked, setPendingAsked] = useState(false)
+  /** Downloading directly, but behind the person's own VPN: only changes what this page shows as picked. */
+  const [vpn, setVpn] = useState(false)
+  const [customQuality, setCustomQuality] = useState(false)
 
   const sites = useSites()
-  const picks = useTrackerPicks()
   const debrid = useDebridKey(draft)
 
-  const step = STEPS[index]!
-  const last = index === STEPS.length - 1
+  const steps = stepsFor(draft, sites.recommended)
+  const index = steps.indexOf(step)
+  const last = index === steps.length - 1
   const patch = (change: SettingsPatch) => setDraft(applyPatch(draft, change))
-  const section = { settings: draft, onPatch: patch, bare: true }
+  const page = { settings: draft, onPatch: patch }
 
-  const needsKey = step === 'method' && draft.downloadMethod === 'debrid' && !debrid.connected
+  const account = step.startsWith('account:') ? sites.recommended?.languages.find((l) => step === `account:${l.language}`) : undefined
+  const missing =
+    step === 'debrid'
+      ? !debrid.connected
+      : account !== undefined && !account.trackers.some((tr) => sites.accounts.some((a) => a.definitionId === tr.id && a.enabled))
 
-  const go = (to: number) => {
+  const go = (to: StepId) => {
     clearError()
-    setNoSitesAsked(false)
-    setPendingAsked(false)
-    picks.setOpen(null)
-    setIndex(Math.min(Math.max(to, 0), STEPS.length - 1))
+    setStep(to)
   }
 
-  const noSites = step === 'sites' && chosenSiteIds(sites, draft.sites.useRecommended).size === 0
-  /** Ticked on the trackers page but not checked yet: Next says so instead of quietly dropping them. */
-  const pending = step === 'trackers' ? pendingTrackers(sites, picks) : []
-
-  /** Back to the recommended set drops the sites picked on this page, but never the language trackers saved after it. */
-  const chooseSitesMode = async (mode: 'recommended' | 'own') => {
-    setSitesMode(mode)
-    if (mode !== 'recommended') return
-    patch({ sites: { useRecommended: true } })
-    const suggested = new Set(sites.recommended?.languages.flatMap((l) => l.trackers.map((tr) => tr.id)))
-    for (const account of sites.accounts.filter((a) => !suggested.has(a.definitionId))) {
-      try {
-        await call('indexers.removeAccount', { id: account.id })
-        sites.accountRemoved(account.id)
-      } catch (e) {
-        report(e)
-      }
-    }
+  const protection: Protection = draft.downloadMethod === 'debrid' ? 'debrid' : vpn ? 'vpn' : 'none'
+  const protect = (choice: Protection) => {
+    setVpn(choice === 'vpn')
+    patch({ downloadMethod: choice === 'debrid' ? 'debrid' : 'torrent' })
   }
 
-  const next = () => {
-    if (needsKey) return
-    if (noSites && !noSitesAsked) {
-      setNoSitesAsked(true)
-      return
-    }
-    if (pending.length > 0) {
-      setPendingAsked(true)
-      return
-    }
-    go(index + 1)
+  const skip = () => {
+    if (step === 'debrid') protect('none')
+    go(steps[index + 1]!)
   }
 
   const finish = async () => {
     setWorking(true)
     clearError()
     try {
-      for (const name of EXTRA_KEYS) {
-        const value = extras[name].trim()
-        if (value !== '') await call('settings.setSecret', { name, value })
-      }
       onDone(await call('setup.complete', { patch: wizardPatch(draft) }))
     } catch (e) {
       report(e)
       setWorking(false)
     }
   }
+
+  const text = account ? 'account' : step
+  const vars = account
+    ? { language: languageName(account.language, i18n.language), sites: account.trackers.map((tr) => tr.name).join(', ') }
+    : {}
 
   return (
     <HoverNotes>
@@ -148,13 +137,13 @@ function Wizard({ draft, setDraft, onDone, error, clearError }: WizardProps) {
                 </div>
               </header>
             ) : null}
-            <ol className="dots" aria-label={t('progress', { n: index + 1, total: STEPS.length })}>
-              {STEPS.map((id, i) => (
+            <ol className="dots" aria-label={t('progress', { n: index + 1, total: steps.length })}>
+              {steps.map((id, i) => (
                 <li key={id} className={i < index ? 'done' : i === index ? 'now' : ''} aria-current={i === index ? 'step' : undefined} />
               ))}
             </ol>
-            <h2 className="title step-title">{t(`steps.${step}.title`)}</h2>
-            <p className="step-sub">{t(`steps.${step}.sub`)}</p>
+            <h2 className="title step-title">{t(`steps.${text}.title`, vars)}</h2>
+            <p className="step-sub">{t(`steps.${text}.sub`, vars)}</p>
 
             {error ? (
               <div className="note" role="alert">
@@ -164,74 +153,28 @@ function Wizard({ draft, setDraft, onDone, error, clearError }: WizardProps) {
 
             <div className="step-body">
               {step === 'language' ? <LanguageSection bare value={draft.language} onPick={(language) => patch({ language })} /> : null}
-              {step === 'folders' ? <FoldersSection {...section} /> : null}
-              {step === 'method' ? <DownloadSection {...section} debrid={debrid} /> : null}
-              {step === 'sites' ? (
-                <SitesChoice
-                  mode={sitesMode}
-                  onMode={(mode) => void chooseSitesMode(mode)}
-                  sites={sites}
-                  useRecommended={draft.sites.useRecommended}
-                  onUseRecommended={(useRecommended) => patch({ sites: { useRecommended } })}
-                />
-              ) : null}
-              {step === 'trackers' ? <SiteCards sites={sites} picks={picks} /> : null}
-              {step === 'video' ? <VideoQuality {...section} /> : null}
-              {step === 'resolution' ? <ResolutionPicker {...section} /> : null}
-              {step === 'audio' ? <SpokenSection {...section} /> : null}
-              {step === 'music' ? <MusicQuality {...section} /> : null}
-              {step === 'extras' ? (
-                <>
-                  <ExtrasFields values={extras} onChange={(name, value) => setExtras((all) => ({ ...all, [name]: value }))} />
-                  <ZlibraryAccount heading="h3" />
-                </>
-              ) : null}
+              {step === 'folders' ? <FoldersSection {...page} bare /> : null}
+              {step === 'protection' ? <ProtectionPage value={protection} onPick={protect} /> : null}
+              {step === 'debrid' ? <DebridPage {...page} debrid={debrid} /> : null}
+              {step === 'languages' ? <ContentLanguagesPage {...page} /> : null}
+              {account ? <AccountPage key={account.language} language={account.language} trackers={account.trackers} sites={sites} /> : null}
+              {step === 'quality' ? <QualityPage {...page} open={customQuality} onOpen={() => setCustomQuality(true)} /> : null}
               {step === 'start' ? (
                 <SwitchRow label={ts('start.label')} tip={ts('tips.start')} checked={draft.startAtLogin} onChange={(startAtLogin) => patch({ startAtLogin })} />
               ) : null}
             </div>
 
-            {needsKey ? <p className="help need-key">{t('needKey')}</p> : null}
-
-            {noSites && noSitesAsked ? (
-              <div className="note no-sites" role="alert">
-                <p>{t('noSites')}</p>
-                <div className="btns">
-                  <button
-                    type="button"
-                    className="btn sm"
-                    onClick={() => {
-                      setNoSitesAsked(false)
-                      setSitesMode('own')
-                    }}
-                  >
-                    {t('noSitesBack')}
-                  </button>
-                  <button type="button" className="btn sm" onClick={() => go(index + 1)}>
-                    {t('noSitesGo')}
-                  </button>
-                </div>
-              </div>
-            ) : null}
-
-            {pending.length > 0 && pendingAsked ? (
-              <div className="note no-sites pending" role="alert">
-                <p>{t('trackerPending', { names: pending.map((p) => p.name).join(', ') })}</p>
-                <button
-                  type="button"
-                  className="btn sm"
-                  onClick={() => {
-                    for (const p of pending) picks.setAsking(p.id, false)
-                    go(index + 1)
-                  }}
-                >
-                  {t('trackerSkip')}
+            {missing ? (
+              <div className="skip">
+                <p className="help">{t(`skip.${text}.help`)}</p>
+                <button type="button" className="btn sm" onClick={skip}>
+                  {t(`skip.${text}.go`)}
                 </button>
               </div>
             ) : null}
 
             <div className="btns end wiz-nav">
-              <button type="button" className="btn" disabled={index === 0 || working} onClick={() => go(index - 1)}>
+              <button type="button" className="btn" disabled={index === 0 || working} onClick={() => go(steps[index - 1]!)}>
                 {t('back')}
               </button>
               {last ? (
@@ -239,7 +182,7 @@ function Wizard({ draft, setDraft, onDone, error, clearError }: WizardProps) {
                   {t('done')}
                 </button>
               ) : (
-                <button type="button" className="btn pri" disabled={needsKey || working} onClick={next}>
+                <button type="button" className="btn pri" disabled={missing || working} onClick={() => go(steps[index + 1]!)}>
                   {t('next')}
                 </button>
               )}
@@ -252,7 +195,8 @@ function Wizard({ draft, setDraft, onDone, error, clearError }: WizardProps) {
 }
 
 export function SetupWizard({ initial, onDone }: Props) {
-  const [draft, setDraft] = useState(initial)
+  // A debrid service is what we recommend, so it is the answer already picked.
+  const [draft, setDraft] = useState(() => applyPatch(initial, { downloadMethod: 'debrid' }))
   const i18n = useMemo(() => createI18n(draft.language), [draft.language])
   useEffect(() => {
     document.documentElement.lang = draft.language

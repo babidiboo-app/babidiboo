@@ -1,11 +1,10 @@
 {
   "title": "Welcome to babidiboo",
-  "sub": "A few questions and you are ready. Every step already has a good answer: Next is enough.",
+  "sub": "A few simple questions and you are ready. We picked a good answer wherever we could.",
   "back": "Back",
   "next": "Next",
   "done": "Done",
   "progress": "Step {{n}} of {{total}}",
-  "needKey": "Paste your key and press Check to continue, or pick Torrent directly.",
   "steps": {
     "language": {
       "title": "Language",
@@ -15,46 +14,71 @@
       "title": "Folders",
       "sub": "Where should your movies, TV shows, music and books be saved?"
     },
-    "method": {
-      "title": "How to download",
-      "sub": "Torrents work right away, with no account anywhere. A debrid service is a paid alternative that downloads for you, so you need no VPN."
+    "protection": {
+      "title": "Stay safe while downloading",
+      "sub": "Two minutes here can save you trouble later. Pick what fits you."
     },
-    "sites": {
-      "title": "Sites",
-      "sub": "babidiboo looks on several sites for you. Use ours, or choose your own."
+    "debrid": {
+      "title": "Connect your account",
+      "sub": "Follow these steps, paste the key at the end, and you never have to think about it again."
     },
-    "trackers": {
-      "title": "Sites for what you watch",
-      "sub": "Optional. A few extra sites for films in your language, or for one kind of thing you watch a lot. If none fit, just press Next."
+    "languages": {
+      "title": "Your languages",
+      "sub": "Will you want films and shows in any of these languages? The original version is always included."
     },
-    "video": {
-      "title": "Video quality",
-      "sub": "Auto, the one-click download, picks the best copy for you using these choices."
+    "account": {
+      "title": "Content in {{language}}",
+      "sub": "To get films and shows in {{language}}, babidiboo needs you to have an account with {{sites}}. No need to understand the details: follow the steps and paste what it asks for."
     },
-    "resolution": {
-      "title": "Video resolution",
-      "sub": "How sharp films and shows look. Higher is sharper but takes more space. 1080p is a good balance."
-    },
-    "audio": {
-      "title": "Spoken languages",
-      "sub": "Which languages do you want to hear? Most people keep the original language. You can add more, and change this any time in Settings › Languages."
-    },
-    "music": {
-      "title": "Music quality",
-      "sub": "The defaults are good for most people."
-    },
-    "extras": {
-      "title": "Extras",
-      "sub": "Optional. You can skip this."
+    "quality": {
+      "title": "Quality",
+      "sub": "We chose settings that suit most people. Just press Next, or customize them."
     },
     "start": {
       "title": "Start",
       "sub": "One last thing. Then you can start."
     }
   },
-  "noSites": "With no sites, searches will find nothing.",
-  "noSitesBack": "Choose sites",
-  "noSitesGo": "Continue without sites",
-  "trackerPending": "Not added yet: {{names}}. Check your details first.",
-  "trackerSkip": "Go on without it"
+  "protection": {
+    "recommended": "Recommended",
+    "debrid": {
+      "name": "Use an AllDebrid account",
+      "about": "AllDebrid downloads for you, so other people never see your connection. No VPN needed. We show you how to set it up on the next page."
+    },
+    "vpn": {
+      "name": "I already have a VPN",
+      "about": "A VPN is an app that hides your connection. Turn it on before you download, and leave it on until your downloads are finished."
+    },
+    "none": {
+      "name": "Continue without either",
+      "about": "It works, but your connection is visible to others while you download."
+    },
+    "noneWarning": "Depending on your country, you could receive a warning letter or a fine. You can add protection at any time in Settings.",
+    "cost": "AllDebrid and VPNs are paid services, run by other companies. They are very cheap, a few euros a month, and we strongly recommend having one."
+  },
+  "debrid": {
+    "realdebrid": "I already have a Real-Debrid account",
+    "alldebrid": "Use AllDebrid instead"
+  },
+  "languages": {
+    "none": "No, the original version is fine"
+  },
+  "account": {
+    "saved": "{{name}} is connected. You can continue."
+  },
+  "quality": {
+    "video": "Films and shows in 1080p: sharp on any screen",
+    "music": "Music in good quality that plays everywhere",
+    "size": "No very large files, so your disk does not fill up"
+  },
+  "skip": {
+    "debrid": {
+      "help": "No account yet? You can go on without it and add it later in Settings. Until then, your downloads are not protected.",
+      "go": "I'll do this later"
+    },
+    "account": {
+      "help": "No account yet? You can go on without it and add it later in Settings. Until then, you will find less in this language.",
+      "go": "I'll do this later"
+    }
+  }
 }

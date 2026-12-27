@@ -1,4 +1,4 @@
-// Quality for Auto, in the three pieces the wizard shows on separate pages and Settings stacks in one block.
+// Quality for Auto, in three pieces: Settings stacks them in one block, the wizard shows them after Customize.
 import { useTranslation } from 'react-i18next'
 import { RESOLUTIONS, type MusicSource } from '@shared/types'
 import { CodecProfilePicker } from './CodecProfilePicker'
@@ -50,12 +50,12 @@ export function VideoQuality({ settings, onPatch }: Piece) {
   )
 }
 
-/** "Video resolution": one-click choice of how sharp downloads look, separately for Movies and TV Shows. The wizard page already carries this heading. */
-export function ResolutionPicker({ settings, onPatch, bare }: Piece & Pick<SectionProps, 'bare'>) {
+/** "Video resolution": one-click choice of how sharp downloads look, separately for Movies and TV Shows. */
+export function ResolutionPicker({ settings, onPatch }: Piece) {
   const { t } = useTranslation('settings')
   return (
     <div className="blk">
-      {bare ? null : <p className="sh">{t('quality.picks')}</p>}
+      <p className="sh">{t('quality.picks')}</p>
       {(['movies', 'tv'] as const).map((kind) => (
         <div className="line" key={kind}>
           <span className="l" id={`res-label-${kind}`}>

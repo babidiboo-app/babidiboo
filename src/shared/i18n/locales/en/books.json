@@ -15,6 +15,11 @@
     "comic": "Comic",
     "manga": "Manga"
   },
+  "place": {
+    "whole": "The whole story, volumes {{from}} to {{to}}",
+    "one": "Volume {{from}} of {{name}}",
+    "some": "Volumes {{from}} to {{to}} of {{name}}"
+  },
   "authors_one": "Author",
   "authors_other": "Authors",
   "year": "First published",
@@ -30,7 +35,9 @@
     "title": "Editions",
     "audiobooks": "Audiobooks",
     "noLanguage": "Language not stated",
-    "noFacts": "Nothing else is known about this one",
+    "noPublisher": "Publisher not stated",
+    "pages_one": "{{count}} page",
+    "pages_other": "{{count}} pages",
     "more_one": "And {{count}} more edition.",
     "more_other": "And {{count}} more editions."
   }

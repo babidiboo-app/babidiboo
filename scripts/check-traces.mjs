@@ -242,7 +242,8 @@ function checkPeTime(where, bytes) {
 // Resources/app.asar: Info.plist, the icon and Resources/bin are babidiboo's, the frameworks and the
 // .lproj folders Electron's. resources/tmdb-titles.json is TMDB's film and show titles, not babidiboo's
 // text: third-party, so the word list is not read in it (machine names still are, as in every file).
-const OWN_IN_APP_FOLDER = /^(?:resources\/(?!tmdb-titles\.json$)|AppRun$|[^/]+\.desktop$|Uninstall [^/]+\.exe$|Info\.plist$|Resources\/(?:app\.asar|bin\/|[^/]+\.icns$))/
+// Same for yt-dlp in bin/: its makers' own program, shipped as they publish it.
+const OWN_IN_APP_FOLDER = /^(?:resources\/(?!tmdb-titles\.json$|bin\/yt-dlp-)|AppRun$|[^/]+\.desktop$|Uninstall [^/]+\.exe$|Info\.plist$|Resources\/(?:app\.asar|bin\/(?!yt-dlp-)|[^/]+\.icns$))/
 
 /** The folder holding resources/app.asar (Resources/ on macOS) for a file inside an unpacked app, else null. */
 function appFolder(path) {

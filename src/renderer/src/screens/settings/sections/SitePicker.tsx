@@ -1,4 +1,4 @@
-// The one way to choose sites, in setup and in Settings: the whole catalogue, searchable and
+// The one way to choose sites, in Settings only: the whole catalogue, searchable and
 // filterable. Ticking an open site adds it; ticking a site that needs an account asks for the
 // details first and only a successful check adds it. Unticking removes. The recommended set is
 // ticked by default; unticking one of them turns the set into the person's own list.
@@ -24,10 +24,15 @@ export function languageName(code: string, locale: string): string {
   }
 }
 
+/** Every site of the recommended set: the general ones, then the ones asked for one kind of thing only (Nyaa for anime). */
+export const recommendedSiteIds = (sites: SitesData): string[] => [
+  ...(sites.recommended?.sites ?? []).map((s) => s.id),
+  ...(sites.recommended?.contents ?? []).flatMap((c) => c.sites.map((s) => s.id))
+]
+
 /** Ids of the sites that are on: the recommended set while it is on, plus every enabled account. */
 export function chosenSiteIds(sites: SitesData, useRecommended: boolean): Set<string> {
-  const ids = new Set<string>()
-  if (useRecommended) for (const s of sites.recommended?.sites ?? []) ids.add(s.id)
+  const ids = new Set(useRecommended ? recommendedSiteIds(sites) : [])
   for (const a of sites.accounts) if (a.enabled) ids.add(a.definitionId)
   return ids
 }
@@ -81,6 +86,14 @@ export function useSiteSwitch(sites: SitesData) {
       if (!account) return
       await call('indexers.removeAccount', { id: account.id })
       sites.accountRemoved(account.id)
+    },
+    /** Take the recommended set apart into the person's own list, minus `except`. */
+    async leaveRecommended(except: string, catalog: CatalogEntry[]) {
+      const known = new Set(catalog.map((e) => e.id))
+      for (const id of recommendedSiteIds(sites)) {
+        if (id === except || !known.has(id) || sites.accounts.some((a) => a.definitionId === id && a.enabled)) continue
+        sites.accountSaved(await call('indexers.saveAccount', { definitionId: id, credentials: {}, enabled: true }))
+      }
     }
   }
 }
@@ -90,13 +103,14 @@ interface FormProps {
   /** Keeps field ids unique when the same site shows in two lists. */
   idPrefix: string
   onSaved(account: IndexerAccount): void
-  onCancel(): void
+  /** Absent on a page that explains the account itself: no introduction, no Cancel, no how-to button. */
+  onCancel?(): void
   /** The how-to window for this site's account; the general one when unset. */
   howTo?: HowToId
 }
 
 /** Details for a site that needs an account, then Check and save. */
-function AccountForm({ entry, idPrefix, onSaved, onCancel, howTo = 'site' }: FormProps) {
+export function AccountForm({ entry, idPrefix, onSaved, onCancel, howTo = 'site' }: FormProps) {
   const { t } = useTranslation('settings')
   const errorText = useErrorText()
   const [values, setValues] = useState<Record<string, string>>({})
@@ -137,7 +151,7 @@ function AccountForm({ entry, idPrefix, onSaved, onCancel, howTo = 'site' }: For
         void submit()
       }}
     >
-      <p className="help">{t('sites.accountIntro', { name: entry.name })}</p>
+      {onCancel ? <p className="help">{t('sites.accountIntro', { name: entry.name })}</p> : null}
       <FieldInputs
         idPrefix={`${idPrefix}-${entry.id}`}
         fields={entry.fields}
@@ -157,10 +171,14 @@ function AccountForm({ entry, idPrefix, onSaved, onCancel, howTo = 'site' }: For
         <button type="submit" className="btn pri sm" disabled={busy}>
           {busy ? t('sites.checking') : t('sites.checkSave')}
         </button>
-        <button type="button" className="btn sm" disabled={busy} onClick={onCancel}>
-          {t('cancel')}
-        </button>
-        <HowToButton id={howTo} name={entry.name} />
+        {onCancel ? (
+          <>
+            <button type="button" className="btn sm" disabled={busy} onClick={onCancel}>
+              {t('cancel')}
+            </button>
+            <HowToButton id={howTo} name={entry.name} />
+          </>
+        ) : null}
       </div>
     </form>
   )
@@ -238,7 +256,7 @@ export function SitePicker({ sites, useRecommended, onUseRecommended }: Props) {
   const [access, setAccess] = useState<Access>('all')
   const [asking, setAsking] = useState<string | null>(null)
 
-  const recommendedIds = useMemo(() => new Set((sites.recommended?.sites ?? []).map((s) => s.id)), [sites.recommended])
+  const recommendedIds = useMemo(() => new Set(recommendedSiteIds(sites)), [sites])
   const chosen = chosenSiteIds(sites, useRecommended)
 
   const languages = useMemo(() => {
@@ -256,18 +274,6 @@ export function SitePicker({ sites, useRecommended, onUseRecommended }: Props) {
       .sort((a, b) => Number(recommendedIds.has(b.id)) - Number(recommendedIds.has(a.id)) || a.name.localeCompare(b.name))
   }, [catalog, query, media, language, access, recommendedIds])
 
-  const accountOf = (id: string) => sites.accounts.find((a) => a.definitionId === id)
-
-  /** Take the recommended set apart into the person's own list, minus `except`. */
-  const leaveRecommended = async (except: string) => {
-    const known = new Set((catalog ?? []).map((e) => e.id))
-    for (const s of sites.recommended?.sites ?? []) {
-      if (s.id === except || !known.has(s.id) || accountOf(s.id)?.enabled) continue
-      sites.accountSaved(await call('indexers.saveAccount', { definitionId: s.id, credentials: {}, enabled: true }))
-    }
-    onUseRecommended(false)
-  }
-
   const toggle = (entry: CatalogEntry) => {
     if (sw.busy) return
     const isOn = chosen.has(entry.id)
@@ -277,7 +283,10 @@ export function SitePicker({ sites, useRecommended, onUseRecommended }: Props) {
     }
     void sw.run(entry.id, async () => {
       if (!isOn) return sw.addOpen(entry.id)
-      if (useRecommended && recommendedIds.has(entry.id)) await leaveRecommended(entry.id)
+      if (useRecommended && recommendedIds.has(entry.id)) {
+        await sw.leaveRecommended(entry.id, catalog ?? [])
+        onUseRecommended(false)
+      }
       await sw.remove(entry.id)
     })
   }

@@ -1,13 +1,13 @@
-// Every edition the catalog lists for a book, by language; the app's own language is open. Audiobooks have a fold of
-// their own: the catalog seldom says their language.
+// Every edition the catalog lists for a book, one language at a time; the app's own language is shown first. Audiobooks
+// have a button of their own: the catalog seldom says their language.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BookEdition, BookEditions } from '@shared/types'
 import { call } from '../../lib/babi'
-import { errorText } from '../../components/media'
+import { Cover, errorText } from '../../components/media'
 import { endonym, orderLanguages } from '../../components/LanguageLabel'
 
-interface Fold {
+interface Group {
   key: string
   name: string
   editions: BookEdition[]
@@ -31,10 +31,12 @@ function byLanguage(editions: readonly BookEdition[], own: string): [string | nu
   })
 }
 
-export function Editions({ bookId }: { bookId: string }) {
+/** `coverUrl`: the book's own, for the editions that have none. */
+export function Editions({ bookId, coverUrl }: { bookId: string; coverUrl: string | null }) {
   const { t, i18n } = useTranslation('books')
   const [found, setFound] = useState<BookEditions | null>(null)
   const [failed, setFailed] = useState<string | null>(null)
+  const [shown, setShown] = useState<string | null>(null)
   const latest = useRef(0)
 
   const load = useCallback(async () => {
@@ -55,12 +57,24 @@ export function Editions({ bookId }: { bookId: string }) {
   if (found?.editions.length === 0) return null
   const text = found?.editions.filter((edition) => !isAudio(edition)) ?? []
   const audio = found?.editions.filter(isAudio) ?? []
-  const folds: Fold[] = byLanguage(text, i18n.language).map(([code, editions]) => ({ key: code ?? '', name: code ? endonym(code) : t('editions.noLanguage'), editions }))
+  const groups: Group[] = byLanguage(text, i18n.language).map(([code, editions]) => ({ key: code ?? '', name: code ? endonym(code) : t('editions.noLanguage'), editions }))
   // Right after the person's own language, so it is seen.
-  if (audio.length > 0) folds.splice(1, 0, { key: 'audio', name: t('editions.audiobooks'), editions: audio })
+  if (audio.length > 0) groups.splice(1, 0, { key: 'audio', name: t('editions.audiobooks'), editions: audio })
+  const group = groups.find(({ key }) => key === shown) ?? groups[0]
   return (
     <>
-      <h2 className="sec">{t('editions.title')}</h2>
+      <div className="edh">
+        <h2 className="sec">{t('editions.title')}</h2>
+        {groups.length > 1 ? (
+          <div className="bk-langs" role="group" aria-label={t('editions.title')}>
+            {groups.map(({ key, name }) => (
+              <button key={key} type="button" aria-pressed={key === group!.key} onClick={() => setShown(key)}>
+                {name}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
       {failed ? (
         <div className="stat" role="alert">
           <p>{failed}</p>
@@ -74,29 +88,23 @@ export function Editions({ bookId }: { bookId: string }) {
           {t('loading')}
         </p>
       ) : null}
-      <div className="list">
-        {folds.map(({ key, name, editions }, i) => (
-          <details key={key} className="eds" open={i === 0}>
-            <summary>
-              {name} <span className="mute">({editions.length})</span>
-            </summary>
-            <div className="eps">
-              {editions.map((edition, n) => (
-                <div key={n} className="ep">
-                  <div className="grow">
-                    <div className="nm">{edition.title}</div>
-                    <div className="mute">
-                      {[key === 'audio' && edition.language && endonym(edition.language), edition.publisher, edition.year, edition.format, edition.isbn && `ISBN ${edition.isbn}`]
-                        .filter(Boolean)
-                        .join(' · ') || t('editions.noFacts')}
-                    </div>
-                  </div>
-                </div>
-              ))}
+      {group ? (
+        <div className="gal">
+          {group.editions.map((edition, i) => (
+            <div key={`${group.key}${i}`} className="ed">
+              <div className="cov">
+                <Cover src={edition.coverUrl} fallback={coverUrl} alt={edition.title} />
+              </div>
+              <b>{edition.publisher ?? t('editions.noPublisher')}</b>
+              {[
+                [edition.year, edition.format].filter(Boolean).join(' · '),
+                edition.pages && t('editions.pages', { count: edition.pages }),
+                group.key === 'audio' && edition.language && endonym(edition.language)
+              ].map((line, n) => (line ? <span key={n}>{line}</span> : null))}
             </div>
-          </details>
-        ))}
-      </div>
+          ))}
+        </div>
+      ) : null}
       {found && found.more > 0 ? <p className="mute">{t('editions.more', { count: found.more })}</p> : null}
     </>
   )

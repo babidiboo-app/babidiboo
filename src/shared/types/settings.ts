@@ -144,11 +144,6 @@ export interface Settings {
   startAtLogin: boolean
   showMessageBar: boolean
   /**
-   * The window offering the sites for one kind of thing (Anime → Nyaa) was shown, or never needs to be:
-   * finishing setup sets it, so only people whose setup ended before release 0.1.12 see that window, once.
-   */
-  contentSitesOffered: boolean
-  /**
    * The one-time window offering to tidy the films and episodes downloaded before 0.1.16 was answered, or never
    * needs to be: finishing setup sets it (nothing is downloaded yet).
    */
@@ -198,7 +193,6 @@ export function defaultSettings(folders: Settings['folders']): Settings {
     books: { askZlibraryLogin: true },
     startAtLogin: false,
     showMessageBar: true,
-    contentSitesOffered: false,
     tracksLibraryOffered: false,
     artistView: {
       sort: { albums: 'popular', songs: 'popular' },

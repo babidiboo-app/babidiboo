@@ -130,6 +130,8 @@ export interface Harness {
     tracklists: Map<string, ReleaseTracklist[]>
   }
   books: Map<string, BookDetails>
+  /** Book numbers the catalog knows as one printing. */
+  printings: string[][]
   /** What Z-Library answers, by query (a throw = out of reach), and what it was asked. */
   zlibrary: { results: (query: Parameters<ZlibraryService['search']>[0]) => ZlibraryCopy[]; asked: string[] }
   /** What the VPN guard answers to shouldWarn(), and how often it was asked. */
@@ -227,12 +229,14 @@ export function makeHarness(options: { real?: boolean } = {}): Harness {
     music: { songs: new Map(), albums: new Map(), tracklists: new Map() },
     yt: { videos: new Map(), throws: false, asked: [] as string[] },
     books: new Map(),
+    printings: [],
     zlibrary: { results: () => [], asked: [] as string[] },
     vpn: { warn: false, asked: 0 }
   } as unknown as Harness
 
   const downloads: DownloadsService = {
     list: () => [],
+    running: () => false,
     enqueue: (r) => {
       h.enqueued.push(r)
       return h.enqueued.length
@@ -349,7 +353,8 @@ export function makeHarness(options: { real?: boolean } = {}): Harness {
           const { imdbId, tvdbId, originalTitle, englishTitle, otherTitles, releaseYears } = h.tmdb.ids.get(`${kind}:${id}`) ?? { imdbId: null, tvdbId: null, originalTitle: null, englishTitle: null }
           return { imdbId, tvdbId, titles: [originalTitle, englishTitle].filter((t): t is string => !!t), otherTitles: otherTitles ?? [], releaseYears: releaseYears ?? [] }
         },
-        namesakeYears: async (id: number) => h.tmdb.namesakes.get(id) ?? []
+        namesakeYears: async (id: number) => h.tmdb.namesakes.get(id) ?? [],
+        asianSeries: async () => []
       },
       indexers: {
         recommended: async () => ({ sites: [], languages: [] }),
@@ -426,7 +431,8 @@ export function makeHarness(options: { real?: boolean } = {}): Harness {
         },
         editions: async () => {
           throw new Error('unused')
-        }
+        },
+        printings: async () => h.printings
       },
       zlibrary: {
         kind: 'zlibrary',
@@ -454,7 +460,7 @@ export function makeHarness(options: { real?: boolean } = {}): Harness {
           return v ? { videoId: v.videoId, title: `${input.title} (audio)`, durationSeconds: v.durationSeconds } : null
         },
         byName: async () => null,
-        ensureTools: async () => {},
+        keepToolsFresh: () => {},
         fetch: async () => [],
         discard: async () => {}
       },

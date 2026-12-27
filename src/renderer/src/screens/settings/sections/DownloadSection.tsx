@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DEBRID_SERVICES } from './choices'
 import { PixelIcon } from '../../../components/PixelIcon'
@@ -6,6 +6,7 @@ import { Group } from './Group'
 import { TorrentPrivacy } from './TorrentPrivacy'
 import type { SectionProps } from './types'
 import type { DebridKey } from './useDebridKey'
+import { DebridKeyForm } from './DebridKeyForm'
 import { HowToButton } from './HowToWindow'
 import { WhyDebridWindow } from './WhyDebridWindow'
 
@@ -13,33 +14,14 @@ interface Props extends SectionProps {
   debrid: DebridKey
 }
 
-/** "Premium until 3 March" (the year only when it is not this one). */
-function formatDate(iso: string, language: string): string {
-  const date = new Date(`${iso.slice(0, 10)}T00:00:00Z`)
-  const sameYear = date.getUTCFullYear() === new Date().getUTCFullYear()
-  return new Intl.DateTimeFormat(language, {
-    timeZone: 'UTC',
-    day: 'numeric',
-    month: 'long',
-    ...(sameYear ? {} : { year: 'numeric' })
-  }).format(date)
-}
-
-export function DownloadSection({ settings, onPatch, bare, debrid }: Props) {
-  const { t, i18n } = useTranslation('settings')
+export function DownloadSection({ settings, onPatch, debrid }: Props) {
+  const { t } = useTranslation('settings')
   const torrent = settings.downloadMethod === 'torrent'
   const service = settings.debrid.service
-  const serviceName = t(`download.services.${service}`)
-  const { view } = debrid
-
   const [why, setWhy] = useState(false)
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    void debrid.check()
-  }
 
   return (
-    <Group title={t('download.title')} bare={bare}>
+    <Group title={t('download.title')}>
       <button type="button" className="link why-link" onClick={() => setWhy(true)}>
         {t('download.why.button')}
       </button>
@@ -87,50 +69,7 @@ export function DownloadSection({ settings, onPatch, bare, debrid }: Props) {
                 </label>
               ))}
             </div>
-            <form className="line" onSubmit={submit}>
-              <label className="l" htmlFor="debrid-key">
-                {t('download.key')}
-              </label>
-              <input
-                id="debrid-key"
-                className="field"
-                autoComplete="off"
-                spellCheck={false}
-                value={debrid.value}
-                placeholder={view.kind === 'ok' ? t('download.keySaved') : t('download.keyPlaceholder')}
-                onChange={(e) => debrid.setValue(e.target.value)}
-              />
-              {view.kind === 'ok' ? (
-                <span className="keyok" role="img" aria-label={t('download.keyChecked')} title={t('download.keyChecked')}>
-                  <PixelIcon name="check" size={22} />
-                </span>
-              ) : (
-                <button
-                  type="submit"
-                  className="btn sm"
-                  disabled={view.kind === 'checking' || debrid.value.trim() === ''}
-                  data-tip={t('tips.check')}
-                >
-                  {view.kind === 'checking' ? t('download.checking') : t('download.check')}
-                </button>
-              )}
-            </form>
-            {view.kind === 'ok' ? (
-              <div className="okline" role="status">
-                {view.premiumUntil
-                  ? t('download.connected', {
-                      service: serviceName,
-                      user: view.username,
-                      date: formatDate(view.premiumUntil, i18n.language)
-                    })
-                  : t('download.connectedNoEnd', { service: serviceName, user: view.username })}
-              </div>
-            ) : null}
-            {view.kind === 'fail' ? (
-              <div className="okline bad" role="alert">
-                {t(`download.fail.${view.reason}`, { service: serviceName })}
-              </div>
-            ) : null}
+            <DebridKeyForm service={service} debrid={debrid} />
             <HowToButton id={service} />
           </div>
         )}

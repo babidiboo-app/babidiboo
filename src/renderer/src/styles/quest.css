@@ -251,9 +251,6 @@ h2.sec:first-child{margin-top:0}
 .ep .n{font-size:14px;width:26px;color:var(--mute)}
 .ep .grow{flex:1;min-width:140px}
 .ep .nm{font-weight:600}
-.eds{border:3px solid var(--line);background:var(--panel)}
-.eds summary{padding:10px 14px;font-weight:600;cursor:pointer}
-.eds summary:hover,.eds summary:focus-visible{color:var(--accent)}
 
 /* tabs and toolbar */
 .tabs{display:flex;gap:6px;border-bottom:4px solid var(--edge);margin-top:18px}

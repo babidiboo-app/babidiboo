@@ -17,10 +17,10 @@
     "alldebrid": {
       "title": "How to get an AllDebrid key",
       "intro": "AllDebrid is a paid service, a few euros a month. It downloads films and shows on its own computers, then babidiboo fetches them from there. To connect it, babidiboo needs a key: a long code that lets the app use your account.",
-      "s1": "Open alldebrid.com in your browser (the first button below does it).",
-      "s2": "Click Sign up, choose a username and a password, and confirm your email address.",
+      "s1": "Open alldebrid.com in your browser.",
+      "s2": "Click “Register Free”. Type an email address and a password twice, accept the terms, then confirm with the email you receive.",
       "s3": "Buy a premium plan. The key only works while your account is premium.",
-      "s4": "Open the API keys page (the second button below). Type a name, for example babidiboo, and create the key.",
+      "s4": "Open the API keys page. Under “New key”, type a name, for example babidiboo, and press “Create”.",
       "s5": "Copy the key, paste it in the Your key box in babidiboo and press Check.",
       "links": {
         "site": "Open alldebrid.com",
@@ -30,10 +30,10 @@
     "realdebrid": {
       "title": "How to get a Real-Debrid key",
       "intro": "Real-Debrid is a paid service, a few euros a month. It downloads films and shows on its own computers, then babidiboo fetches them from there. To connect it, babidiboo needs a key: a long code that lets the app use your account.",
-      "s1": "Open real-debrid.com in your browser (the first button below does it).",
+      "s1": "Open real-debrid.com in your browser.",
       "s2": "Click Sign up, choose a username and a password, and confirm your email address.",
       "s3": "Buy a premium plan. The key only works while your account is premium.",
-      "s4": "Open the API token page (the second button below). Your key is shown there as your private API token.",
+      "s4": "Open the API token page. Your key is shown there as your private API token.",
       "s5": "Copy it, paste it in the Your key box in babidiboo and press Check.",
       "links": {
         "site": "Open real-debrid.com",
@@ -43,10 +43,10 @@
     "tmdbKey": {
       "title": "How to get a TMDB key",
       "intro": "TMDB is the free film and TV database babidiboo uses for titles, posters and details. babidiboo works without a key of your own; with one, searches are faster. The key is free.",
-      "s1": "Create a free account on themoviedb.org (the first button below), then confirm your email address.",
-      "s2": "Log in and open the API page of your settings (the second button below). Ask for a key, choose personal use and fill in the short form.",
+      "s1": "Create a free account on themoviedb.org, then confirm your email address.",
+      "s2": "Log in and open the API page of your settings. Ask for a key, choose personal use and fill in the short form.",
       "s3": "Copy the API key, or the longer API read access token. Either one works.",
-      "s4": "Paste it in the TMDB key box in babidiboo. In Settings, press Save next to it; during setup, it is saved when you finish.",
+      "s4": "Paste it in the TMDB key box in babidiboo and press Save next to it.",
       "links": {
         "site": "Create a TMDB account",
         "key": "Open the TMDB API page"
@@ -55,9 +55,9 @@
     "fanartKey": {
       "title": "How to get a Fanart.tv key",
       "intro": "Fanart.tv shares artist pictures made by fans. babidiboo works without a key of your own; with one, it shows those pictures in Music. The key is free.",
-      "s1": "Create a free account on fanart.tv (the first button below), or log in.",
-      "s2": "Open the “Get an API key” page (the second button below) and create your personal key.",
-      "s3": "Copy the key and paste it in the Fanart.tv key box in babidiboo. In Settings, press Save next to it; during setup, it is saved when you finish.",
+      "s1": "Create a free account on fanart.tv, or log in.",
+      "s2": "Open the “Get an API key” page and create your personal key.",
+      "s3": "Copy the key, paste it in the Fanart.tv key box in babidiboo and press Save next to it.",
       "links": {
         "site": "Open fanart.tv",
         "key": "Open the key page"
@@ -66,8 +66,8 @@
     "c411": {
       "title": "How to add C411",
       "intro": "C411 is a private French site: only its members can search and download there, so babidiboo uses your own account. No account? Leave it out, the other sites still work.",
-      "s1": "Open c411.org (the first button below). If you have no account yet, sign up there. When sign-ups are closed, you need an invitation from a member.",
-      "s2": "Log in and open the API page of your account, called “Intégrations API” (the second button below).",
+      "s1": "Open c411.org. If you have no account yet, sign up there. When sign-ups are closed, you need an invitation from a member.",
+      "s2": "Log in and open the API page of your account, called “Intégrations API”.",
       "s3": "Copy your API key there, or create a new one.",
       "s4": "Paste it in the API key box in babidiboo and press Check and save.",
       "note": "Private sites expect you to share back what you download. Keep Seeding on in babidiboo’s settings so your account stays in good standing.",
@@ -79,7 +79,7 @@
     "zlibrary": {
       "title": "How to get a Z-Library account",
       "intro": "Z-Library is a very large library of books. babidiboo can download about 10 free books a day from it without an account. With a free account of your own, it can go on when those are used up.",
-      "s1": "Open the Z-Library website (the button below).",
+      "s1": "Open the Z-Library website.",
       "s2": "Use the sign-up link on that page and create an account with your email address and a password.",
       "s3": "If Z-Library sends you an email with a code, type that code on their page.",
       "s4": "Come back here, type the same email address and password, and press Log in.",
@@ -245,17 +245,14 @@
       "accountTitle": "Sites that need an account",
       "account": "Some of these sites are private: only their members can use them. To add one, you need an account there, and babidiboo asks for your details so it can search with your account. Next to the boxes, a button explains step by step how to get them.",
       "contentTitle": "Sites for one kind of thing",
-      "content": "Other sites specialise in one kind of thing, such as Japanese anime. They need no account: tick one and it is added. babidiboo only asks them when you search for that kind of thing.",
+      "content": "Other sites specialise in one kind of thing, such as Japanese anime. They need no account, and babidiboo uses them by itself. It only asks them when you search for that kind of thing.",
       "skipTitle": "Not sure?",
-      "skip": "Skip it. Everything works without these sites, and you can add them any time in Settings, under Sites.",
+      "skip": "Leave this page as it is. Everything works without changing anything, and you can come back any time in Settings, under Sites.",
       "ok": "Got it"
     },
     "searchLabel": "Search sites",
     "noResults": "No site found.",
     "recommendedTag": "Recommended",
-    "recommendedList": "Includes {{names}}. Works for most people.",
-    "own": "Choose my own sites",
-    "ownSub": "Pick from the full list. Search it, filter it, tick what you want.",
     "pickTitle": "Pick your own sites",
     "pickHelp": "Tick the sites babidiboo should look on. Untick a site to stop using it.",
     "accountTag": "Needs an account",
@@ -296,8 +293,8 @@
       "nyaasi": "The biggest site for Japanese anime, often with the original Japanese sound and subtitles."
     },
     "contentsTitle": "What you watch or listen to",
-    "contentsHelp": "Sites that specialise in one kind of thing. Click one to see its sites.",
-    "contentHelp": "No account needed. Tick a site to add it.",
+    "contentsHelp": "Sites that specialise in one kind of thing. babidiboo asks them by itself. Click one to see its sites.",
+    "contentHelp": "No account needed. Already used for you; untick a site to stop using it.",
     "addedShow_one": "{{count}} added · Show sites",
     "addedShow_other": "{{count}} added · Show sites",
     "contentsLabel": "Sites for {{kind}}",
@@ -470,7 +467,7 @@
   "updates": {
     "title": "Version and updates",
     "version": "You have babidiboo {{version}}.",
-    "auto": "babidiboo looks for a new version by itself every hour, and when you come back to it.",
+    "auto": "babidiboo looks for a new version by itself every few minutes, and when you come back to it.",
     "check": "Check for updates",
     "checking": "Looking for a new version…",
     "upToDate": "You have the newest version.",
@@ -485,6 +482,7 @@
     "fromTo": "Updating babidiboo from {{from}} to {{to}}.",
     "password": "Your computer asks for its password to install it.",
     "installFailed": "The update could not be installed. Try again, or download the new version from the download page and install it like the first time.",
+    "waitsForDownloads": "Something is still downloading, and a restart would interrupt it. The update is offered again when that is done. To install it sooner, pause your downloads first.",
     "manual": "Version {{version}} is out. babidiboo can only update itself from your Applications folder. Download the new version and drag it into Applications, like the first time.",
     "unsupported": "This copy of babidiboo cannot update itself. Get new versions from the download page.",
     "failed": "Couldn’t check for updates right now. Try again later.",
@@ -518,15 +516,5 @@
       "never": "Don’t ask again",
       "neverTip": "Always take the next best copy. You can turn this question back on in Settings"
     }
-  },
-  "contentWindow": {
-    "kicker": "New in this version",
-    "title": "Sites for what you watch or listen to",
-    "text": "babidiboo can now add sites that specialise in one kind of thing. Each one is only asked when you look for that kind of thing, so your other searches stay just as fast. All optional, and none needs an account.",
-    "later": "You can change this any time in Settings, under Sites.",
-    "notNow": "Not now",
-    "done": "Done",
-    "added": "Added: {{names}}.",
-    "nothingAdded": "Nothing added. You can add these any time in Settings, under Sites."
   }
 }

@@ -92,6 +92,14 @@ describe('matching files to a book', () => {
     const list = files(['One Piece/One Piece v01.cbz', MB], ['One Piece/One Piece v02.pdf', MB], ['One Piece/One Piece v02.cbz', MB], ['One Piece/info.txt', 1])
     expect([...bookVolumeFiles(list, onePiece)].map(([volume, file]) => [volume, file.index])).toEqual([[1, 0], [2, 2]])
   })
+
+  it('never takes a single issue of a comic for the volume of that number', () => {
+    const walkingDead: Book = { kind: 'comic', volume: 32, titles: ['The Walking Dead'], authors: ['Robert Kirkman'] }
+    const list = files(['TWD/The Walking Dead 032 (2006).cbr', MB], ['TWD/The Walking Dead #6.cbr', MB], ['TWD/The Walking Dead v05.cbr', MB])
+    expect([...bookVolumeFiles(list, walkingDead).keys()]).toEqual([5])
+    const manga = files(['One Piece/One Piece 003.cbz', MB])
+    expect([...bookVolumeFiles(manga, onePiece).keys()]).toEqual([3])
+  })
 })
 
 describe('matching files to what was asked for', () => {

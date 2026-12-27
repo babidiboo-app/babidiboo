@@ -7,6 +7,7 @@
   "sortBy": "Sort by: {{column}}",
   "loading": "Looking for copies…",
   "empty": "I found no copies of this.",
+  "emptyIn": "I found no copies of this in {{language}}.",
   "searchingMore": "Still searching {{sites}}… more copies may appear.",
   "waiting_one": "Still waiting for {{sites}}: it needs the human check. More copies may appear once it is passed.",
   "waiting_other": "Still waiting for {{sites}}: they need the human checks. More copies may appear once they are passed.",

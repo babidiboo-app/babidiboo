@@ -173,19 +173,3 @@ describe('torrent settings', () => {
     expect(db.prepare("SELECT value FROM settings WHERE key = 'torrent'").get()).toEqual({ value: '{"vpnWarning":true}' })
   })
 })
-
-describe('content sites window', () => {
-  const linux = () => serviceFor(posix, platformDefaults({ videos: '/v', music: '/m', documents: '/d' }))
-
-  it('is still to show for someone whose setup ended before the window existed', () => {
-    const { db, settings } = linux()
-    db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)').run('downloadMethod', JSON.stringify('torrent'))
-    expect(settings.get().contentSitesOffered).toBe(false)
-  })
-
-  it('never shows after a fresh setup: finishing setup marks it offered', () => {
-    const { settings } = linux()
-    expect(settings.completeSetup({ downloadMethod: 'torrent' }).contentSitesOffered).toBe(true)
-    expect(settings.get().contentSitesOffered).toBe(true)
-  })
-})

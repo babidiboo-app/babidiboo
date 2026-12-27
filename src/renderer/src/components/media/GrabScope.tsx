@@ -13,7 +13,7 @@ import { call } from '../../lib/babi'
 import { useDownloadActivity } from '../../lib/DownloadActivity'
 import { checkClock, useChecks } from '../../lib/useChecks'
 import { endonym } from '../LanguageLabel'
-import { BookModal, type OneBookTarget } from './BookModal'
+import { BookModal, type BookInfo, type OneBookTarget } from './BookModal'
 import { ChoiceModal } from './ChoiceModal'
 import { ClosestModal, LanguagesModal, SubtitlesModal, UnlikelyModal } from './LanguageModals'
 import { UnsureModal } from './UnsureModal'
@@ -47,7 +47,7 @@ export interface AutoOptions {
   anyway?: boolean
   /** The version picked when Auto found several (Extended, Director's Cut, …): it picks among that version's copies only. */
   version?: FilmVersion
-  /** A book: the edition picked in its window (a FoundEdition id); absent = the best copy of any. */
+  /** A book: the edition and format picked in its window (a FoundFormat id); absent = the best copy of any. */
   edition?: string
 }
 
@@ -103,9 +103,9 @@ type Languages =
 export interface Grab {
   /**
    * Auto: asks which languages (video, books), then queues the best copy, or asks what it needs to first.
-   * `listen`: the book can also be had read aloud, so its window offers that too.
+   * `book`: what its window says of one book or one volume; `listen`: it can also be had read aloud.
    */
-  auto(target: GrabTarget, options?: { listen?: boolean }): Promise<void>
+  auto(target: GrabTarget, options?: { book?: BookInfo; listen?: boolean }): Promise<void>
   /** Interactive: opens the list of copies. `title` is only shown while the list loads. */
   interactive(target: GrabTarget, options?: { title?: string }): void
   /** Download one row of the list. Resolves with the outcome, or null when the call failed. */
@@ -163,8 +163,8 @@ export function GrabScope({ children, background = false }: { children: ReactNod
   const [languages, setLanguages] = useState<Languages | null>(null)
   /** A book's language, asked before every download and every list, and never remembered. */
   const [bookLanguage, setBookLanguage] = useState<{ goOn(language: BookLanguage): void } | null>(null)
-  /** Auto on one book or one volume: the language and the edition, in one window. */
-  const [bookAsk, setBookAsk] = useState<{ target: OneBookTarget; listen: boolean } | null>(null)
+  /** Auto on one book or one volume: its window, up to the edition. */
+  const [bookAsk, setBookAsk] = useState<{ target: OneBookTarget; book: BookInfo; listen: boolean } | null>(null)
   const { begin, end } = useDownloadActivity()
   // Auto runs waiting for a site's check. A screen keeps only its newest run's; the background
   // scope keeps one per target, since several closed screens may have handed theirs over.
@@ -234,13 +234,13 @@ export function GrabScope({ children, background = false }: { children: ReactNod
    * `request` is the languages this run searched for (absent = the saved ones), for Back and Change languages.
    */
   const outcomeNote = useCallback(
-    (target: GrabTarget, outcome: GrabOutcome, again: (answer: AutoOptions) => void, request: LanguageRequest | undefined) => {
+    (target: GrabTarget, outcome: GrabOutcome, again: (answer: AutoOptions) => void, request: LanguageRequest | undefined, chosen: boolean) => {
       const interactive = (title: string): NoteAction => ({ label: t('actions.interactive'), primary: true, run: () => goInteractive(target, title, request) })
       const seeDownloads: NoteAction = { label: t('bar.seeDownloads'), primary: true, run: () => nav.tab('downloads') }
       const reopen = () => chooseLanguages.current(target, request ?? null, true)
       switch (outcome.status) {
         case 'queued':
-          say(t('grab.queued', { title: outcome.title }), [seeDownloads])
+          say(t(chosen ? 'grab.queuedChosen' : 'grab.queued', { title: outcome.title }), [seeDownloads])
           break
         case 'alreadyQueued':
           say(t('grab.alreadyQueued', { title: outcome.title }), [seeDownloads])
@@ -330,7 +330,7 @@ export function GrabScope({ children, background = false }: { children: ReactNod
         })
         return
       }
-      outcomeNote(target, outcome, (answer) => again.current(target, { ...options, ...answer }), options.languages)
+      outcomeNote(target, outcome, (answer) => again.current(target, { ...options, ...answer }), options.languages, options.edition !== undefined)
       if (outcome.status === 'noMatch' && outcome.waiting.length > 0) keepRerun({ target, title: outcome.title, options, sites: outcome.waiting, since })
     },
     [outcomeNote, say, t, keepRerun]
@@ -426,7 +426,7 @@ export function GrabScope({ children, background = false }: { children: ReactNod
         if (background || mine === latest.current) {
           // A picked copy is never asked about: the user chose it on purpose.
           if (ASKS.includes(outcome.status)) say(t('common:errors.generic'))
-          else outcomeNote(target, outcome, () => undefined, undefined)
+          else outcomeNote(target, outcome, () => undefined, undefined, true)
         }
         return outcome
       } catch (e) {
@@ -457,7 +457,7 @@ export function GrabScope({ children, background = false }: { children: ReactNod
       auto: async (target, options) => {
         if (!isBook(target) || target.language) await askLanguages(target, null, false)
         else if (target.kind === 'bookSeries') setBookLanguage({ goOn: (chosen) => void auto({ ...target, language: chosen }) })
-        else setBookAsk({ target, listen: options?.listen ?? false })
+        else setBookAsk({ target, book: options?.book ?? { title: '', authors: [], coverUrl: null }, listen: options?.listen ?? false })
       },
       interactive: (target, options) => {
         if (isBook(target) && !target.language) setBookLanguage({ goOn: (chosen) => goInteractive({ ...target, language: chosen }, options?.title) })
@@ -620,6 +620,7 @@ export function GrabScope({ children, background = false }: { children: ReactNod
       {bookAsk ? (
         <BookModal
           target={bookAsk.target}
+          book={bookAsk.book}
           listen={bookAsk.listen}
           languages={bookLanguages}
           onDownload={(target, edition) => {

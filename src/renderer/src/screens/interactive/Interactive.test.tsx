@@ -284,7 +284,7 @@ describe('Interactive list', () => {
     expect(within(other).queryByText('Downloaded')).toBeNull()
     fireEvent.click(within(other).getByRole('button', { name: 'Download this copy' }))
 
-    await screen.findByText('Added “Dune: Part Two (2024)”, best copy.')
+    await screen.findByText('Added “Dune: Part Two (2024)”.')
     expect(main.payloads('grab.pick')).toEqual([{ target, releaseId: 'other' }])
     // Queued is not downloaded: the mark waits for the download to finish, then matches older ones.
     expect(within(other).queryByText('Downloaded')).toBeNull()
@@ -315,7 +315,7 @@ describe('Interactive list', () => {
     fireEvent.click(within(rows()[0]!).getByRole('button', { name: 'Download this copy' }))
     expect(main.payloads('grab.pick')).toHaveLength(1)
     release({ status: 'queued', title: 'Dune: Part Two (2024)', downloadIds: [3] })
-    await screen.findByText('Added “Dune: Part Two (2024)”, best copy.')
+    await screen.findByText('Added “Dune: Part Two (2024)”.')
     expect(main.payloads('grab.pick')).toHaveLength(1)
   })
 
@@ -384,6 +384,34 @@ describe('Interactive list', () => {
       expect(screen.getByText('88 MB')).toBeTruthy()
       expect(screen.getByRole('button', { name: 'Back to the album' })).toBeTruthy()
       await waitFor(() => expect(screen.queryByText('Language')).toBeNull())
+    })
+  })
+
+  describe('book copies', () => {
+    const bookTarget: GrabTarget = { kind: 'book', bookId: 'ol:OL1W', language: 'fr' }
+    function openBook(rows: ReleaseRow[]) {
+      fakeMain({ 'releases.list': () => list(rows, { target: bookTarget, title: 'One Piece' }) })
+      function Opener() {
+        const nav = useNav()
+        return <button onClick={() => nav.go('interactive', interactiveParams(bookTarget, { title: 'One Piece', from: 'book' }))}>open</button>
+      }
+      renderScreens('books', 'en', <Opener />)
+      fireEvent.click(screen.getByText('open'))
+    }
+
+    it('an empty list names the language that was asked for', async () => {
+      openBook([])
+      await screen.findByText('I found no copies of this in French.')
+    })
+
+    it('tells copies apart by their printing, else by their name', async () => {
+      const book = { media: 'book', qualityLabel: 'EPUB', resolution: null } as const
+      openBook([
+        row({ ...book, id: 'a', rawName: 'One Piece', printing: { publisher: 'Glénat', year: 2013, edition: null, pages: null, coverUrl: null } }),
+        row({ ...book, id: 'b', rawName: 'One.Piece.T01.FRENCH' })
+      ])
+      await screen.findByText('Glénat · 2013')
+      screen.getByText('One.Piece.T01.FRENCH')
     })
   })
 })

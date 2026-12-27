@@ -75,6 +75,7 @@
   },
   "grab": {
     "queued": "« {{title}} » ajouté, meilleure copie.",
+    "queuedChosen": "« {{title}} » ajouté.",
     "alreadyQueued": "« {{title}} » est déjà en route.",
     "again": "Vous l'avez déjà téléchargé. Le reprendre ?",
     "againYes": "Oui, le reprendre",
@@ -101,28 +102,34 @@
       "title": "Dans quelle langue ?",
       "text": "Je ne cherche que des copies dans la langue choisie."
     },
+    "book": {
+      "step": "Étape {{step}} sur {{total}}",
+      "by": "{{title}}, de {{authors}}",
+      "kindTitle": "Ebook ou livre audio ?",
+      "ebook": "Ebook",
+      "ebookSub": "À lire sur un écran",
+      "audiobook": "Livre audio",
+      "audiobookSub": "Lu à voix haute",
+      "back": "Retour",
+      "best": "Télécharger la meilleure copie"
+    },
     "reading": {
-      "choice": "Lire ou écouter",
-      "read": "Lire",
-      "listen": "Écouter",
-      "title": "Lu par",
-      "bestSub": "La meilleure copie, peu importe qui lit",
+      "title": "Quelle lecture ?",
+      "text": "Voici les livres audio trouvés en {{language}}. Appuyez sur un bouton pour télécharger celui-là.",
       "looking": "Je cherche les livres audio…",
-      "none": "Aucun livre audio trouvé dans cette langue.",
+      "none": "Je n’ai trouvé aucun livre audio en {{language}} à vous proposer. Je peux chercher encore une fois et prendre la meilleure copie, s’il y en a une.",
+      "by": "Lu par {{name}}",
       "notStated": "Lecteur non précisé",
       "abridged": "Version abrégée",
       "dramatised": "Joué par des acteurs"
     },
     "edition": {
-      "title": "Édition",
-      "best": "La meilleure disponible",
-      "bestSub": "La meilleure copie, quelle que soit l’édition",
+      "title": "Quelle édition ?",
+      "text": "Voici les ebooks trouvés en {{language}}. Appuyez sur un bouton pour télécharger cette édition.",
+      "textAny": "Voici les éditions trouvées en {{language}}. Appuyez sur un bouton pour en télécharger une.",
       "looking": "Je cherche les éditions…",
-      "none": "Aucune édition particulière trouvée dans cette langue.",
-      "notStated": "Édition non précisée",
-      "copies_one": "{{count}} copie",
-      "copies_other": "{{count}} copies",
-      "download": "Télécharger"
+      "none": "Je n’ai trouvé aucune édition en {{language}} à vous proposer. Je peux chercher partout et prendre la meilleure copie, s’il y en a une.",
+      "notStated": "Édition non précisée"
     },
     "languages": {
       "title": "Quelles langues pour {{title}} ?",
@@ -270,6 +277,7 @@
     "install": "Installer maintenant",
     "installing": "Installation…",
     "installFailed": "La mise à jour n’a pas été installée. Réessayez, ou téléchargez la nouvelle version sur la page de téléchargement et installez-la comme la première fois.",
+    "waitsForDownloads": "Un téléchargement est encore en cours, et un redémarrage l’interromprait. La mise à jour sera proposée à nouveau quand ce sera fini. Pour l’installer plus tôt, mettez d’abord vos téléchargements en pause.",
     "manualText": "babidiboo {{version}} est sortie. Vous avez la version {{current}}. babidiboo ne peut se mettre à jour que depuis votre dossier Applications : téléchargez la nouvelle version et glissez-la dans Applications, comme la première fois.",
     "downloadPage": "Ouvrir la page de téléchargement",
     "guideCode": "La page s’ouvre dans votre navigateur et demande votre code de téléchargement."

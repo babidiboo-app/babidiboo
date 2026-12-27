@@ -1,11 +1,10 @@
 {
   "title": "Bienvenue dans babidiboo",
-  "sub": "Quelques questions et c’est prêt. Chaque étape a déjà une bonne réponse : Suivant suffit.",
+  "sub": "Quelques questions simples et c’est prêt. Nous avons choisi une bonne réponse partout où c’était possible.",
   "back": "Retour",
   "next": "Suivant",
   "done": "Terminer",
   "progress": "Étape {{n}} sur {{total}}",
-  "needKey": "Collez votre clé et appuyez sur Vérifier pour continuer, ou choisissez Torrent directement.",
   "steps": {
     "language": {
       "title": "Langue",
@@ -15,46 +14,71 @@
       "title": "Dossiers",
       "sub": "Où enregistrer vos films, séries, musique et livres ?"
     },
-    "method": {
-      "title": "Comment télécharger",
-      "sub": "Les torrents fonctionnent tout de suite, sans compte nulle part. Un service débrideur est une alternative payante qui télécharge à votre place, si bien que vous n’avez pas besoin de VPN."
+    "protection": {
+      "title": "Télécharger sans risque",
+      "sub": "Deux minutes ici peuvent vous éviter des ennuis plus tard. Choisissez ce qui vous convient."
     },
-    "sites": {
-      "title": "Sites",
-      "sub": "babidiboo cherche sur plusieurs sites pour vous. Prenez les nôtres, ou choisissez les vôtres."
+    "debrid": {
+      "title": "Connecter votre compte",
+      "sub": "Suivez ces étapes, collez la clé à la fin, et vous n’aurez plus jamais à y penser."
     },
-    "trackers": {
-      "title": "Des sites pour ce que vous regardez",
-      "sub": "Facultatif. Quelques sites en plus pour les films dans votre langue, ou pour un genre de contenu que vous regardez souvent. Si rien ne vous correspond, appuyez simplement sur Suivant."
+    "languages": {
+      "title": "Vos langues",
+      "sub": "Voudrez-vous des films et des séries dans l’une de ces langues ? La version originale est toujours incluse."
     },
-    "video": {
-      "title": "Qualité vidéo",
-      "sub": "Auto, le téléchargement en un clic, choisit pour vous la meilleure copie selon ces réglages."
+    "account": {
+      "title": "Contenus en {{language}}",
+      "sub": "Pour avoir des films et des séries en {{language}}, babidiboo a besoin que vous ayez un compte {{sites}}. Pas besoin de comprendre les détails : suivez les étapes et collez ce qui est demandé."
     },
-    "resolution": {
-      "title": "Résolution vidéo",
-      "sub": "La netteté des films et des séries. Plus c’est élevé, plus l’image est nette, mais plus ça prend de place. Le 1080p est un bon compromis."
-    },
-    "audio": {
-      "title": "Langues parlées",
-      "sub": "Dans quelles langues voulez-vous entendre vos films et séries ? La plupart des gens gardent la langue d’origine. Vous pouvez en ajouter, et tout changer à tout moment dans Réglages › Langues."
-    },
-    "music": {
-      "title": "Qualité musicale",
-      "sub": "Les réglages par défaut conviennent à la plupart des gens."
-    },
-    "extras": {
-      "title": "Plus",
-      "sub": "Facultatif. Vous pouvez passer."
+    "quality": {
+      "title": "Qualité",
+      "sub": "Nous avons choisi des réglages qui conviennent à la plupart des gens. Appuyez simplement sur Suivant, ou personnalisez-les."
     },
     "start": {
       "title": "Démarrage",
       "sub": "Une dernière chose. Ensuite vous pourrez commencer."
     }
   },
-  "noSites": "Sans aucun site, les recherches ne trouveront rien.",
-  "noSitesBack": "Choisir des sites",
-  "noSitesGo": "Continuer sans site",
-  "trackerPending": "Pas encore ajouté : {{names}}. Vérifiez d'abord vos identifiants.",
-  "trackerSkip": "Continuer sans"
+  "protection": {
+    "recommended": "Recommandé",
+    "debrid": {
+      "name": "Utiliser un compte AllDebrid",
+      "about": "AllDebrid télécharge à votre place : les autres ne voient jamais votre connexion. Pas besoin de VPN. La page suivante vous montre comment faire."
+    },
+    "vpn": {
+      "name": "J’ai déjà un VPN",
+      "about": "Un VPN est une application qui cache votre connexion. Activez-le avant de télécharger et laissez-le activé jusqu’à la fin de vos téléchargements."
+    },
+    "none": {
+      "name": "Continuer sans l’un ni l’autre",
+      "about": "Cela fonctionne, mais votre connexion est visible par d’autres pendant que vous téléchargez."
+    },
+    "noneWarning": "Selon votre pays, vous pourriez recevoir un avertissement ou une amende. En France, c’est l’Arcom (anciennement Hadopi) qui envoie ces avertissements. Vous pouvez ajouter une protection à tout moment dans les Réglages.",
+    "cost": "AllDebrid et les VPN sont des services payants, gérés par d’autres entreprises. Ils sont très bon marché, quelques euros par mois, et nous vous recommandons fortement d’en avoir un."
+  },
+  "debrid": {
+    "realdebrid": "J’ai déjà un compte Real-Debrid",
+    "alldebrid": "Utiliser plutôt AllDebrid"
+  },
+  "languages": {
+    "none": "Non, la version originale me suffit"
+  },
+  "account": {
+    "saved": "{{name}} est connecté. Vous pouvez continuer."
+  },
+  "quality": {
+    "video": "Films et séries en 1080p : une image nette sur tous les écrans",
+    "music": "Musique de bonne qualité, lisible partout",
+    "size": "Pas de fichiers très volumineux, pour ne pas remplir votre disque"
+  },
+  "skip": {
+    "debrid": {
+      "help": "Pas encore de compte ? Vous pouvez continuer sans et l’ajouter plus tard dans les Réglages. D’ici là, vos téléchargements ne sont pas protégés.",
+      "go": "Je le ferai plus tard"
+    },
+    "account": {
+      "help": "Pas encore de compte ? Vous pouvez continuer sans et l’ajouter plus tard dans les Réglages. D’ici là, vous trouverez moins de contenus dans cette langue.",
+      "go": "Je le ferai plus tard"
+    }
+  }
 }

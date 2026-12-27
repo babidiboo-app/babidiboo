@@ -7,6 +7,7 @@ BABI_E2E_SOCKS=<ip:port> scripts/e2e/run.sh scripts/e2e/scenarios/smoke.mjs     
 BABI_E2E_SOCKS=<ip:port> scripts/e2e/run.sh scripts/e2e/scenarios/smoke.mjs --method torrent # direct torrents
 BABI_E2E_VPN=0 scripts/e2e/run.sh scripts/e2e/scenarios/smoke.mjs                            # AllDebrid, own line
 BABI_E2E_SOCKS=<ip:port> scripts/e2e/run.sh scripts/e2e/scenarios/books.mjs                  # a book, a comic and a manga: search, pages, one public-domain book downloaded, as text and as an audiobook
+BABI_E2E_VPN=0 scripts/e2e/run.sh scripts/e2e/scenarios/book-comics.mjs                      # a free comic from Interactive, a free manga through "Whole series", and Auto's last audiobook step in the smallest window
 BABI_E2E_VPN=0 scripts/e2e/run.sh scripts/e2e/scenarios/search-timing.mjs --query "Amélie" --query "Inception" # search + details timings, each TMDB request listed; downloads nothing
 BABI_E2E_TIMEOUT=7200 BABI_E2E_VPN=0 scripts/e2e/run.sh scripts/e2e/scenarios/music-playlist-job.mjs # a pasted playlist matched in the background, across a restart; about an hour
 ```

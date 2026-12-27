@@ -84,6 +84,8 @@ type WantedBookFile = NonNullable<JobItem['book']>
 type BookSeries = Omit<WantedBookFile, 'volume'>
 
 const COVER = /^(?:(?:front|back) ?cover|cover|couverture)$/
+/** "The Walking Dead 032", "Saga #3": how files name the single issues of a comic, six or so to a volume. */
+const ISSUE_NUMBER = /^\D*[#°º]|^0\d\d$/
 const stemOf = (path: string): string => fold(baseName(path).replace(/\.[^.]+$/, ''))
 
 /** The files a reader opens. An archive is never one: nothing says which books it holds. */
@@ -120,6 +122,7 @@ export function bookVolumeFiles(files: readonly TorrentFileInfo[], book: BookSer
       named = ofFolder?.marked ? ofFolder : null
     }
     if (!named || named.from !== named.to) continue
+    if (book.kind === 'comic' && ISSUE_NUMBER.test(name.slice(named.start, named.end).trim())) continue
     const volume = named.from
     const matches = matchBook({ name, volume }, { ...book, volume }) !== null
     // It names the series and still is not this volume: a magazine, a spin-off.

@@ -124,7 +124,9 @@ describe('search', () => {
     dl: '/dl/YDXYjKZPzb',
     publisher: 'Mariner',
     edition: '2nd',
-    identifier: '978-0618002245,b002ria062'
+    identifier: '978-0618002245,b002ria062',
+    pages: 474,
+    cover: 'https://a.cdn-zlib.sk/covers300/emma.jpg'
   }
 
   it('reads the copies, leaves out what it cannot fetch, and asks for the language and formats', async () => {
@@ -132,7 +134,7 @@ describe('search', () => {
       {
         method: 'POST',
         url: `${WEB}/eapi/book/search`,
-        body: { success: 1, books: [book, { ...book, id: 2, volume: '', language: 'Polish', dl: null, md5: '' }, { ...book, hash: '../x' }] }
+        body: { success: 1, books: [book, { ...book, id: 2, volume: '', language: 'Polish', dl: null, md5: '', pages: 0, cover: '/img/cover-not-exists.png' }, { ...book, hash: '../x' }] }
       }
     ])
     const found = await service.search({ text: 'emma austen', language: 'fr', extensions: ['epub', 'pdf'] })
@@ -149,12 +151,14 @@ describe('search', () => {
         publisher: 'Mariner',
         edition: '2nd',
         identifiers: ['9780618002245', 'B002RIA062'],
+        pages: 474,
+        coverUrl: 'babi-img://books/zl/a.cdn-zlib.sk/covers300/emma.jpg',
         language: 'en',
         extension: 'epub',
         sizeBytes: 326551,
         md5: 'd0695c9c06a54ec12bf559247cf65ea3'
       },
-      expect.objectContaining({ id: '2', volume: null, language: null, dl: null, md5: null })
+      expect.objectContaining({ id: '2', volume: null, language: null, dl: null, md5: null, pages: null, coverUrl: null })
     ])
     const sent = new URLSearchParams(String(web.requests[0]!.body))
     expect(sent.get('message')).toBe('emma austen')

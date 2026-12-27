@@ -1,6 +1,6 @@
 // YouTube Music downloads (slice: music-fetch). Finds the matching track (length within 5 s or
 // 3 %, strict version words, ~6 s between requests, back off on a rate limit), fetches audio with
-// yt-dlp (self-updating standalone binary, see ytdlp-install.ts), writes tags and the full-size
+// yt-dlp (shipped with the app and kept current, see ytdlp-install.ts), writes tags and the full-size
 // cover with ffmpeg, and continues an album at the next track after a restart. Any YouTube failure
 // is final for this method: the queue keeps the songs that arrived and gets the rest from torrents.
 import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises'
@@ -39,11 +39,8 @@ export interface MusicFetcher extends DownloadMethod {
    * line): null when no result passes. `album` is '' when unknown. Rejects with AppError NETWORK.
    */
   byName(input: WantedTrack): Promise<Candidate | null>
-  /**
-   * Makes sure yt-dlp is there and up to date: downloads it when missing, otherwise checks GitHub when
-   * the daily check is due. Cheap to call often; run at startup (fetch also calls it).
-   */
-  ensureTools(): Promise<void>
+  /** Looks for a newer yt-dlp now and every hour from then on, behind everything else. Call once, at launch. */
+  keepToolsFresh(): void
   /** Waits for the next free YouTube Music slot (one request every 6 s), shared by everything that asks YouTube Music. */
   pace(): Promise<void>
 }
@@ -132,7 +129,17 @@ export function createMusicFetcher(deps: ServiceDeps, catalog: MusicCatalog, opt
     if (at > now()) await sleep(at - now(), signal).catch(() => Promise.reject(signal?.aborted ? abortError() : undefined))
   }
 
-  const install = createYtDlpInstall({ db: deps.db, http: deps.http, dir: join(deps.paths.userData, 'yt-dlp'), run, platform, arch, now })
+  const install = createYtDlpInstall({
+    db: deps.db,
+    http: deps.http,
+    dir: join(deps.paths.userData, 'yt-dlp'),
+    bundledDir: deps.paths.bin,
+    run,
+    platform,
+    arch,
+    now,
+    later: (fn, ms) => void setTimeout(fn, ms).unref()
+  })
   // yt-dlp has no DNS setting: it sends every site name to this local proxy, which looks it up with
   // the app's private DNS. Started on first use, kept for the app's lifetime.
   let proxy: Promise<string> | null = null
@@ -306,42 +313,39 @@ export function createMusicFetcher(deps: ServiceDeps, catalog: MusicCatalog, opt
     onFraction: (fraction: number) => void,
     signal: AbortSignal
   ): Promise<string> {
+    let binary: string
     let proxyUrl: string
     try {
-      await install.ensure()
+      binary = await install.binary()
       proxyUrl = await ytDlpProxy()
     } catch (error) {
       throw toFailure(error, 'Getting yt-dlp')
     }
     const stderr: string[] = []
     let last = 0
-    const code = await install
-      .lease((binary) =>
-        run({
-          command: binary,
-          args: ytDlpArgs({
-            videoId,
-            outputStem: join(dir, `${itemId}.raw`),
-            ffmpegLocation: helpers.ffmpeg,
-            jsRuntime: helpers.jsRuntime,
-            proxy: proxyUrl
-          }),
-          env: { ...helpers.env, PYTHONUTF8: '1' },
-          signal,
-          onStdoutLine: (line) => {
-            const fraction = parseProgress(line)
-            if (fraction !== null && fraction - last >= 0.01) onFraction((last = fraction))
-          },
-          onStderrLine: (line) => {
-            stderr.push(line)
-            if (stderr.length > 40) stderr.shift()
-          }
-        })
-      )
-      .catch((error) => {
-        if (isAbortError(error)) throw error
-        throw new MethodFailure('unknown', `yt-dlp could not start: ${error instanceof Error ? error.message : String(error)}`)
-      })
+    const code = await run({
+      command: binary,
+      args: ytDlpArgs({
+        videoId,
+        outputStem: join(dir, `${itemId}.raw`),
+        ffmpegLocation: helpers.ffmpeg,
+        jsRuntime: helpers.jsRuntime,
+        proxy: proxyUrl
+      }),
+      env: { ...helpers.env, PYTHONUTF8: '1' },
+      signal,
+      onStdoutLine: (line) => {
+        const fraction = parseProgress(line)
+        if (fraction !== null && fraction - last >= 0.01) onFraction((last = fraction))
+      },
+      onStderrLine: (line) => {
+        stderr.push(line)
+        if (stderr.length > 40) stderr.shift()
+      }
+    }).catch((error) => {
+      if (isAbortError(error)) throw error
+      throw new MethodFailure('unknown', `yt-dlp could not start: ${error instanceof Error ? error.message : String(error)}`)
+    })
     if (code !== 0) {
       const failure = classifyFailure(stderr)
       if (failure.rateLimited) {
@@ -381,7 +385,7 @@ export function createMusicFetcher(deps: ServiceDeps, catalog: MusicCatalog, opt
     kind: 'ytmusic',
     match: (input) => matcher.match(input),
     byName: (input) => matcher.byName(input),
-    ensureTools: () => install.ensure(),
+    keepToolsFresh: () => install.start(),
     pace: () => pace(),
     fetch,
     async finished(job) {

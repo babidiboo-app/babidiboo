@@ -16,6 +16,9 @@ if (!opts.app || !opts.appimage || !opts.work) {
 // Big Buck Bunny (Blender Foundation, CC BY 3.0): legal to share, small enough to stop early.
 const MOVIE_QUERY = 'Big Buck Bunny'
 const MOVIE_NAME = /big.?buck.?bunny/i
+// Sintel (Blender Foundation, CC BY 3.0): the torrent step's second film, for a day when nobody shares the first.
+const SECOND_QUERY = 'Sintel'
+const SECOND_NAME = /^sintel\b.*2010/i
 // A short Creative Commons track (Kevin MacLeod, CC BY 4.0) for the yt-dlp download.
 const SONG_QUERY = 'Kevin MacLeod Monkeys Spinning Monkeys'
 const SONG_TITLE = /monkeys spinning monkeys/i
@@ -219,48 +222,65 @@ await step('indexer searches', async () => {
 })
 
 await step('torrent: trackers and DHT', async () => {
-  const rows = (list?.rows ?? []).filter((r) => r.source === 'torrent' && MOVIE_NAME.test(r.rawName) && r.sizeBytes)
-  // A dead copy never gets a byte, and the step would fail on the copy rather than on the app.
-  // The rows carry only seeder bands (most copies of this film sit in the lowest), so copies are
-  // tried in turn, best band first and smallest within it, each given a short while to start.
-  rows.sort((a, b) => b.trustPips - a.trustPips || a.sizeBytes - b.sizeBytes)
-  if (!rows.length) throw new Error('no Big Buck Bunny torrent in the list')
   const tried = []
-  let row
   let id
   const started = Date.now()
-  for (const pick of rows.slice(0, 4)) {
-    const outcome = await call('grab.pick', { target: list.target, releaseId: pick.id, vpnAccepted: true })
-    if (outcome.status !== 'queued') throw new Error(`grab.pick answered ${JSON.stringify(outcome)}`)
-    id = outcome.downloadIds[0]
-    row = await until(
-      'torrent bytes',
-      async () => {
-        const r = (await call('downloads.list')).find((d) => d.id === id)
-        return r && (r.progress > 0 || (r.speed ?? 0) > 0 || r.state === 'failed') ? r : null
-      },
-      90_000
-    ).catch((error) => ({ error: error.message }))
-    tried.push(`"${pick.rawName}" (${pick.site}, ${pick.sizeBytes} bytes, trust ${pick.trustPips}/3): ${row.error ?? `state ${row.state}, progress ${row.progress}, speed ${row.speed}`}`)
-    if (!row.error) break
-    await call('downloads.cancel', { id }).catch(() => {})
+  // A dead copy never gets a byte, and the step would fail on the copy rather than on the app.
+  // The rows carry only seeder bands (most copies of these films sit in the lowest), so copies are
+  // tried in turn, best band first and smallest within it, each given a short while to start.
+  const tryCopies = async (found, name) => {
+    const rows = (found?.rows ?? []).filter((r) => r.source === 'torrent' && name.test(r.rawName) && r.sizeBytes)
+    rows.sort((a, b) => b.trustPips - a.trustPips || a.sizeBytes - b.sizeBytes)
+    for (const pick of rows.slice(0, 4)) {
+      const outcome = await call('grab.pick', { target: found.target, releaseId: pick.id, vpnAccepted: true })
+      if (outcome.status !== 'queued') throw new Error(`grab.pick answered ${JSON.stringify(outcome)}`)
+      id = outcome.downloadIds[0]
+      const got = await until(
+        'torrent bytes',
+        async () => {
+          const r = (await call('downloads.list')).find((d) => d.id === id)
+          return r && (r.progress > 0 || (r.speed ?? 0) > 0 || r.state === 'failed') ? r : null
+        },
+        90_000
+      ).catch((error) => ({ error: error.message }))
+      tried.push(`"${pick.rawName}" (${pick.site}, ${pick.sizeBytes} bytes, trust ${pick.trustPips}/3): ${got.error ?? `state ${got.state}, progress ${got.progress}, speed ${got.speed}`}`)
+      if (!got.error && got.state !== 'failed') return got
+      await call('downloads.cancel', { id }).catch(() => {})
+    }
+    return null
+  }
+  let row = await tryCopies(list, MOVIE_NAME)
+  if (!row) {
+    tried.push(`no ${MOVIE_QUERY} copy sent data, trying ${SECOND_QUERY}`)
+    const second = (await call('movies.search', { query: SECOND_QUERY })).find((h) => h.title === SECOND_QUERY && h.year === '2010')
+    if (second) row = await tryCopies(await call('releases.list', { target: { kind: 'movie', tmdbId: second.tmdbId } }), SECOND_NAME)
   }
   // Give the trackers and the DHT a little time to answer, then stop.
   await sleep(20_000)
-  await call('downloads.cancel', { id }).catch(() => {})
+  if (row) await call('downloads.cancel', { id }).catch(() => {})
   const resolved = logLines(/tracker_comms: resolved/).length
   const announced = logLines(/received announce response|sleeping for .* after calling tracker/).length
   const deadNames = logLines(/error resolving tracker/).length
   const bootstrapErrors = logLines(/error in bootstrap/)
   evidence(
     'torrent: trackers and DHT',
-    !row.error && row.state !== 'failed' && resolved > 0 && announced > 0 && bootstrapErrors.length === 0,
+    row !== null && resolved > 0 && announced > 0 && bootstrapErrors.length === 0,
     `${tried.join('; ')}; ${Math.round((Date.now() - started) / 1000)} s in all, then removed; tracker names resolved through the app ${resolved}, tracker answers ${announced}, tracker names that do not exist ${deadNames}; DHT bootstrap errors ${bootstrapErrors.length}${bootstrapErrors.length ? `: ${bootstrapErrors[0]}` : ''}`
   )
 })
 
 await step('yt-dlp (one short song)', async () => {
-  const found = await call('music.search', { query: SONG_QUERY })
+  // MusicBrainz answers 503 under load: the same search again a minute later, three times at most.
+  const search = async (left) => {
+    try {
+      return await call('music.search', { query: SONG_QUERY })
+    } catch (e) {
+      if (!left || !e.message.includes('SERVICE_BUSY')) throw e
+      await sleep(60_000)
+      return search(left - 1)
+    }
+  }
+  const found = await search(3)
   const song = found.songs.find((s) => SONG_TITLE.test(s.title))
   if (!song) throw new Error(`no "${SONG_QUERY}" in ${found.songs.length} songs`)
   const outcome = await call('grab.auto', { target: { kind: 'song', recordingId: song.id, albumId: song.albumId } })
@@ -284,4 +304,7 @@ const buildsLines = logLines(/\[builds\]/)
 console.log(`app log: ${join(opts.work, 'app.log')} (${appLog.length} lines); builds route lines: ${buildsLines.length}`)
 for (const line of buildsLines.slice(0, 5)) console.log(`  ${line}`)
 for (const r of results.filter((r) => r.ok === PERSON)) console.log(`needs a person (try it by hand in the app): ${r.activity}`)
+const failed = results.filter((r) => r.ok === false)
+// Read by scripts/release/dns-leak-pool.sh: the address is walled, the app did its part, so another exit may be tried.
+if (failed.length === 1 && failed[0].activity.startsWith('yt-dlp') && logLines(/confirm you.re not a bot/).length) console.log('ONLY FAILURE: YouTube refused this exit (bot wall)')
 process.exit(results.every((r) => r.ok !== false) ? 0 : 1)

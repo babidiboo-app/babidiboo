@@ -7,6 +7,7 @@
   "sortBy": "Sortieren nach: {{column}}",
   "loading": "Ich suche nach Versionen…",
   "empty": "Ich habe dazu keine Version gefunden.",
+  "emptyIn": "Ich habe dazu keine Version auf {{language}} gefunden.",
   "searchingMore": "Ich suche noch bei {{sites}} … es können weitere Versionen dazukommen.",
   "waiting_one": "Ich warte noch auf {{sites}}: Dort steht der Check „Ich bin ein Mensch“ noch aus. Sobald er bestanden ist, können weitere Versionen dazukommen.",
   "waiting_other": "Ich warte noch auf {{sites}}: Dort stehen die Checks „Ich bin ein Mensch“ noch aus. Sobald sie bestanden sind, können weitere Versionen dazukommen.",

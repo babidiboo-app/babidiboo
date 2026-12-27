@@ -239,7 +239,6 @@ export const settingsPatchSchema = z
     books: z.object({ askZlibraryLogin: z.boolean() }).partial().strict(),
     startAtLogin: z.boolean(),
     showMessageBar: z.boolean(),
-    contentSitesOffered: z.boolean(),
     tracksLibraryOffered: z.boolean(),
     artistView: z
       .object({
@@ -560,7 +559,7 @@ export const contract = {
   'updates.download': method<void>()(z.object({ fromPrompt: z.boolean() }).strict()),
   /** "Install now" / "Restart to update" (deb/rpm/pacman: the computer asks for its password first). */
   'updates.install': method<void>()(empty),
-  /** "Remind me later" in an update window: ask again at the next launch or after 24 hours. */
+  /** "Remind me later" in an update window: ask again at the next launch or after 2 hours. */
   'updates.later': method<void>()(z.object({ version: z.string().min(1).max(64) }).strict()),
   /** "Ignore this update": never a window about this version again. */
   'updates.ignore': method<void>()(z.object({ version: z.string().min(1).max(64) }).strict())

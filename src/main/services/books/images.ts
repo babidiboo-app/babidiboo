@@ -1,5 +1,6 @@
-// babi-img://books/ol/<cover number> (ol/m/<cover number> for the small one) and babi-img://books/al/<file> →
-// the covers of Open Library and AniList, kept on disk. A new cover gets a new number or file name at both, so a
+// babi-img://books/ol/<cover number> (ol/m/<cover number> for the small one), babi-img://books/al/<file>
+// (al/medium/<file> for a manga AniList has no large cover of) and babi-img://books/zl/<host>/<path> → the covers of
+// Open Library, AniList and Z-Library, kept on disk. A new cover gets a new number or file name at all three, so a
 // month is safe.
 import { join } from 'node:path'
 import { createCachedImageSource } from '../../app/protocol'
@@ -9,18 +10,21 @@ import type { BookPictures } from './types'
 
 const MONTH_MS = 30 * 24 * 60 * 60 * 1000
 const COVER_NUMBER = /^ol\/(m\/)?(\d{1,12})$/
-const COVER_FILE = /^al\/([A-Za-z0-9_-]{1,64}\.(?:jpg|jpeg|png|webp))$/
-const ANILIST_COVERS = 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/'
+const COVER_FILE = /^al\/(medium\/)?([A-Za-z0-9_-]{1,64}\.(?:jpg|jpeg|png|webp))$/
+const COVER_COPY = /^zl\/((?:[a-z0-9-]+\.)+cdn-zlib\.sk\/covers\d*\/(?:[\w-]+\/)*[\w-]+\.(?:jpg|jpeg|png|webp))$/
+const ANILIST_COVERS = 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/'
 const BABI = 'babi-img://books/'
 /** Covers asked for this close together came on screen together. */
 const TOGETHER_MS = 150
 
-/** Only cover numbers and file names the two catalogs really use reach the network; anything else is a 404. */
+/** Only cover numbers and addresses the three sites really use reach the network; anything else is a 404. */
 export function bookImageUrl(path: string): string | null {
   const number = COVER_NUMBER.exec(path)
   if (number) return `https://covers.openlibrary.org/b/id/${number[2]}-${number[1] ? 'M' : 'L'}.jpg`
   const file = COVER_FILE.exec(path)
-  return file ? ANILIST_COVERS + file[1] : null
+  if (file) return `${ANILIST_COVERS}${file[1] ?? 'large/'}${file[2]}`
+  const copy = COVER_COPY.exec(path)
+  return copy ? `https://${copy[1]}` : null
 }
 
 /** The small cover, for lists. */
@@ -31,9 +35,15 @@ export const largeCover = (coverUrl: string | null): string | null => coverUrl?.
 
 export function aniListCover(url: string | null | undefined): string | null {
   if (!url?.startsWith(ANILIST_COVERS)) return null
-  const path = `al/${url.slice(ANILIST_COVERS.length)}`
+  const path = `al/${url.slice(ANILIST_COVERS.length).replace(/^large\//, '')}`
   // AniList's "no picture" picture.
   return COVER_FILE.test(path) && !path.endsWith('/default.jpg') ? `${BABI}${path}` : null
+}
+
+/** null for the site's "no cover" picture, which has an address of another shape. */
+export function zlibraryCover(url: string): string | null {
+  const path = url.replace(/^https:\/\//, 'zl/')
+  return COVER_COPY.test(path) ? `${BABI}${path}` : null
 }
 
 interface Waiting {

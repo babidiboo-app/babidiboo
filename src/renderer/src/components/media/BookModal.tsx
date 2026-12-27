@@ -1,13 +1,23 @@
-// Before Auto on one book or one volume: to read or to listen to, its language, and which of the editions found
-// (SPEC › Books). The best copy of any edition is chosen from the start, so one press is enough.
-import { useEffect, useState } from 'react'
+// Before Auto on one book or one volume: ebook or audiobook, its language, then the editions found, each with a button
+// per format (SPEC › Books). One question at a time; a press on an answer goes on to the next.
+import { Fragment, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BookLanguage, FoundEdition, GrabTarget } from '@shared/types'
 import { call } from '../../lib/babi'
 import { endonym } from '../LanguageLabel'
+import { PixelIcon } from '../PixelIcon'
+import { Cover } from './Cover'
+import { formatSize } from './format'
 import { Modal } from './LanguageModals'
 
 export type OneBookTarget = Extract<GrabTarget, { kind: 'book' | 'bookVolume' }>
+
+/** What the window says of the book, and the cover of an edition that has none. */
+export interface BookInfo {
+  title: string
+  authors: string[]
+  coverUrl: string | null
+}
 
 /** The book asked for, as text or read aloud. */
 function wanted(target: OneBookTarget, language: BookLanguage, audio: boolean): OneBookTarget {
@@ -16,27 +26,28 @@ function wanted(target: OneBookTarget, language: BookLanguage, audio: boolean): 
 
 interface Props {
   target: OneBookTarget
-  /** Can also be had read aloud: Read or Listen is asked, Read being selected. */
+  book: BookInfo
+  /** Can also be had read aloud: ebook or audiobook is asked first. */
   listen: boolean
-  /** The app's own language first: it is the one selected. */
+  /** The app's own language first: it has the focus. */
   languages: readonly BookLanguage[]
-  /** `target` with what was chosen; `edition` absent = the best copy of any. */
+  /** `target` with what was chosen; `edition` (a FoundFormat id) absent = the best copy of any. */
   onDownload(target: OneBookTarget, edition?: string): void
   onCancel(): void
 }
 
-export function BookModal({ target, listen, languages, onDownload, onCancel }: Props) {
-  const { t } = useTranslation()
+export function BookModal({ target, book, listen, languages, onDownload, onCancel }: Props) {
+  const { t, i18n } = useTranslation()
+  const [step, setStep] = useState<'kind' | 'language' | 'edition'>(listen ? 'kind' : 'language')
   const [audio, setAudio] = useState(false)
   const [language, setLanguage] = useState(languages[0]!)
   /** null = still looking. */
   const [editions, setEditions] = useState<FoundEdition[] | null>(null)
-  const [edition, setEdition] = useState<string | undefined>(undefined)
 
   useEffect(() => {
+    if (step !== 'edition') return
     let current = true
     setEditions(null)
-    setEdition(undefined)
     call('grab.editions', { target: wanted(target, language, audio) }).then(
       (found) => current && setEditions(found),
       // The best copy is still on offer, and Auto says what went wrong if it cannot get it either.
@@ -45,57 +56,157 @@ export function BookModal({ target, listen, languages, onDownload, onCancel }: P
     return () => {
       current = false
     }
-  }, [target, language, audio])
+  }, [step, target, language, audio])
 
-  const words = audio ? 'grab.reading' : 'grab.edition'
-  const nameOf = (found: FoundEdition): string =>
-    audio
-      ? [found.reader ?? t('grab.reading.notStated'), found.publisher, found.form && t(`grab.reading.${found.form}`)].filter(Boolean).join(' · ')
-      : [found.publisher, found.year, found.edition].filter(Boolean).join(' · ') || t('grab.edition.notStated')
+  const steps = listen ? ['kind', 'language', 'edition'] : ['language', 'edition']
+  const stepText = t('grab.book.step', { step: steps.indexOf(step) + 1, total: steps.length })
+  const cancel = (
+    <button type="button" className="btn" onClick={onCancel}>
+      {t('actions.cancel')}
+    </button>
+  )
+  const back = (to: 'kind' | 'language') => (
+    <button type="button" className="btn" onClick={() => setStep(to)}>
+      <span aria-hidden="true">◀</span> {t('grab.book.back')}
+    </button>
+  )
 
-  return (
-    <Modal id="book-title" title={t('grab.bookLanguage.title')} narrow onCancel={onCancel}>
-      <p className="mute">{t('grab.bookLanguage.text')}</p>
-      {listen ? (
-        <div className="bk-langs" role="group" aria-label={t('grab.reading.choice')}>
-          {[false, true].map((aloud) => (
-            <button key={String(aloud)} type="button" aria-pressed={aloud === audio} onClick={() => setAudio(aloud)}>
-              {t(aloud ? 'grab.reading.listen' : 'grab.reading.read')}
+  if (step === 'kind') {
+    return (
+      <Modal id="book-title" title={t('grab.book.kindTitle')} size="narrow" step={stepText} focusKey={step} onCancel={onCancel}>
+        <p className="mute">{book.authors.length > 0 ? t('grab.book.by', { title: book.title, authors: book.authors.join(', ') }) : book.title}</p>
+        <div className="kinds">
+          {([false, true] as const).map((aloud) => (
+            <button
+              key={String(aloud)}
+              type="button"
+              data-first={aloud === audio ? '' : undefined}
+              onClick={() => {
+                setAudio(aloud)
+                setStep('language')
+              }}
+            >
+              <PixelIcon name={aloud ? 'music' : 'books'} size={45} />
+              <b>{t(aloud ? 'grab.book.audiobook' : 'grab.book.ebook')}</b>
+              <span>{t(aloud ? 'grab.book.audiobookSub' : 'grab.book.ebookSub')}</span>
             </button>
           ))}
         </div>
-      ) : null}
-      <div className="bk-langs" role="group" aria-label={t('grab.bookLanguage.title')}>
-        {languages.map((code) => (
-          <button key={code} type="button" aria-pressed={code === language} onClick={() => setLanguage(code)}>
-            {endonym(code)}
-          </button>
-        ))}
-      </div>
-      <h3 className="lq-h">{t(`${words}.title`)}</h3>
-      <div className="chs scroll bk-eds" role="group" aria-label={t(`${words}.title`)}>
-        <button type="button" className="ch" aria-pressed={edition === undefined} onClick={() => setEdition(undefined)}>
-          <span className="nm">{t('grab.edition.best')}</span>
-          <span className="sub mute">{t(`${words}.bestSub`)}</span>
-        </button>
-        {editions?.map((found) => (
-          <button key={found.id} type="button" className="ch" aria-pressed={edition === found.id} onClick={() => setEdition(found.id)}>
-            <span className="nm">{nameOf(found)}</span>
-            <span className="sub mute">{[found.format?.toUpperCase(), t('grab.edition.copies', { count: found.copies })].filter(Boolean).join(' · ')}</span>
-          </button>
-        ))}
-      </div>
+        <div className="btns end">{cancel}</div>
+      </Modal>
+    )
+  }
+
+  if (step === 'language') {
+    return (
+      <Modal id="book-title" title={t('grab.bookLanguage.title')} size="narrow" step={stepText} focusKey={step} onCancel={onCancel}>
+        <p className="mute">{t('grab.bookLanguage.text')}</p>
+        <div className="langs">
+          {languages.map((code) => (
+            <button
+              key={code}
+              type="button"
+              data-first={code === language ? '' : undefined}
+              onClick={() => {
+                setLanguage(code)
+                setStep('edition')
+              }}
+            >
+              {endonym(code)}
+            </button>
+          ))}
+        </div>
+        <Fragment key={step}>
+          <div className={listen ? 'btns split' : 'btns end'}>
+            {listen ? back('kind') : null}
+            {cancel}
+          </div>
+        </Fragment>
+      </Modal>
+    )
+  }
+
+  const words = audio ? 'grab.reading' : 'grab.edition'
+  // As written inside a sentence: "français", not "Français".
+  const inLanguage = { language: new Intl.DisplayNames([i18n.language], { type: 'language' }).of(language) }
+  const found = editions !== null && editions.length > 0
+  const text = editions === null ? t(`${words}.looking`) : !found ? t(`${words}.none`, inLanguage) : t(audio || listen ? `${words}.text` : 'grab.edition.textAny', inLanguage)
+  return (
+    <Modal
+      id="book-title"
+      title={t(`${words}.title`)}
+      size={found ? 'wide' : 'narrow'}
+      step={stepText}
+      focusKey={editions === null ? step : 'found'}
+      onCancel={onCancel}
+    >
       <p className="mute" role="status">
-        {editions === null ? t(`${words}.looking`) : editions.length === 0 ? t(`${words}.none`) : null}
+        {text}
       </p>
-      <div className="btns end">
-        <button type="button" className="btn" onClick={onCancel}>
-          {t('actions.cancel')}
-        </button>
-        <button type="button" className="btn pri" data-first onClick={() => onDownload(wanted(target, language, audio), edition)}>
-          {t('grab.edition.download')}
-        </button>
-      </div>
+      {found ? (
+        <div className="gal dl">
+          {editions.map((edition, i) => (
+            <EditionTile key={edition.id} edition={edition} audio={audio} cover={book.coverUrl} best={i === 0} onDownload={(id) => onDownload(wanted(target, language, audio), id)} />
+          ))}
+        </div>
+      ) : null}
+      <Fragment key={step}>
+        <div className="btns split">
+          {back('language')}
+          <span className="btns">
+            {cancel}
+            {editions !== null && !found ? (
+              <button type="button" className="btn pri" data-first onClick={() => onDownload(wanted(target, language, audio))}>
+                {t('grab.book.best')}
+              </button>
+            ) : null}
+          </span>
+        </div>
+      </Fragment>
     </Modal>
+  )
+}
+
+interface TileProps {
+  edition: FoundEdition
+  audio: boolean
+  /** The book's own cover. */
+  cover: string | null
+  best: boolean
+  onDownload(id: string): void
+}
+
+function EditionTile({ edition, audio, cover, best, onDownload }: TileProps) {
+  const { t, i18n } = useTranslation()
+  const { publisher, year, pages, reader, formats } = edition
+  const form = edition.form && t(`grab.reading.${edition.form}`)
+  const unread = t('grab.reading.notStated')
+  // A reading leads with what is known of it: every tile saying "Reader not stated" would tell nothing apart.
+  const name = audio ? (reader ? t('grab.reading.by', { name: reader }) : (publisher ?? form ?? unread)) : (edition.edition ?? publisher ?? t('grab.edition.notStated'))
+  const facts = [name === publisher ? null : publisher, year].filter(Boolean).join(' · ')
+  const id = `edition-${edition.id}`
+  return (
+    <div className="ed">
+      {audio ? null : (
+        <div className="cov">
+          <Cover src={edition.coverUrl} fallback={cover} />
+        </div>
+      )}
+      <b id={id}>{name}</b>
+      {facts ? <span>{facts}</span> : null}
+      {form && name !== form ? <span>{form}</span> : null}
+      {audio && !reader && name !== unread ? <span>{unread}</span> : null}
+      {audio && !reader && edition.releaseName ? <small>{edition.releaseName}</small> : null}
+      {pages ? <span>{t('books:editions.pages', { count: pages })}</span> : null}
+      <div className="fmt">
+        {formats.map(({ id: copy, format, sizeBytes }, i) => (
+          <button key={copy} type="button" className={best && i === 0 ? 'btn sm pri' : 'btn sm'} data-first={best && i === 0 ? '' : undefined} aria-describedby={id} onClick={() => onDownload(copy)}>
+            <PixelIcon name="down" size={14} />
+            {format?.toUpperCase() ?? t(audio ? 'grab.book.audiobook' : 'grab.book.ebook')}
+            {sizeBytes ? <small>{formatSize(sizeBytes, i18n.language)}</small> : null}
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }

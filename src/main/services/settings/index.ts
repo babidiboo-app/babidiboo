@@ -124,9 +124,8 @@ export function createSettingsService({ db, events, secrets, defaults, pathApi =
     setupDone: () => readKv.get() !== undefined,
     completeSetup(patch) {
       const next = transaction(db, () => {
-        // The setup page already offered the sites for one kind of thing: the "new in this version" window never shows,
-        // and nothing is downloaded yet, so there is no earlier library to tidy.
-        const saved = save({ ...patch, contentSitesOffered: true, tracksLibraryOffered: true })
+        // Nothing is downloaded yet, so there is no earlier library to tidy.
+        const saved = save({ ...patch, tracksLibraryOffered: true })
         writeKv.run(new Date().toISOString())
         return saved
       })

@@ -11,8 +11,8 @@ import { ZlibraryLoginForm, type ZlibraryFields } from './ZlibraryLoginForm'
 
 const NOTHING_TYPED: ZlibraryFields = { email: '', password: '' }
 
-/** The login, or who is logged in with today's count and "Log out". Setup shows this alone; Settings adds its switch. */
-export function ZlibraryAccount({ heading, children }: { heading?: 'h3'; children?: ReactNode }) {
+/** The login, or who is logged in with today's count and "Log out". The section below adds its switch. */
+function ZlibraryAccount({ children }: { children: ReactNode }) {
   const { t } = useTranslation('settings')
   const report = useReport()
   const [status, setStatus] = useState<ZlibraryStatus | null>(null)
@@ -41,7 +41,7 @@ export function ZlibraryAccount({ heading, children }: { heading?: 'h3'; childre
   }
 
   return (
-    <Group title={t('zlibrary.title')} heading={heading} sign={<span className="chip">{t('optional')}</span>}>
+    <Group title={t('zlibrary.title')} sign={<span className="chip">{t('optional')}</span>}>
       <p className="help">{t('zlibrary.help')}</p>
       {status?.loggedIn ? (
         <>

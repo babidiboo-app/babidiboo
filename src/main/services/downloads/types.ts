@@ -310,6 +310,8 @@ export type MusicFallback = (request: MusicFallbackRequest) => Promise<MusicFall
 
 export interface DownloadsService {
   list(): DownloadRow[]
+  /** True while a row is being fetched or finished, language step included: closing the app now would interrupt it. */
+  running(): boolean
   enqueue(request: EnqueueRequest): number
   /** True when the same target (or the same thing the user asked for) is already waiting or downloading ("already on its way"). */
   isQueued(target: GrabTarget): boolean

@@ -154,3 +154,77 @@ describe('volumes of a series', () => {
     expect(matchBook(copy, onePiece(2))).toBeNull()
   })
 })
+
+describe('comics and manga, as sites really name them', () => {
+  const comic = (title: string, author: string, volume: WantedBook['volume'] = null, more: Partial<WantedBook> = {}): WantedBook => ({ kind: 'comic', titles: [title], authors: [author], volume, ...more })
+  const manga = (title: string, author: string, volume: WantedBook['volume'], more: Partial<WantedBook> = {}): WantedBook => ({ ...comic(title, author, volume, more), kind: 'manga' })
+  const slime = (volume: WantedBook['volume']): WantedBook => manga('Moi, quand je me réincarne en Slime', '', volume, { authors: ['Fuse', 'Taiki Kawakami'], novelists: ['Fuse'] })
+  const heartstopper = comic('Heartstopper', 'Alice Oseman', 1)
+
+  /** From this sureness on, Auto takes a copy. */
+  const SURE = 0.6
+  const verdict = (copy: BookName, wanted: WantedBook): 'sure' | 'doubtful' | null => {
+    const match = matchBook(copy, wanted)
+    return match && (match.sureness >= SURE ? 'sure' : 'doubtful')
+  }
+
+  it.each<[BookName, WantedBook, 'sure' | 'doubtful' | null]>([
+    [{ name: 'Dragon Ball + Super [Complete Manga]' }, manga('Dragon Ball Super', 'Akira Toriyama', 'all'), null],
+    [{ name: 'Gaston Lagaffe : Gaffes au volant - Best Of' }, comic('Gaston Lagaffe', 'André Franquin', 'all'), null],
+    [{ name: 'All Manga Covers One Piece [1-37]' }, onePiece('all'), null],
+    [{ name: 'One Piece (2022) (Digital) (VON)' }, onePiece('all'), 'doubtful'],
+    [{ name: 'One Piece c1050 (2022) (Digital)' }, onePiece('all'), null],
+    [{ name: 'One Piece 1050 (2022) (Digital)' }, onePiece('all'), null],
+    [{ name: 'Saga (2012) (Digital)' }, comic('Saga', 'Brian K. Vaughan', 'all'), null],
+    [{ name: 'Y: THE LAST MAN (DC Vertigo) Volumes 01-10 Complete' }, comic('Y: The Last Man', 'Brian K. Vaughan', 'all', { lastVolume: 10 }), 'sure'],
+    [{ name: 'Berserk (Dark Horse) v01' }, manga('Berserk', 'Kentaro Miura', 1), 'sure'],
+    [{ name: 'The Definitive Batman Comics Collection (.cbz, .cbr files)' }, comic('Batman', 'Jeph Loeb'), 'doubtful'],
+    [{ name: 'Comic Books: Batman - Year One (Frank Miller, Mazzucchelli) CBR' }, comic('Batman: Year One', 'Frank Miller'), 'sure'],
+    [{ name: "Alan Moore's Watchmen (complete)" }, comic('Watchmen', 'Alan Moore'), 'sure'],
+    [{ name: 'Ms. Marvel 1 - 15 (2014)' }, comic('Ms. Marvel', 'G. Willow Wilson', 'all', { lastVolume: 10 }), 'doubtful'],
+    [{ name: 'Saga 1-18 (2012-2014)' }, comic('Saga', 'Brian K. Vaughan', 'all', { lastVolume: 12 }), 'doubtful'],
+    [{ name: 'Scott Pilgrim - All Comics - 1-6' }, comic('Scott Pilgrim', "Bryan Lee O'Malley", 'all', { lastVolume: 5 }), 'sure'],
+    [{ name: 'Blacksad_1-4__ENG' }, comic('Blacksad', 'Juan Diaz Canales', 'all', { lastVolume: 7 }), 'sure'],
+    [{ name: 'Little Nemo in Slumberland (1905-1914) (B+W and colour versions)' }, comic('Little Nemo in Slumberland', 'Winsor McCay', 'all', { lastVolume: 2 }), 'doubtful'],
+    [{ name: 'Goodbye, Eri (2023) (Digital)' }, manga('Goodbye, Eri', 'Tatsuki Fujimoto', null), 'sure'],
+    [{ name: 'Maus - 1', author: 'Art Spiegelman', volume: 1 }, comic('Maus', 'Art Spiegelman', 1), 'sure'],
+    [{ name: 'Jujutsu Kaisen, volume 0', author: 'Gege Akutami' }, manga('Jujutsu Kaisen 0', 'Gege Akutami', null), 'sure'],
+    [{ name: 'Jujutsu Kaisen, Vol. 7', author: 'Gege Akutami', volume: 7 }, manga('Jujutsu Kaisen 0', 'Gege Akutami', null), null],
+    [{ name: 'Jujutsu Kaisen v00-26 (Digital)' }, manga('Jujutsu Kaisen 0', 'Gege Akutami', null), null],
+    [{ name: 'Comic Books: Batman - Year One' }, comic('Batman', 'Jeph Loeb'), 'doubtful'],
+    [{ name: 'Heartstopper - Tome 1 - Deux garçons. Une rencontre', author: 'Alice Oseman', volume: 1, format: 'epub' }, heartstopper, 'sure'],
+    [{ name: 'Death Note v01', author: 'Tsugumi Ooba' }, manga('Death Note', 'Tsugumi Ohba', 1), 'sure'],
+    [{ name: 'Sousou no Frieren | Frieren - Beyond Journey\'s End v01-12 (Digital)' }, manga('Frieren', 'Kanehito Yamada', 'all', { titles: ["Frieren: Beyond Journey's End", 'Sousou no Frieren'] }), 'sure'],
+    [{ name: 'Vagabond. Vol. 17', author: 'Inoue, Takehiko (1967-....). Auteur, Yoshikawa, Eiji (1892-1962). Auteur adapté /précédent; Lalloz, Jacques. Traduction', format: 'pdf' }, manga('Vagabond', 'Takehiko Inoue', 17), 'sure'],
+    [{ name: 'Monster - tome 1 (1)', author: 'Author Unknown', format: 'pdf' }, manga('Monster', 'Naoki Urasawa', 1), 'doubtful'],
+    [{ name: 'Monster - tome 1', author: null, format: 'epub' }, manga('Monster', 'Naoki Urasawa', 1), 'doubtful'],
+    [{ name: 'Monster - tome 1', author: 'Author Unknown', format: 'cbz' }, manga('Monster', 'Naoki Urasawa', 1), 'sure'],
+    [{ name: 'Monster - tome 1 (Naoki Urasawa)', author: null, format: 'pdf' }, manga('Monster', 'Naoki Urasawa', 1), 'sure'],
+    [{ name: 'Moi, quand je me réincarne en Slime 7', author: 'Fuse & Mitz Vah', volume: 7, format: 'epub' }, slime(7), 'doubtful'],
+    [{ name: 'Moi, quand je me réincarne en Slime 7', author: 'Fuse, Taiki Kawakami', volume: 7, format: 'epub' }, slime(7), 'sure'],
+    [{ name: 'Moi, quand je me réincarne en Slime, Vol. 7 (manga)', author: 'Fuse', format: 'epub' }, slime(7), 'sure'],
+    [{ name: 'Moi, quand je me réincarne en Slime T07', author: 'Fuse', format: 'cbz' }, slime(7), 'sure'],
+    [{ name: 'Moi, quand je me réincarne en Slime T07.cbz' }, slime(7), 'sure'],
+    [{ name: 'Moi, quand je me réincarne en Slime v01-12 (Light Novel) (epub)' }, slime('all'), null],
+    [{ name: 'Moi, quand je me réincarne en Slime, Vol. 7 (light novel)', author: 'Fuse, Taiki Kawakami' }, slime(7), null],
+    [{ name: 'Naruto 12', author: 'Masashi Kishimoto', format: 'epub' }, manga('Naruto', 'Masashi Kishimoto', 12), 'sure'],
+    [{ name: 'Naruto 12', author: 'Masashi Kishimoto', format: 'epub' }, manga('Naruto', 'Masashi Kishimoto', 1), null],
+    [{ name: 'one piece t.60 ; petit frère', author: 'Author Unknown', format: 'pdf' }, manga('One Piece', 'Eiichirou Oda', 60), 'sure'],
+    [{ name: 'Bleach 10 Tattoo on the sky', author: 'Tite Kubo', format: 'pdf' }, manga('Bleach', 'Tite Kubo', 10), 'sure'],
+    [{ name: 'End of hypnosis (Bleach 20)', author: 'Tite Kubo', format: 'pdf' }, manga('Bleach', 'Tite Kubo', 20), 'sure'],
+    [{ name: 'Bleach 1, 2, 3', author: 'Tite Kubo', format: 'pdf' }, manga('Bleach', 'Tite Kubo', 1), null],
+    [{ name: 'Bleach 3 tomes', author: 'Tite Kubo', format: 'pdf' }, manga('Bleach', 'Tite Kubo', 3), null],
+    [{ name: 'Fullmetal Alchemist - FR - Volume 3', author: 'Hiromu Arakawa', format: 'cbz' }, manga('Fullmetal Alchemist', 'Hiromu Arakawa', 3), 'sure'],
+    [{ name: 'Naruto 12' }, manga('Naruto', 'Masashi Kishimoto', 12), null],
+    [{ name: 'Naruto 12', author: 'Author Unknown', format: 'pdf' }, manga('Naruto', 'Masashi Kishimoto', 12), null],
+    [{ name: 'Naruto 700', author: 'Masashi Kishimoto', format: 'pdf' }, manga('Naruto', 'Masashi Kishimoto', 700, { lastVolume: 72 }), null],
+    [{ name: 'Saga 8', author: 'Brian K Vaughan', format: 'pdf' }, comic('Saga', 'Brian K. Vaughan', 8), null],
+    [{ name: 'Heartstopper v01 (Graphic Novel)' }, heartstopper, 'sure']
+  ])('$0.name', (copy, wanted, expected) => {
+    expect(verdict(copy, wanted)).toBe(expected)
+  })
+
+  it.each(['Vagabond VIZBIG Edition v03', 'Vagabond Omnibus v03', 'Vagabond (3-in-1 Edition) v03'])('never surely takes an edition numbered anew: %s', (name) => {
+    expect(verdict({ name }, manga('Vagabond', 'Takehiko Inoue', 3))).not.toBe('sure')
+  })
+})

@@ -7,6 +7,7 @@
   "sortBy": "Sorteren op: {{column}}",
   "loading": "Versies zoeken…",
   "empty": "Ik heb hier geen versies van gevonden.",
+  "emptyIn": "Ik heb hier geen versies van gevonden in het {{language}}.",
   "searchingMore": "Ik zoek nog bij {{sites}}… er kunnen nog meer versies bijkomen.",
   "waiting_one": "Ik wacht nog op {{sites}}: de controle “ik ben een mens” staat nog open. Zodra die gedaan is, kunnen er meer versies bijkomen.",
   "waiting_other": "Ik wacht nog op {{sites}}: de controles “ik ben een mens” staan nog open. Zodra die gedaan zijn, kunnen er meer versies bijkomen.",

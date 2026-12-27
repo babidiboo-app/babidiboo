@@ -357,13 +357,39 @@ describe('sites', () => {
   const siteBox = (name: string) => screen.getByRole('checkbox', { name }) as HTMLInputElement
   const list = () => screen.findByRole('list', { name: tr('settings', 'sites.listLabel') })
 
-  it('uses the same picker as setup, and the old "add a site" link is gone', async () => {
+  it('lists the whole catalogue, the recommended sites ticked', async () => {
     await open('sites')
     await list()
     await screen.findByRole('checkbox', { name: 'Alpha Movies' })
     expect(document.querySelectorAll('li.site').length).toBe(main.catalog.length)
     expect(siteBox('Knaben').checked).toBe(true)
-    expect(screen.queryByText('Add a site you have an account on')).toBeNull()
+    expect(siteBox('Alpha Movies').checked).toBe(false)
+  })
+
+  it('searches and filters the list', async () => {
+    const names = () => [...document.querySelectorAll('li.site b')].map((b) => b.textContent)
+    const access = () => screen.getByRole('combobox', { name: tr('settings', 'sites.filterAccess') })
+    await open('sites')
+    await screen.findByRole('checkbox', { name: 'Alpha Movies' })
+    const search = screen.getByRole('searchbox', { name: tr('settings', 'sites.searchLabel') })
+    fireEvent.change(search, { target: { value: 'knab' } })
+    expect(names()).toEqual(['Knaben'])
+    fireEvent.change(search, { target: { value: '' } })
+    fireEvent.change(access(), { target: { value: 'account' } })
+    expect(names()).toEqual(['C411', 'Vault'])
+    fireEvent.change(access(), { target: { value: 'all' } })
+    fireEvent.change(screen.getByRole('combobox', { name: tr('settings', 'sites.filterMedia') }), { target: { value: 'music' } })
+    expect(names()).toEqual(['1337x', 'Knaben', 'Nyaa.si', 'Tunes Hub', 'Vault'])
+  })
+
+  it('Cancel on an account site unticks it and closes its details', async () => {
+    await open('sites')
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Vault' }))
+    await screen.findByLabelText('API key')
+    fireEvent.click(screen.getByRole('button', { name: tr('settings', 'cancel') }))
+    expect(siteBox('Vault').checked).toBe(false)
+    expect(screen.queryByLabelText('API key')).toBeNull()
+    expect(main.accounts).toEqual([])
   })
 
   it('adds an open site on a tick and removes it on an untick', async () => {
@@ -400,7 +426,8 @@ describe('sites', () => {
     await waitFor(() => expect(lastUpdate()).toEqual({ patch: { sites: { useRecommended: false } } }))
     await waitFor(() => expect(siteBox('1337x').checked).toBe(false))
     expect(siteBox('Knaben').checked).toBe(true)
-    expect(main.accounts.map((a) => a.definitionId)).toEqual(['knaben'])
+    // Nyaa came with the set too, so it stays.
+    expect(main.accounts.map((a) => a.definitionId)).toEqual(['knaben', 'nyaasi'])
   })
 })
 
@@ -461,11 +488,73 @@ describe('sites in your language', () => {
     expect(main.callsTo('indexers.saveAccount')).toHaveLength(0)
   })
 
+  it('keeps the details open to try again when the check fails, and Cancel closes them', async () => {
+    await openFrench()
+    main.refusing.add('c411')
+    fireEvent.click(c411Box())
+    fireEvent.change(field('username')!, { target: { value: 'ada' } })
+    fireEvent.change(field('password')!, { target: { value: 'wrong' } })
+    fireEvent.click(screen.getByRole('button', { name: sitesText('checkSave') }))
+    await screen.findByText(sitesText('checkRefused', { name: 'C411' }))
+    expect(field('username')!.value).toBe('ada')
+    expect(main.accounts).toEqual([])
+    fireEvent.click(screen.getByRole('button', { name: tr('settings', 'cancel') }))
+    expect(c411Box().checked).toBe(false)
+    expect(field('username')).toBeNull()
+  })
+
+  it('asks for every box before checking', async () => {
+    await openFrench()
+    fireEvent.click(c411Box())
+    fireEvent.change(field('username')!, { target: { value: 'ada' } })
+    fireEvent.click(screen.getByRole('button', { name: sitesText('checkSave') }))
+    await screen.findByText(sitesText('fillAll', { name: 'C411' }))
+    expect(main.callsTo('indexers.saveAccount')).toHaveLength(0)
+  })
+
+  it("describes the site in our own plain words, not the catalogue's", async () => {
+    await openFrench()
+    expect(within(frenchList()).getByText(sitesText('trackerAbout.c411'))).toBeTruthy()
+    expect(within(frenchList()).queryByText('C411 is a site')).toBeNull()
+  })
+
   it('hiding the list with nothing ticked just hides it', async () => {
     await openFrench()
     fireEvent.click(frenchButton())
     await waitFor(() => expect(frenchButton().getAttribute('aria-expanded')).toBe('false'))
     expect(screen.queryByText(sitesText('trackerPending', { names: 'C411' }))).toBeNull()
+  })
+})
+
+describe('sites for what you watch', () => {
+  const sitesText = (key: string, options?: Record<string, unknown>) => tr('settings', `sites.${key}`, options)
+  const frenchButton = () => screen.getByRole('button', { name: /^French/ })
+  const animeButton = () => screen.getByRole('button', { name: new RegExp(`^${sitesText('contents.anime')}`) })
+  const nyaaBox = () => screen.getByRole('checkbox', { name: 'Nyaa' }) as HTMLInputElement
+
+  it('opens one card at a time across both sections', async () => {
+    await open('sites')
+    fireEvent.click(await screen.findByRole('button', { name: /^French/ }))
+    fireEvent.click(animeButton())
+    expect(animeButton().getAttribute('aria-expanded')).toBe('true')
+    expect(frenchButton().getAttribute('aria-expanded')).toBe('false')
+    expect(screen.getByText(sitesText('contentAsked.anime'))).toBeTruthy()
+    fireEvent.click(frenchButton())
+    expect(animeButton().getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByRole('checkbox', { name: 'Nyaa' })).toBeNull()
+  })
+
+  it('Nyaa comes with the recommended sites, and unticking it keeps the others as your own list', async () => {
+    await open('sites')
+    await screen.findByRole('checkbox', { name: 'Knaben' })
+    expect(animeButton().textContent).toContain(sitesText('addedShow', { count: 1 }))
+    fireEvent.click(animeButton())
+    expect(nyaaBox().checked).toBe(true)
+    await waitFor(() => expect(nyaaBox().disabled).toBe(false))
+    fireEvent.click(nyaaBox())
+    await waitFor(() => expect(nyaaBox().checked).toBe(false))
+    expect(lastUpdate()).toEqual({ patch: { sites: { useRecommended: false } } })
+    expect(main.accounts.map((a) => a.definitionId).sort()).toEqual(['1337x', 'knaben'])
   })
 })
 

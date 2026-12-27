@@ -19,6 +19,9 @@ export interface ZlibraryCopy {
   edition: string | null
   /** ISBNs and Amazon numbers it carries, in capitals without hyphens; other codes may sit among them. */
   identifiers: string[]
+  pages: number | null
+  /** `babi-img://`; null when the site has none. */
+  coverUrl: string | null
   /** ISO 639-1 when it is one the app asks for; null otherwise. */
   language: BookLanguage | null
   /** Lowercase, without the dot. */

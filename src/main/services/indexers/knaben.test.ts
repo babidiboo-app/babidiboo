@@ -11,10 +11,10 @@ function client(steps: Parameters<typeof replay>[0]) {
 }
 
 describe('searchKnaben', () => {
-  it('asks for the right top-level category and maps hits to releases', async () => {
+  it('asks for the right categories and maps hits to releases', async () => {
     const { r, http } = client([{ url: KNABEN_API, method: 'POST', body }])
     const out = await searchKnaben(http, { media: 'music', text: 'Linkin Park Meteora' })
-    expect(JSON.parse(r.requests[0]!.body as string)).toMatchObject({ query: 'Linkin Park Meteora', categories: [1000000], hide_unsafe: true })
+    expect(JSON.parse(r.requests[0]!.body as string)).toMatchObject({ query: 'Linkin Park Meteora', categories: [1000000, 1001000, 1002000], hide_unsafe: true })
     expect(out).toHaveLength(6)
     expect(out[0]).toMatchObject({
       definitionId: 'knaben',
@@ -31,7 +31,7 @@ describe('searchKnaben', () => {
   it('asks for the best-seeded copies first: its one page of "The Bear S01" must hold the season packs, not other shows\' newest episodes', async () => {
     const { r, http } = client([{ url: KNABEN_API, method: 'POST', body: { hits: [] } }])
     await searchKnaben(http, { media: 'tv', text: 'The Bear S01', season: 1 })
-    expect(JSON.parse(r.requests[0]!.body as string)).toMatchObject({ query: 'The Bear S01', order_by: 'seeders', order_direction: 'desc', size: 50 })
+    expect(JSON.parse(r.requests[0]!.body as string)).toMatchObject({ query: 'The Bear S01', order_by: 'seeders', order_direction: 'desc', size: 100 })
   })
 
   it('uses the video categories for movies and tv, and the books and audiobooks ones for those', async () => {
@@ -45,7 +45,12 @@ describe('searchKnaben', () => {
     await searchKnaben(http, { media: 'tv', text: 'x' })
     await searchKnaben(http, { media: 'book', text: 'x' })
     await searchKnaben(http, { media: 'audiobook', text: 'x' })
-    expect(r.requests.map((q) => JSON.parse(q.body as string).categories)).toEqual([[3000000], [2000000], [9000000], [1003000]])
+    expect(r.requests.map((q) => JSON.parse(q.body as string).categories)).toEqual([
+      [3000000, 3001000, 3003000, 3004000],
+      [2000000, 2001000, 2003000],
+      [9000000, 9001000, 9002000],
+      [1003000]
+    ])
   })
 
   it('drops dead rows and rows with nothing to download, and reads zoneless dates as Central European time', async () => {
@@ -68,6 +73,12 @@ describe('searchKnaben', () => {
     expect(out).toHaveLength(2)
     expect(out[0]).toMatchObject({ infohash: 'b'.repeat(40), publishedAt: '2026-01-01T09:00:00.000Z' })
     expect(out[1]).toMatchObject({ torrentUrl: 'https://x.test/a.torrent', infohash: null, publishedAt: null })
+  })
+
+  it('reads the names some sites leave encoded', async () => {
+    const names = ['Lucky Luke T01 &agrave; T72', "L\\'incal"]
+    const { http } = client([{ url: KNABEN_API, method: 'POST', body: { hits: names.map((title, i) => ({ title, seeders: 5, peers: 1, bytes: 1, hash: String(i).repeat(40) })) } }])
+    expect((await searchKnaben(http, { media: 'book', text: 'x' })).map((r) => r.title)).toEqual(['Lucky Luke T01 à T72', "L'incal"])
   })
 
   it('lets a failing answer reach the caller', async () => {

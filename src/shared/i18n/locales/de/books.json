@@ -15,6 +15,11 @@
     "comic": "Comic",
     "manga": "Manga"
   },
+  "place": {
+    "whole": "Die ganze Geschichte, Band {{from}} bis {{to}}",
+    "one": "Band {{from}} von {{name}}",
+    "some": "Band {{from}} bis {{to}} von {{name}}"
+  },
   "authors_one": "Autor",
   "authors_other": "Autoren",
   "year": "Zuerst erschienen",
@@ -30,7 +35,9 @@
     "title": "Ausgaben",
     "audiobooks": "Hörbücher",
     "noLanguage": "Sprache nicht angegeben",
-    "noFacts": "Mehr ist über diese nicht bekannt",
+    "noPublisher": "Verlag nicht angegeben",
+    "pages_one": "{{count}} Seite",
+    "pages_other": "{{count}} Seiten",
     "more_one": "Und {{count}} weitere Ausgabe.",
     "more_other": "Und {{count}} weitere Ausgaben."
   }

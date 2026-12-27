@@ -2,7 +2,7 @@
 // separate entries of a series' volumes become one series.
 import { fold, sameName } from '@shared/fuzzy'
 import { collectedBase, isLatin, volumeIn, volumeLabel, withoutPart, type VolumeLabel } from './labels'
-import type { Work } from './openLibrary'
+import { personKey, type Work } from './openLibrary'
 
 export interface Group {
   kind: Work['kind']
@@ -13,6 +13,8 @@ export interface Group {
   volumes: Map<number, { work: Work; title: string }[]> | null
   /** Names of the series, or of the book. */
   names: string[]
+  /** Those of its most read entry; everyone's when its volumes went from one team to the next. */
+  authors: string[]
 }
 
 interface Numbered {
@@ -26,6 +28,8 @@ interface Cluster {
   unnumbered: Work[]
   authorKeys: Set<string>
   tags: Set<string>
+  /** Its volumes come from several teams of authors. */
+  teams: boolean
 }
 
 const byReaders = (a: Work, b: Work): number => b.readers - a.readers || b.editions - a.editions
@@ -42,6 +46,9 @@ const compatibleAuthors = (a: ReadonlySet<string>, b: ReadonlySet<string>): bool
 export function labelOf(work: Work): VolumeLabel | null {
   const drawn = work.kind !== 'book'
   const label = volumeLabel(work.title, work.subtitle, drawn)
+  // "Vagabond, Vol. 3 by Inoue, Takehiko"
+  const signed = label && /^by\s+(.+)$/iu.exec(label.title)
+  if (signed && work.authorKeys.has(personKey(signed[1]!))) label.title = ''
   // "Omnibus 5" holds other volumes than volume 5.
   if (label && collectedBase(label.base) !== null) return null
   if (!drawn) return label
@@ -59,7 +66,7 @@ function clusterOf(entries: readonly Numbered[]): Cluster[] {
   for (const entry of entries) {
     const { work, label } = entry
     const tags = work.series.map(fold)
-    const into: Cluster = { bases: [label.base], numbered: [entry], unnumbered: [], authorKeys: new Set(work.authorKeys), tags: new Set(tags) }
+    const into: Cluster = { bases: [label.base], numbered: [entry], unnumbered: [], authorKeys: new Set(work.authorKeys), tags: new Set(tags), teams: false }
     const apart: Cluster[] = []
     for (const cluster of clusters) {
       const named =
@@ -78,7 +85,33 @@ function clusterOf(entries: readonly Numbered[]): Cluster[] {
     apart.push(into)
     clusters = apart
   }
-  return clusters
+  return joinTeams(clusters)
+}
+
+/** "Spirou et Fantasio" went from one team of authors to the next: comics of one name, none of whose volumes is in two of them. */
+function joinTeams(clusters: readonly Cluster[]): Cluster[] {
+  const joined: Cluster[] = []
+  for (const cluster of clusters) {
+    const numbers = new Set(cluster.numbered.map((n) => n.label.number))
+    const drawn = (c: Cluster): boolean => c.numbered.some((n) => n.work.kind !== 'book')
+    const same = joined.find(
+      (other) =>
+        (drawn(cluster) || drawn(other)) &&
+        // One word is too common a name: two different comics are called "Invincible".
+        cluster.bases.some((base) => fold(base).includes(' ') && other.bases.some((name) => fold(name) === fold(base))) &&
+        !other.numbered.some((n) => numbers.has(n.label.number))
+    )
+    if (!same) {
+      joined.push(cluster)
+      continue
+    }
+    same.teams = true
+    same.numbered.push(...cluster.numbered)
+    for (const base of cluster.bases) if (!same.bases.includes(base)) same.bases.push(base)
+    for (const key of cluster.authorKeys) same.authorKeys.add(key)
+    for (const tag of cluster.tags) same.tags.add(tag)
+  }
+  return joined
 }
 
 /** The name most entries use, in Latin letters when one of them is. */
@@ -112,20 +145,47 @@ function seriesGroup(cluster: Cluster): Group {
   const title = usualName([...numbered.map((n) => n.label.base), ...(cluster.bases.some(isLatin) ? [] : editionBases)])
   const tags = [...cluster.tags].filter((tag) => cluster.bases.some((base) => fold(base) === tag) || fold(title) === tag)
   const names = new Map([title, ...cluster.bases, ...editionBases, ...tags].reverse().map((name) => [fold(name), name]))
-  return { kind, title, works, volumes, names: [...names.values()].reverse() }
+  const authors = cluster.teams ? new Map(works.flatMap((work) => work.authors).map((name) => [personKey(name), name])) : null
+  return { kind, title, works, volumes, names: [...names.values()].reverse(), authors: authors ? [...authors.values()] : works[0]!.authors }
+}
+
+// Words that say what the book is, not which one.
+const PLAIN_SUBTITLE = /^(?:by\s|(?:an?|the|une?)\s+(?:\p{L}+\s+)?(?:graphic novel|comic|collection|novella)|(?:graphic novel|comics?|roman graphique|bande dessin[ée]e)$)/iu
+
+/** What tells a comic from the others of its name: "Batman", "year one". Null when it is the name of its series ("Les aventures de Tintin"). */
+export function ownSubtitle(work: Work): string | null {
+  const { subtitle } = work
+  if (work.kind !== 'comic' || !subtitle || !isLatin(subtitle) || PLAIN_SUBTITLE.test(subtitle) || labelOf(work)) return null
+  const key = fold(subtitle)
+  return key === fold(work.title) || work.series.some((name) => fold(name) === key) ? null : subtitle
+}
+
+/** Two stories of one hero: "Batman", "year one" and "Batman", "dark victory". */
+export function toldApart(a: Work, b: Work): boolean {
+  const [one, other] = [ownSubtitle(a), ownSubtitle(b)]
+  return one !== null && other !== null && !sameName(one, other)
 }
 
 /** Two volumes of one series, or one volume and the whole of it. */
 const apartInSeries = (a: Work, b: Work): boolean => a.position !== b.position && a.series.some((name) => b.series.some((other) => fold(name) === fold(other)))
 
+/** Every name of a book. A story of one hero goes by its own: an edition of "The Dark Knight Returns" is titled "Batman", and so is "Batman", "year one". */
+function namesOutside(work: Work, titles: readonly string[]): string[] {
+  const { title, editionTitle } = work
+  const subtitle = ownSubtitle(work)
+  if (subtitle === null) return editionTitle ? [...titles, editionTitle] : [...titles]
+  return [`${title} ${subtitle}`, subtitle, ...(editionTitle && !sameName(editionTitle, title) ? [editionTitle] : [])]
+}
+
 /** One book under two entries. Editions are often titled after the series ("The Hunger Games" for "Catching Fire"), so theirs count only outside it. */
 function sameBook(work: Work, first: Work, base: string | null): boolean {
+  if (toldApart(work, first)) return false
   const own = [work.title, withoutPart(work.title), ...(base === null ? [] : [base])]
   const firstOwn = [first.title, withoutPart(first.title)]
   if (own.some((title) => firstOwn.some((other) => sameName(title, other)))) return true
   if (apartInSeries(work, first)) return false
-  const all = [...own, ...(work.editionTitle ? [work.editionTitle] : [])]
-  return all.some((title) => [...firstOwn, ...(first.editionTitle ? [first.editionTitle] : [])].some((other) => sameName(title, other)))
+  const firstNames = namesOutside(first, firstOwn)
+  return namesOutside(work, own).some((title) => firstNames.some((other) => sameName(title, other)))
 }
 
 export function groupWorks(works: readonly Work[]): Group[] {
@@ -192,8 +252,10 @@ export function groupWorks(works: readonly Work[]): Group[] {
     ...series.map(seriesGroup),
     ...books.map(({ works: all }): Group => {
       const first = all[0]!
-      const title = readableTitle(first)
-      return { kind: first.kind, title, works: all, volumes: null, names: [...new Set([title, first.title, ...(first.editionTitle ? [first.editionTitle] : [])])] }
+      const subtitle = ownSubtitle(first)
+      const title = subtitle ? `${first.title}: ${subtitle}` : readableTitle(first)
+      const names = [title, ...(subtitle ? [subtitle] : []), first.title, ...(first.editionTitle ? [first.editionTitle] : [])]
+      return { kind: first.kind, title, works: all, volumes: null, names: [...new Set(names)], authors: first.authors }
     })
   ]
 }
@@ -214,15 +276,17 @@ const MAX_GAP = 10
 
 /**
  * The volumes from 1 to the last one known: catalogs miss some of a long series, and volume 21 means there
- * are 20 before it. A number far beyond the others is a mistake in the catalog and ends the list.
+ * are 20 before it. A number far beyond the others is a mistake in the catalog and ends the list. When the
+ * catalog knows none of the first ones, the list starts at the lowest it knows.
  */
 export function fillVolumes(known: Iterable<number>, atLeast = 0): number[] {
   const numbers = [...new Set(known)].sort((a, b) => a - b)
-  let last = atLeast
+  const late = atLeast === 0 && numbers.length > 0 && numbers[0]! > MAX_GAP
+  let last = late ? numbers[0]! : atLeast
   for (const n of numbers) {
     if (n > last + MAX_GAP) break
     last = Math.max(last, n)
   }
-  const first = numbers[0] === 0 ? 0 : 1
+  const first = late ? numbers[0]! : numbers[0] === 0 ? 0 : 1
   return last < first ? [] : Array.from({ length: last - first + 1 }, (_, i) => first + i)
 }

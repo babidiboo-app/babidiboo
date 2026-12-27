@@ -27,9 +27,10 @@ export type UpdateStatus =
   /**
    * Downloaded. Install restarts into it (deb/rpm/pacman: the computer asks for its password first).
    * Windows and AppImage also install it when the app quits. `installFailed`: the last try did not
-   * install (password refused, no password window); the update stays ready.
+   * install (password refused, no password window); the update stays ready. `waitsForDownloads`: the last
+   * try was refused because something is downloading; cleared, and the update offered again, once that is over.
    */
-  | { state: 'ready'; version: string; needsPassword: boolean; installFailed?: boolean }
+  | { state: 'ready'; version: string; needsPassword: boolean; installFailed?: boolean; waitsForDownloads?: boolean }
   /** A newer version exists but this copy cannot install it itself (macOS: not in a folder it can write, such as Applications). */
   | { state: 'manual'; version: string }
   | { state: 'failed'; message: string }

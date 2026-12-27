@@ -18,6 +18,7 @@ const details = (over: Partial<BookDetails>): BookDetails => ({
   authors: ['Frank Herbert'],
   year: 1965,
   coverUrl: null,
+  place: null,
   mark: 'none',
   otherTitles: [],
   description: null,
@@ -47,6 +48,8 @@ const copy = (id: string, over: Partial<ZlibraryCopy> = {}): ZlibraryCopy => ({
   publisher: null,
   edition: null,
   identifiers: [],
+  pages: null,
+  coverUrl: null,
   language: 'en',
   extension: 'epub',
   sizeBytes: 1_000_000,
@@ -84,6 +87,13 @@ describe('one book', () => {
     expect(h.enqueued[0]!.fallbacks!.map(nameOf)).toEqual(['b', 'c', 'd', 'Frank Herbert - Dune (1965) epub'])
   })
 
+  it('lists no torrent that states no language for another language than English', async () => {
+    h.results = () => [raw('Frank Herbert - Dune (1965) epub', 80), raw('Frank Herbert - Dune (1965) FRENCH epub', 5)]
+    const names = async (language: string) => (await h.grab.list({ ...dune, language } as GrabTarget)).rows.map((row) => row.rawName)
+    expect(await names('fr')).toEqual(['Frank Herbert - Dune (1965) FRENCH epub'])
+    expect(await names('en')).toEqual(['Frank Herbert - Dune (1965) epub'])
+  })
+
   it('takes an EPUB torrent over a PDF on Z-Library', async () => {
     h.zlibrary.results = () => [copy('pdf', { extension: 'pdf' })]
     h.results = () => [raw('Frank Herbert - Dune (1965) epub', 80)]
@@ -113,37 +123,66 @@ describe('one book', () => {
 })
 
 describe('the editions found', () => {
+  it('knows a publisher under the names of its branches, but not another house', () => {
+    const editions = groupEditions(['HarperCollins', 'HarperCollins UK', 'HarperCollins Publishers Ltd', 'Harper'].map((publisher) => copy(publisher, { publisher, year: 2009 })), [])
+    expect(editions.map(({ copies }) => copies.length)).toEqual([3, 1])
+  })
+
   it('puts copies together by book number, in either ISBN form, then by publisher and year', () => {
     const ace = { publisher: 'Ace', year: 1990 }
     const editions = groupEditions([
+      copy('f', { year: null }),
       copy('a', { ...ace, identifiers: ['0441172717'] }),
       copy('b', { publisher: 'Gollancz', year: 2007, identifiers: ['B00ABCDEFG'] }),
       copy('c', { year: null, identifiers: ['9780441172719'] }),
       copy('d', ace),
-      copy('e', { year: null, identifiers: ['B00ABCDEFG'] }),
-      copy('f', { year: null })
-    ])
-    expect(editions.map(({ publisher, year, ids }) => [publisher, year, ids])).toEqual([
+      copy('e', { year: null, identifiers: ['B00ABCDEFG'] })
+    ], [])
+    expect(editions.map(({ publisher, year, copies }) => [publisher, year, copies.map((c) => c.id)])).toEqual([
       ['Ace', 1990, ['a', 'c', 'd']],
       ['Gollancz', 2007, ['b', 'e']],
       [null, null, ['f']]
     ])
   })
 
+  it('is one edition with a button per format when the catalog knows its EPUB and its PDF as one printing', async () => {
+    h.books.set('ol:dune', details({}))
+    h.zlibrary.results = () => [
+      copy('epub', { publisher: 'Ace Books', year: 2005, identifiers: ['9781101658055'], pages: 612 }),
+      copy('pdf', { publisher: 'Ace', year: 2006, extension: 'pdf', identifiers: ['0441013597'], coverUrl: 'babi-img://books/zl/a' }),
+      copy('smaller', { publisher: 'Ace Books', year: 2005, sizeBytes: 900_000, identifiers: ['9781101658055'] })
+    ]
+    expect(await h.grab.editions(dune)).toHaveLength(2)
+
+    h = makeHarness()
+    h.books.set('ol:dune', details({}))
+    h.printings = [['110165805', '044101359']]
+    h.zlibrary.results = () => [
+      copy('epub', { publisher: 'Ace Books', year: 2005, identifiers: ['9781101658055'], pages: 612 }),
+      copy('pdf', { publisher: 'Ace', year: 2006, extension: 'pdf', identifiers: ['0441013597'], coverUrl: 'babi-img://books/zl/a' })
+    ]
+    const editions = await h.grab.editions(dune)
+    expect(editions).toMatchObject([{ publisher: 'Ace Books', pages: 612, coverUrl: 'babi-img://books/zl/a', formats: [{ id: 'epub', format: 'epub' }, { id: 'pdf', format: 'pdf' }] }])
+
+    await h.grab.auto(dune, undefined, undefined, undefined, undefined, undefined, undefined, undefined, 'pdf')
+    expect(queued().map(([name]) => name)).toEqual(['pdf'])
+    expect(h.enqueued[0]!.fallbacks ?? []).toEqual([])
+  })
+
   it('takes only copies of the chosen edition: no torrent, and nothing asked twice', async () => {
     h.books.set('ol:dune', details({}))
     const gollancz = { publisher: 'Gollancz', year: 2007 }
-    h.zlibrary.results = () => [copy('ace', { publisher: 'Ace', year: 1990 }), copy('pdf', { ...gollancz, extension: 'pdf' }), copy('epub', gollancz)]
+    h.zlibrary.results = () => [copy('ace', { publisher: 'Ace', year: 1990 }), copy('pdf', { ...gollancz, extension: 'pdf' }), copy('epub', gollancz), copy('epub2', gollancz)]
     h.results = () => [raw('Frank Herbert - Dune (1965) epub', 80)]
     const editions = await h.grab.editions(dune)
     const asked = [...h.zlibrary.asked]
     const chosen = editions.find((edition) => edition.publisher === 'Gollancz')!
-    expect(chosen).toMatchObject({ year: 2007, copies: 2 })
+    expect(chosen).toMatchObject({ year: 2007, formats: [{ format: 'epub' }, { format: 'pdf' }] })
 
     const outcome = await h.grab.auto(dune, undefined, undefined, undefined, undefined, undefined, undefined, undefined, chosen.id)
     expect(outcome).toMatchObject({ status: 'queued' })
     const [request] = h.enqueued
-    expect([request!.release, ...request!.fallbacks!].map(nameOf)).toEqual(['epub', 'pdf'])
+    expect([request!.release, ...request!.fallbacks!].map(nameOf)).toEqual(['epub', 'epub2'])
     expect(h.searches).toEqual([])
     expect(h.zlibrary.asked).toEqual(asked)
   })
@@ -218,6 +257,16 @@ describe('a series', () => {
     expect(queued()).toEqual([['Berserk v01-04 (Digital) (cbz)', [3, 4]]])
   })
 
+  it('offers the copies of its only volume in Interactive, whatever its number', async () => {
+    h.books.set('ol:xkcd', details({ id: 'ol:xkcd', kind: 'comic', title: 'xkcd', authors: ['Randall Munroe'], volumes: [{ number: 0, title: null, coverUrl: null, mark: 'none' }] }))
+    h.results = () => [raw('xkcd - volume 0 - Randall Munroe PDF', 60)]
+    const xkcd: GrabTarget = { kind: 'bookSeries', bookId: 'ol:xkcd', language: 'en' }
+    const { rows } = await h.grab.list(xkcd)
+    expect(rows.map((r) => [r.rawName, r.best])).toEqual([['xkcd - volume 0 - Randall Munroe PDF', true]])
+    await h.grab.auto(xkcd)
+    expect(queued()).toEqual([['xkcd - volume 0 - Randall Munroe PDF', [0]]])
+  })
+
   it('stops asking Z-Library for volume after volume once it does not answer', async () => {
     h.books.set('al:berserk', berserk(5))
     h.zlibrary.results = ({ text }) => {
@@ -226,7 +275,36 @@ describe('a series', () => {
     }
     await h.grab.auto(series)
     expect(queued()).toEqual([['v1', [1]]])
-    expect(h.zlibrary.asked).toEqual(['Berserk', 'Berserk 1', 'Berserk 2'])
+    expect(h.zlibrary.asked).toEqual(['Berserk Miura', 'Berserk 1', 'Berserk 2'])
+  })
+
+  it('lets the files tell whether a pack is whole, for the volumes found nowhere else', async () => {
+    h.books.set('al:berserk', berserk(4))
+    h.zlibrary.results = ({ text }) => (text === 'Berserk 2' ? [volumeCopy(2)] : [])
+    h.results = () => [raw('Berserk (2022) (Digital) (VON)', 60)]
+    await h.grab.auto(series)
+    expect(queued()).toEqual([['v2', [2]], ['Berserk (2022) (Digital) (VON)', [1, 3, 4]]])
+  })
+
+  it('leaves such a pack to the user when one volume alone is missing', async () => {
+    h.books.set('al:berserk', berserk(2))
+    h.zlibrary.results = () => [volumeCopy(1)]
+    h.results = () => [raw('Berserk (2022) (Digital) (VON)', 60)]
+    await h.grab.auto(series)
+    expect(queued()).toEqual([['v1', [1]]])
+  })
+
+  it('asks for the manga by its artist, and never takes the novel it is drawn from', async () => {
+    h.books.set('al:overlord', { ...berserk(2), id: 'al:overlord', title: 'Overlord', authors: ['Kugane Maruyama', 'Fugin Miyama'], novelists: ['Kugane Maruyama'] })
+    const novel = copy('novel', { title: 'Overlord Tome 1 Le Roi Mort-Vivant', author: 'Kugane Maruyama', language: 'fr' })
+    const drawn = copy('manga', { title: 'Overlord, Tome 1', author: 'Fugin Miyama', extension: 'pdf', language: 'fr' })
+    h.zlibrary.results = () => [novel]
+    await h.grab.auto({ kind: 'bookVolume', bookId: 'al:overlord', volume: 1, language: 'fr' }).catch(() => {})
+    expect(h.zlibrary.asked[0]).toBe('Overlord Miyama')
+    expect(queued()).toEqual([])
+    h.zlibrary.results = () => [novel, drawn]
+    await h.grab.auto({ kind: 'bookVolume', bookId: 'al:overlord', volume: 1, language: 'fr' })
+    expect(queued()).toEqual([['manga', [1]]])
   })
 
   it('takes one volume out of a pack when it is found nowhere else, and never another volume', async () => {

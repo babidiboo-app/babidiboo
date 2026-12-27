@@ -6,29 +6,8 @@ import { useReport } from '../report'
 import { Group } from './Group'
 import { KeyField } from './KeyField'
 
-export const EXTRA_KEYS = ['tmdbKey', 'fanartKey'] as const
-export type ExtraKey = (typeof EXTRA_KEYS)[number]
-
-/** Wizard page: both boxes, kept in the wizard until Done. Both optional. */
-export function ExtrasFields({ values, onChange }: { values: Record<ExtraKey, string>; onChange(name: ExtraKey, value: string): void }) {
-  const { t } = useTranslation('settings')
-  return (
-    <>
-      <p className="help">{t('extras.help')}</p>
-      {EXTRA_KEYS.map((name) => (
-        <div key={name} className="extra">
-          <KeyField
-            id={`extra-${name}`}
-            label={t(`extras.${name}.label`)}
-            howTo={name}
-            value={values[name]}
-            onChange={(v) => onChange(name, v)}
-          />
-        </div>
-      ))}
-    </>
-  )
-}
+const EXTRA_KEYS = ['tmdbKey', 'fanartKey'] as const
+type ExtraKey = (typeof EXTRA_KEYS)[number]
 
 /** Settings block: each key saves on its own button and is never shown again. */
 export function ExtrasSection() {

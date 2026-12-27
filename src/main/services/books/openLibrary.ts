@@ -4,6 +4,7 @@ import { fold, typoCount } from '@shared/fuzzy'
 import { normalLanguage } from '@shared/tracks'
 import type { PoliteClient } from '../../http/polite'
 import { bookNumber, type CatalogEdition } from './editions'
+import { openLibraryCover } from './images'
 import { isLatin } from './labels'
 
 /** One entry ("work"): a book, or a single volume of a series. */
@@ -19,10 +20,14 @@ export interface Work {
   editions: number
   readers: number
   coverId: number | null
+  /** Cover of the edition in the app's language, or the one the search words found. */
+  editionCoverId: number | null
   /** Series the entry says it belongs to. */
   series: string[]
   /** Its place in the first of them. */
   position: number | null
+  /** The volumes of it the entry holds ("1-3"); null when it does not say. */
+  span: { from: number; to: number } | null
   kind: 'book' | 'comic' | 'manga'
   /** The edition in the app's language, or the one the search words found. */
   editionTitle: string | null
@@ -41,10 +46,11 @@ interface RawWork {
   series_name?: string[]
   series_position?: (string | number)[]
   subject?: string[]
-  editions?: { docs?: { title?: string }[] }
+  editions?: { docs?: { title?: string; cover_i?: number }[] }
 }
 
 interface RawEdition {
+  key?: string
   title?: string
   languages?: { key?: string }[]
   publishers?: string[]
@@ -53,6 +59,9 @@ interface RawEdition {
   isbn_13?: string[]
   identifiers?: { amazon?: string[] }
   physical_format?: string
+  number_of_pages?: number
+  /** -1 stands for a removed cover. */
+  covers?: (number | null)[]
 }
 
 /** The catalog writes languages the way libraries do: these have another code everywhere else. */
@@ -67,23 +76,29 @@ function editionOf(raw: RawEdition): CatalogEdition | null {
   const code = raw.languages?.[0]?.key?.replace('/languages/', '')
   const isbns = [...(raw.isbn_13 ?? []), ...(raw.isbn_10 ?? [])]
   return {
+    id: Number(/^\/books\/OL(\d{1,12})M$/.exec(raw.key ?? '')?.[1]) || null,
     title,
     publisher: raw.publishers?.[0]?.trim() || null,
     year: Number(/\b(?:1[4-9]|20)\d\d\b/.exec(raw.publish_date ?? '')?.[0]) || null,
     language: code === undefined ? null : (LIBRARY_CODES[code] ?? normalLanguage(code)),
     format: raw.physical_format?.replace(/[[\]]/g, '').trim() || null,
     isbn: isbns[0] ?? null,
+    pages: raw.number_of_pages && raw.number_of_pages > 0 ? raw.number_of_pages : null,
+    coverUrl: openLibraryCover(raw.covers?.find((cover) => cover !== null && cover > 0) ?? null),
     numbers: [...new Set([...isbns, ...(raw.identifiers?.amazon ?? [])].flatMap((number) => bookNumber(number) ?? []))]
   }
 }
 
 const ORIGIN = 'https://openlibrary.org'
 const FIELDS =
-  'key,title,subtitle,author_name,author_alternative_name,first_publish_year,edition_count,readinglog_count,cover_i,series_name,series_position,subject,editions,editions.title'
+  'key,title,subtitle,author_name,author_alternative_name,first_publish_year,edition_count,readinglog_count,cover_i,series_name,series_position,subject,editions,editions.title,editions.cover_i'
 const TIMEOUT_MS = 25_000
-const COMIC = /comic books|comics|graphic nov|bandes? dessin/i
+/** The last two are the libraries' shelf numbers for comics: "741.5/973", "Pn6728.b36 m547 2005". */
+const COMIC = /comic books|comics|graphic nov|bandes? dessin|^741\.5|^pn67\d\d/i
 const MANGA = /(?<!\p{L})manga(?!\p{L})/iu
 const SERIES_TAG = /^series:\s*/i
+/** "Little Nemo In Slumberland HC Volume 1": how a comic is bound is no part of its name. */
+const BINDING = /\s+\(?(?:HC|SC|TPB|Hardcover)\)?(?=\s*$|[,:]|\s+(?:Vol|#))/
 
 /** "Uderzo, Albert" and "Albert Uderzo" alike. */
 export const personKey = (name: string): string => fold(name).split(' ').sort().join(' ')
@@ -116,11 +131,24 @@ function editionTitleOf(title: string, edition: string | undefined): string | nu
   return /\b(?:1[5-9]|20)\d\d\b/.test(rest) ? null : said
 }
 
+/** "1-3" → 1 to 3, "2" → 2 to 2. */
+function spanOf(position: string | number | undefined): Work['span'] {
+  const said = /^(\d+)(?:\s*[-–]\s*(\d+))?$/.exec(String(position ?? '').trim())
+  if (!said) return null
+  const from = Number(said[1])
+  const to = Number(said[2] ?? from)
+  return from >= 1 && to >= from ? { from, to } : null
+}
+
+const coverNumber = (cover: number | undefined): number | null => (cover && cover > 0 ? cover : null)
+
 function workOf(raw: RawWork): Work | null {
   const id = /^\/works\/(OL\d{1,12}W)$/.exec(raw.key ?? '')?.[1]
-  const title = raw.title?.trim()
-  if (!id || !title) return null
   const subjects = raw.subject ?? []
+  const kind = kindOf(subjects)
+  const named = (said: string | undefined): string | undefined => (kind === 'comic' ? said?.trim().replace(BINDING, '') : said?.trim())
+  const title = named(raw.title)
+  if (!id || !title) return null
   const names = raw.author_name ?? []
   const alternatives = raw.author_alternative_name ?? []
   const position = Number(raw.series_position?.[0] ?? NaN)
@@ -133,11 +161,13 @@ function workOf(raw: RawWork): Work | null {
     year: raw.first_publish_year ?? null,
     editions: raw.edition_count ?? 0,
     readers: raw.readinglog_count ?? 0,
-    coverId: raw.cover_i && raw.cover_i > 0 ? raw.cover_i : null,
+    coverId: coverNumber(raw.cover_i),
+    editionCoverId: coverNumber(raw.editions?.docs?.[0]?.cover_i),
     series: [...(raw.series_name ?? []), ...subjects.filter((s) => SERIES_TAG.test(s)).map((s) => s.replace(SERIES_TAG, '').replaceAll('_', ' '))],
     position: raw.series_name?.length && Number.isInteger(position) && position >= 0 ? position : null,
-    kind: kindOf(subjects),
-    editionTitle: editionTitleOf(title, raw.editions?.docs?.[0]?.title)
+    span: raw.series_name?.length ? spanOf(raw.series_position?.[0]) : null,
+    kind,
+    editionTitle: editionTitleOf(title, named(raw.editions?.docs?.[0]?.title))
   }
 }
 

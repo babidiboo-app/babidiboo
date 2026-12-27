@@ -6,6 +6,7 @@ import { call } from '../../lib/babi'
 import { ActionButtons, BackButton, errorText, GrabScope, MarkBadge, Poster, useGrab, useRefreshOnDownload } from '../../components/media'
 import { GrabButtons } from '../../components/media/GrabButtons'
 import { Editions } from './Editions'
+import { SeriesLine } from './SeriesLine'
 
 export function Book() {
   return (
@@ -86,8 +87,9 @@ function BookPage() {
         <Poster src={book.coverUrl} width={200} height={300} alt={book.title} />
         <div className="info">
           <h1 className="title">{book.title}</h1>
+          <SeriesLine place={book.place} />
           <div className="meta">
-            <span className="chip kind">{t(`kind.${book.kind}`)}</span>
+            {book.kind === 'book' ? null : <span className="chip kind">{t(`kind.${book.kind}`)}</span>}
             {volumes.length > 0 ? <span className="mute">{t('volumeCount', { count: volumes.length })}</span> : null}
             <MarkBadge mark={book.mark} />
           </div>
@@ -102,7 +104,7 @@ function BookPage() {
                 onInteractive={() => grab.interactive(series, { title: book.title })}
               />
             ) : (
-              <ActionButtons listen={book.kind === 'book'} target={{ kind: 'book', bookId: book.id }} title={book.title} />
+              <ActionButtons listen={book.kind === 'book'} book={book} target={{ kind: 'book', bookId: book.id }} title={book.title} />
             )}
           </div>
           <dl className="facts">
@@ -133,7 +135,7 @@ function BookPage() {
           </div>
         </>
       ) : null}
-      {book.volumes === null ? <Editions key={book.id} bookId={book.id} /> : null}
+      {book.volumes === null ? <Editions key={book.id} bookId={book.id} coverUrl={book.coverUrl} /> : null}
     </div>
   )
 }
@@ -151,7 +153,12 @@ function VolumeRow({ book, volume }: { book: BookDetails; volume: BookVolume }) 
       </div>
       <MarkBadge mark={volume.mark} />
       <div className="btns">
-        <ActionButtons small target={{ kind: 'bookVolume', bookId: book.id, volume: volume.number }} title={`${book.title} — ${name}`} />
+        <ActionButtons
+          small
+          target={{ kind: 'bookVolume', bookId: book.id, volume: volume.number }}
+          title={`${book.title} — ${name}`}
+          book={{ title: `${book.title} — ${name}`, authors: book.authors, coverUrl: volume.coverUrl ?? book.coverUrl }}
+        />
       </div>
     </div>
   )

@@ -1,4 +1,5 @@
 // AniList: the catalog of manga (docs.anilist.co).
+import { fold } from '@shared/fuzzy'
 import type { PoliteClient } from '../../http/polite'
 import { aniListCover } from './images'
 import { personKey } from './openLibrary'
@@ -61,9 +62,17 @@ function plainText(html: string): string {
     .trim()
 }
 
+/** "Dragonball Z" for "Dragon Ball": the name of a part whose volumes are numbered anew, not another name of the whole. */
+const isLaterPart = (name: string, title: string): boolean => {
+  const [part, whole] = [name, title].map((text) => fold(text).replaceAll(' ', ''))
+  return /\s\p{L}$/u.test(name) && part!.slice(0, -1) === whole
+}
+
 function mangaOf(raw: RawManga): Manga | null {
   const title = raw.title?.english ?? raw.title?.romaji ?? raw.title?.native
   if (!title || raw.isAdult || raw.format === 'NOVEL') return null
+  const main = [title, raw.title?.romaji, raw.title?.native]
+  const synonyms = (raw.synonyms ?? []).filter((name) => !main.some((own) => own && isLaterPart(name, own)))
   const makers = (raw.staff?.edges ?? []).filter((e) => MAKER.test(e.role ?? '') && !HELPER.test(e.role ?? ''))
   const authors = [...new Set(makers.flatMap((e) => e.node?.name?.full ?? []))]
   const nativeAuthors = [...new Set(makers.flatMap((e) => e.node?.name?.native ?? []))]
@@ -71,7 +80,7 @@ function mangaOf(raw: RawManga): Manga | null {
   return {
     id: raw.id,
     title,
-    titles: [...new Set([title, raw.title?.romaji, raw.title?.native, ...(raw.synonyms ?? [])].filter((t): t is string => Boolean(t)))],
+    titles: [...new Set([...main, ...synonyms].filter((t): t is string => Boolean(t)))],
     nativeTitle: raw.title?.native ?? null,
     authors,
     nativeAuthors,

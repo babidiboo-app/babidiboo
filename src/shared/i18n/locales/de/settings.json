@@ -17,10 +17,10 @@
     "alldebrid": {
       "title": "So bekommst du einen AllDebrid-Schlüssel",
       "intro": "AllDebrid ist ein bezahlter Dienst, ein paar Euro im Monat. Er lädt Filme und Serien auf seinen eigenen Computern herunter, und babidiboo holt sie dann dort ab. Damit babidiboo sich damit verbinden kann, braucht es einen Schlüssel: einen langen Code, mit dem die App dein Konto nutzen darf.",
-      "s1": "Öffne alldebrid.com in deinem Browser (der erste Button unten macht das).",
-      "s2": "Erstell ein Konto: Wähl einen Benutzernamen und ein Passwort und bestätige deine E-Mail-Adresse.",
+      "s1": "Öffne alldebrid.com in deinem Browser.",
+      "s2": "Klick auf „Register Free“ (kostenlos registrieren). Gib eine E-Mail-Adresse und zweimal ein Passwort ein, akzeptiere die Bedingungen und bestätige mit der E-Mail, die du bekommst.",
       "s3": "Kauf ein Premium-Abo. Der Schlüssel funktioniert nur, solange dein Konto Premium ist.",
-      "s4": "Öffne die Seite mit den API-Schlüsseln (der zweite Button unten). Gib einen Namen ein, zum Beispiel babidiboo, und erstelle den Schlüssel.",
+      "s4": "Öffne die Seite mit den API-Schlüsseln. Gib unter „New key“ einen Namen ein, zum Beispiel babidiboo, und drück auf „Create“.",
       "s5": "Kopiere den Schlüssel, füge ihn in babidiboo ins Feld „Dein Schlüssel“ ein und drück auf „Prüfen“.",
       "links": {
         "site": "alldebrid.com öffnen",
@@ -30,10 +30,10 @@
     "realdebrid": {
       "title": "So bekommst du einen Real-Debrid-Schlüssel",
       "intro": "Real-Debrid ist ein bezahlter Dienst, ein paar Euro im Monat. Er lädt Filme und Serien auf seinen eigenen Computern herunter, und babidiboo holt sie dann dort ab. Damit babidiboo sich damit verbinden kann, braucht es einen Schlüssel: einen langen Code, mit dem die App dein Konto nutzen darf.",
-      "s1": "Öffne real-debrid.com in deinem Browser (der erste Button unten macht das).",
+      "s1": "Öffne real-debrid.com in deinem Browser.",
       "s2": "Erstell ein Konto: Wähl einen Benutzernamen und ein Passwort und bestätige deine E-Mail-Adresse.",
       "s3": "Kauf ein Premium-Abo. Der Schlüssel funktioniert nur, solange dein Konto Premium ist.",
-      "s4": "Öffne die Seite mit dem API-Token (der zweite Button unten). Dort steht dein Schlüssel als dein privater API-Token.",
+      "s4": "Öffne die Seite mit dem API-Token. Dort steht dein Schlüssel als dein privater API-Token.",
       "s5": "Kopiere ihn, füge ihn in babidiboo ins Feld „Dein Schlüssel“ ein und drück auf „Prüfen“.",
       "links": {
         "site": "real-debrid.com öffnen",
@@ -43,10 +43,10 @@
     "tmdbKey": {
       "title": "So bekommst du einen TMDB-Schlüssel",
       "intro": "TMDB ist die kostenlose Film- und Seriendatenbank, die babidiboo für Titel, Poster und Details nutzt. babidiboo funktioniert auch ohne eigenen Schlüssel; mit einem geht die Suche schneller. Der Schlüssel ist kostenlos.",
-      "s1": "Erstell ein kostenloses Konto auf themoviedb.org (der erste Button unten) und bestätige dann deine E-Mail-Adresse.",
-      "s2": "Melde dich an und öffne die API-Seite in deinen Einstellungen (der zweite Button unten). Beantrage einen Schlüssel, wähl die private Nutzung und füll das kurze Formular aus.",
+      "s1": "Erstell ein kostenloses Konto auf themoviedb.org und bestätige dann deine E-Mail-Adresse.",
+      "s2": "Melde dich an und öffne die API-Seite in deinen Einstellungen. Beantrage einen Schlüssel, wähl die private Nutzung und füll das kurze Formular aus.",
       "s3": "Kopiere den API-Schlüssel oder das längere API-Lesezugriffstoken. Beides funktioniert.",
-      "s4": "Füge ihn in babidiboo ins Feld „TMDB-Schlüssel“ ein. In den Einstellungen drückst du daneben auf „Speichern“; bei der Einrichtung wird er gespeichert, wenn du fertig bist.",
+      "s4": "Füge ihn in babidiboo ins Feld „TMDB-Schlüssel“ ein und drück daneben auf „Speichern“.",
       "links": {
         "site": "TMDB-Konto erstellen",
         "key": "TMDB-API-Seite öffnen"
@@ -55,9 +55,9 @@
     "fanartKey": {
       "title": "So bekommst du einen Fanart.tv-Schlüssel",
       "intro": "Fanart.tv teilt Bilder von Künstlern, die Fans gemacht haben. babidiboo funktioniert auch ohne eigenen Schlüssel; mit einem zeigt es diese Bilder unter Musik. Der Schlüssel ist kostenlos.",
-      "s1": "Erstell ein kostenloses Konto auf fanart.tv (der erste Button unten) oder melde dich an.",
-      "s2": "Öffne die Seite „Get an API key“ (der zweite Button unten) und erstelle deinen persönlichen Schlüssel.",
-      "s3": "Kopiere den Schlüssel und füge ihn in babidiboo ins Feld „Fanart.tv-Schlüssel“ ein. In den Einstellungen drückst du daneben auf „Speichern“; bei der Einrichtung wird er gespeichert, wenn du fertig bist.",
+      "s1": "Erstell ein kostenloses Konto auf fanart.tv oder melde dich an.",
+      "s2": "Öffne die Seite „Get an API key“ und erstelle deinen persönlichen Schlüssel.",
+      "s3": "Kopiere den Schlüssel, füge ihn in babidiboo ins Feld „Fanart.tv-Schlüssel“ ein und drück daneben auf „Speichern“.",
       "links": {
         "site": "fanart.tv öffnen",
         "key": "Schlüsselseite öffnen"
@@ -66,8 +66,8 @@
     "c411": {
       "title": "So fügst du C411 hinzu",
       "intro": "C411 ist eine private französische Seite: Nur Mitglieder können dort suchen und herunterladen, deshalb nutzt babidiboo dein eigenes Konto. Kein Konto? Lass sie weg, die anderen Seiten funktionieren trotzdem.",
-      "s1": "Öffne c411.org (der erste Button unten). Wenn du noch kein Konto hast, registriere dich dort. Wenn die Registrierung geschlossen ist, brauchst du eine Einladung von einem Mitglied.",
-      "s2": "Melde dich an und öffne die API-Seite deines Kontos, die „Intégrations API“ heißt (der zweite Button unten).",
+      "s1": "Öffne c411.org. Wenn du noch kein Konto hast, registriere dich dort. Wenn die Registrierung geschlossen ist, brauchst du eine Einladung von einem Mitglied.",
+      "s2": "Melde dich an und öffne die API-Seite deines Kontos, die „Intégrations API“ heißt.",
       "s3": "Kopiere dort deinen API-Schlüssel oder erstelle einen neuen.",
       "s4": "Füge ihn in babidiboo ins Feld für den API-Schlüssel ein und drück auf „Prüfen und speichern“.",
       "note": "Private Seiten erwarten, dass du weitergibst, was du herunterlädst. Lass „Teilen“ in den Einstellungen von babidiboo eingeschaltet, damit dein Konto einen guten Stand behält.",
@@ -79,7 +79,7 @@
     "zlibrary": {
       "title": "So bekommst du ein Z-Library-Konto",
       "intro": "Z-Library ist eine sehr große Bücherei. babidiboo kann dort ohne Konto etwa 10 kostenlose Bücher am Tag herunterladen. Mit einem eigenen kostenlosen Konto geht es weiter, wenn die aufgebraucht sind.",
-      "s1": "Öffne die Website von Z-Library (der Button unten).",
+      "s1": "Öffne die Website von Z-Library.",
       "s2": "Nutze dort den Link zum Registrieren und erstell ein Konto mit deiner E-Mail-Adresse und einem Passwort.",
       "s3": "Wenn Z-Library dir einen Code per E-Mail schickt, gib ihn auf der Website ein.",
       "s4": "Komm hierher zurück, gib dieselbe E-Mail-Adresse und dasselbe Passwort ein und drück auf „Anmelden“.",
@@ -245,17 +245,14 @@
       "accountTitle": "Seiten, die ein Konto brauchen",
       "account": "Manche dieser Seiten sind privat: Nur ihre Mitglieder können sie nutzen. Um eine hinzuzufügen, brauchst du dort ein Konto, und babidiboo fragt nach deinen Zugangsdaten, damit es mit deinem Konto suchen kann. Neben den Feldern erklärt ein Button Schritt für Schritt, wie du sie bekommst.",
       "contentTitle": "Seiten für eine bestimmte Art von Inhalt",
-      "content": "Andere Seiten sind auf eine Art von Inhalt spezialisiert, zum Beispiel japanische Anime. Sie brauchen kein Konto: Hak eine an, und sie ist hinzugefügt. babidiboo fragt sie nur, wenn du nach dieser Art von Inhalt suchst.",
+      "content": "Andere Seiten sind auf eine Art von Inhalt spezialisiert, zum Beispiel japanische Anime. Sie brauchen kein Konto, und babidiboo nutzt sie von selbst. Es fragt sie nur, wenn du nach dieser Art von Inhalt suchst.",
       "skipTitle": "Unsicher?",
-      "skip": "Überspring es. Alles funktioniert ohne diese Seiten, und du kannst sie jederzeit in den Einstellungen unter Seiten hinzufügen.",
+      "skip": "Lass diese Seite, wie sie ist. Alles funktioniert, ohne dass du etwas änderst, und du kannst jederzeit in den Einstellungen unter Seiten zurückkommen.",
       "ok": "Verstanden"
     },
     "searchLabel": "Seiten durchsuchen",
     "noResults": "Keine Seite gefunden.",
     "recommendedTag": "Empfohlen",
-    "recommendedList": "Dabei: {{names}}. Passt für die meisten.",
-    "own": "Meine eigenen Seiten wählen",
-    "ownSub": "Such dir aus der ganzen Liste aus, was du willst. Durchsuchen, filtern, anhaken.",
     "pickTitle": "Eigene Seiten wählen",
     "pickHelp": "Hak die Seiten an, auf denen babidiboo suchen soll. Nimm den Haken raus, um eine Seite nicht mehr zu nutzen.",
     "accountTag": "Konto nötig",
@@ -296,8 +293,8 @@
       "nyaasi": "Die größte Seite für japanische Anime, oft mit japanischem Originalton und Untertiteln."
     },
     "contentsTitle": "Was du schaust oder hörst",
-    "contentsHelp": "Seiten, die sich auf eine Art von Inhalt spezialisieren. Klick auf eine, um ihre Seiten zu sehen.",
-    "contentHelp": "Kein Konto nötig. Hak eine Seite an, um sie hinzuzufügen.",
+    "contentsHelp": "Seiten, die sich auf eine Art von Inhalt spezialisieren. babidiboo fragt sie von selbst. Klick auf eine Art, um ihre Seiten zu sehen.",
+    "contentHelp": "Kein Konto nötig. Wird schon für dich genutzt; entferne den Haken, um eine Seite nicht mehr zu nutzen.",
     "addedShow_one": "{{count}} hinzugefügt · Seiten zeigen",
     "addedShow_other": "{{count}} hinzugefügt · Seiten zeigen",
     "contentsLabel": "Seiten für {{kind}}",
@@ -470,7 +467,7 @@
   "updates": {
     "title": "Version und Updates",
     "version": "Du hast babidiboo {{version}}.",
-    "auto": "babidiboo sucht jede Stunde von selbst nach einer neuen Version, und wenn du zurückkommst.",
+    "auto": "babidiboo sucht alle paar Minuten von selbst nach einer neuen Version, und wenn du zurückkommst.",
     "check": "Nach Updates suchen",
     "checking": "Suche nach einer neuen Version…",
     "upToDate": "Du hast die neueste Version.",
@@ -485,6 +482,7 @@
     "fromTo": "babidiboo wird von {{from}} auf {{to}} aktualisiert.",
     "password": "Dein Computer fragt nach seinem Passwort, um sie zu installieren.",
     "installFailed": "Das Update konnte nicht installiert werden. Versuch es noch einmal, oder lade die neue Version auf der Download-Seite herunter und installiere sie wie beim ersten Mal.",
+    "waitsForDownloads": "Es wird noch etwas heruntergeladen, und ein Neustart würde das unterbrechen. Das Update wird wieder angeboten, sobald das fertig ist. Um es früher zu installieren, halte zuerst deine Downloads an.",
     "manual": "Version {{version}} ist da. babidiboo kann sich nur im Ordner Programme selbst aktualisieren. Lade die neue Version herunter und zieh sie in Programme, wie beim ersten Mal.",
     "unsupported": "Diese Kopie von babidiboo kann sich nicht selbst aktualisieren. Neue Versionen gibt es auf der Download-Seite.",
     "failed": "Gerade kann nicht nach Updates gesucht werden. Versuch es später noch einmal.",
@@ -518,15 +516,5 @@
       "never": "Nicht mehr fragen",
       "neverTip": "Immer die nächstbeste Kopie nehmen. Du kannst die Frage in den Einstellungen wieder einschalten"
     }
-  },
-  "contentWindow": {
-    "kicker": "Neu in dieser Version",
-    "title": "Seiten für das, was du schaust oder hörst",
-    "text": "babidiboo kann jetzt Seiten hinzufügen, die sich auf eine Art von Inhalt spezialisieren. Jede wird nur gefragt, wenn du genau so etwas suchst, deine anderen Suchen bleiben also genauso schnell. Alles freiwillig, und keine braucht ein Konto.",
-    "later": "Du kannst das jederzeit in den Einstellungen unter „Seiten“ ändern.",
-    "notNow": "Nicht jetzt",
-    "done": "Fertig",
-    "added": "Hinzugefügt: {{names}}.",
-    "nothingAdded": "Nichts hinzugefügt. Du kannst sie jederzeit in den Einstellungen unter „Seiten“ hinzufügen."
   }
 }

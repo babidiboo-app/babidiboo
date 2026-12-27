@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { I18nextProvider } from 'react-i18next'
 import type { Settings } from '@shared/types'
 import { NavProvider, useNav } from './app/nav'
-import { ContentSitesWindow } from './components/ContentSitesWindow'
 import { LibraryWindow } from './components/LibraryWindow'
 import { LoginWindow } from './components/LoginWindow'
 import { Menu } from './components/Menu'
@@ -39,10 +38,8 @@ function Shell({ settings, onSettings }: { settings: Settings; onSettings(next: 
           onHide={() => void call('settings.update', { patch: { showMessageBar: false } }).then(onSettings)}
         />
         <UpdateWindow hold={loginOpen} />
-        {/* One window at a time: the sites offer first, then the library, then the questions about downloads. */}
-        {!settings.contentSitesOffered ? (
-          <ContentSitesWindow onSettings={onSettings} />
-        ) : library ? (
+        {/* One window at a time: the library first, then the questions about downloads. */}
+        {library ? (
           <LibraryWindow onSettings={onSettings} onClose={() => setLibrary(false)} />
         ) : (
           <>

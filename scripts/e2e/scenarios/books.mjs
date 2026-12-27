@@ -58,6 +58,19 @@ async function newestDone(shot, known) {
   return { id: row.id, method: row.method, states }
 }
 
+/** Auto's window, up to the editions found: ebook or audiobook, then English. */
+async function chooseEditions(kind) {
+  await session.autoDownload()
+  const dialog = page.locator('[role=dialog]')
+  await dialog.locator('.kinds button').filter({ hasText: kind }).click()
+  await dialog.getByRole('button', { name: 'English', exact: true }).waitFor()
+  await session.screenshot(`language-${kind}`)
+  await dialog.getByRole('button', { name: 'English', exact: true }).click()
+  await dialog.locator('.gal.dl .ed').first().waitFor({ timeout: 90_000 })
+  await session.screenshot(`editions-${kind}`)
+  return { dialog, offered: await dialog.locator('.gal.dl .ed').allInnerTexts() }
+}
+
 const downloadIds = async () => (await session.call('downloads.list')).map(({ id }) => id)
 
 const booksOnDisk = (extension) => readdirSync(join(session.media, 'books'), { recursive: true }).filter((file) => extension.test(file)).sort()
@@ -75,12 +88,9 @@ try {
   if (!opts['no-download']) {
     await pace()
     await step('Auto, in English', async () => {
-      await session.autoDownload()
-      const english = page.locator('[role=dialog] button').filter({ hasText: /^\s*English\s*$/ })
-      await english.waitFor({ timeout: 30_000 })
-      await session.screenshot('language')
-      await english.click()
-      await page.locator('[role=dialog] [data-first]').click()
+      const { dialog, offered } = await chooseEditions('Ebook')
+      await dialog.locator('.fmt button').filter({ hasText: 'EPUB' }).first().click()
+      return { offered }
     })
     // Soft: a book only Z-Library has waits for tomorrow once today's limit is used up; the audiobook is still tried.
     await step('downloaded, a real EPUB', async () => {
@@ -95,27 +105,18 @@ try {
     await pace()
     await step('search and open the audiobook', async () => {
       const opened = await openBook('Pride and Prejudice audiobook', /^pride and prejudice/i)
-      const fold = page.locator('details.eds').filter({ has: page.locator('summary', { hasText: 'Audiobooks' }) })
-      await fold.waitFor({ timeout: 90_000 })
-      await fold.locator('summary').click()
-      await fold.scrollIntoViewIfNeeded()
+      const audiobooks = page.locator('.bk-langs button').filter({ hasText: 'Audiobooks' })
+      await audiobooks.waitFor({ timeout: 90_000 })
+      await audiobooks.click()
+      await audiobooks.scrollIntoViewIfNeeded()
       await session.screenshot('audiobook-editions')
-      return { ...opened, audiobooks: await fold.innerText() }
+      return { ...opened, audiobooks: await page.locator('#scroll .gal').innerText() }
     })
     await pace()
     const before = await downloadIds()
     await step('Auto, to listen to', async () => {
-      await session.autoDownload()
-      const dialog = page.locator('[role=dialog]')
-      await dialog.getByRole('button', { name: 'Listen', exact: true }).click()
-      const readings = dialog.locator('.bk-eds button')
-      const libriVox = readings.filter({ hasText: 'LibriVox' }).first()
-      await libriVox.waitFor({ timeout: 90_000 })
-      const offered = await readings.allInnerTexts()
-      if ((await readings.first().getAttribute('aria-pressed')) !== 'true') throw new Error('"Best available" is not the one chosen')
-      await libriVox.click()
-      await session.screenshot('readings')
-      await dialog.locator('[data-first]').click()
+      const { dialog, offered } = await chooseEditions('Audiobook')
+      await dialog.locator('.gal.dl .ed').filter({ hasText: 'LibriVox' }).first().locator('.fmt button').first().click()
       return { offered }
     })
     await step('audiobook downloaded', () => newestDone('downloads-audiobook', before))

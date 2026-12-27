@@ -5,7 +5,7 @@ import type { SectionProps } from './types'
 import { isHowTo } from './HowToWindow'
 import { Group } from './Group'
 import { Flag } from './LanguageSection'
-import { languageName, SitePicker, SiteRow, useCatalog, useSiteSwitch } from './SitePicker'
+import { chosenSiteIds, languageName, SitePicker, SiteRow, useCatalog, useSiteSwitch } from './SitePicker'
 import { pendingTrackers, type SitesData, type TrackerPicks } from './useSites'
 import { WhatAreSitesWindow } from './WhatAreSitesWindow'
 
@@ -31,15 +31,16 @@ export function RecommendedConfig({ onUse, confirmed }: { onUse(): void; confirm
 interface TrackersProps {
   sites: SitesData
   picks: TrackerPicks
-  /**
-   * Settings has no Next: hiding a list while one of its trackers is ticked but not checked stops
-   * once and says it is not added yet, like Next does in setup.
-   */
-  guardHide?: boolean
+}
+
+interface ContentProps extends TrackersProps {
+  /** Whether the recommended set, content sites included, is on as a whole. */
+  useRecommended: boolean
+  onUseRecommended(on: boolean): void
 }
 
 /** A tracker as a picker row: name and fields from the suggestion list, the rest from the catalogue. */
-function trackerEntry(tracker: TrackerInfo, language: string, catalog: CatalogEntry[] | null): CatalogEntry {
+export function trackerEntry(tracker: TrackerInfo, language: string, catalog: CatalogEntry[] | null): CatalogEntry {
   const known = catalog?.find((e) => e.id === tracker.id)
   return {
     description: '',
@@ -56,8 +57,9 @@ function trackerEntry(tracker: TrackerInfo, language: string, catalog: CatalogEn
 /**
  * One button per language with suggestions (flag, name, "Show sites"). Opening one lists its
  * trackers as picker rows, none ticked; a tick asks for the details and only a passing check adds it.
+ * Hiding a list while one of its trackers is ticked but not checked stops once and says so.
  */
-export function LanguageTrackers({ sites, picks, guardHide = false }: TrackersProps) {
+export function LanguageTrackers({ sites, picks }: TrackersProps) {
   const { t, i18n } = useTranslation('settings')
   const catalog = useCatalog()
   const sw = useSiteSwitch(sites)
@@ -68,7 +70,7 @@ export function LanguageTrackers({ sites, picks, guardHide = false }: TrackersPr
   const unsaved = current ? pendingTrackers(sites, picks).filter((p) => current.trackers.some((tr) => tr.id === p.id)) : []
 
   const showLanguage = (language: string | null) => {
-    if (guardHide && unsaved.length > 0) {
+    if (unsaved.length > 0) {
       setHideAsked(true)
       return
     }
@@ -183,21 +185,29 @@ function contentEntry(site: ContentSite, catalog: CatalogEntry[] | null): Catalo
 
 /**
  * One card per kind of thing with sites that specialise in it (icon, name, what a click does). It shares
- * the open card with the language cards: opening one closes the other. Every site is public, so a tick
- * adds it at once and an untick removes it.
+ * the open card with the language cards: opening one closes the other. They belong to the recommended
+ * set, so they are ticked while it is on; unticking one turns the set into the person's own list.
  */
-export function ContentSites({ sites, picks }: { sites: SitesData; picks: TrackerPicks }) {
+export function ContentSites({ sites, picks, useRecommended, onUseRecommended }: ContentProps) {
   const { t } = useTranslation('settings')
   const catalog = useCatalog()
   const sw = useSiteSwitch(sites)
   const contents = sites.recommended?.contents ?? []
   if (contents.length === 0) return null
   const current = contents.find((c) => `content:${c.kind}` === picks.open)
-  const isOn = (id: string) => sites.accounts.some((a) => a.definitionId === id && a.enabled)
+  const chosen = chosenSiteIds(sites, useRecommended)
+  const isOn = (id: string) => chosen.has(id)
 
   const toggle = (id: string) => {
-    if (sw.busy) return
-    void sw.run(id, () => (isOn(id) ? sw.remove(id) : sw.addOpen(id)))
+    if (sw.busy || !catalog) return
+    void sw.run(id, async () => {
+      if (!isOn(id)) return sw.addOpen(id)
+      if (useRecommended) {
+        await sw.leaveRecommended(id, catalog)
+        onUseRecommended(false)
+      }
+      await sw.remove(id)
+    })
   }
 
   return (
@@ -243,8 +253,8 @@ export function ContentSites({ sites, picks }: { sites: SitesData; picks: Tracke
                 entry={contentEntry(site, catalog)}
                 idPrefix="content"
                 isOn={isOn(site.id)}
-                recommended={false}
-                disabled={sw.busy !== null}
+                recommended
+                disabled={sw.busy !== null || catalog === null}
                 asking={false}
                 onToggle={() => toggle(site.id)}
                 onCancel={() => undefined}
@@ -259,8 +269,8 @@ export function ContentSites({ sites, picks }: { sites: SitesData; picks: Tracke
   )
 }
 
-/** The setup step and Settings › Sites: sites in your language, then sites for what you watch or listen to. One card open at a time. */
-export function SiteCards({ sites, picks, guardHide = false }: TrackersProps) {
+/** Sites in your language, then sites for what you watch or listen to. One card open at a time. */
+export function SiteCards({ sites, picks, useRecommended, onUseRecommended }: ContentProps) {
   const { t } = useTranslation('settings')
   const [what, setWhat] = useState(false)
   return (
@@ -270,50 +280,9 @@ export function SiteCards({ sites, picks, guardHide = false }: TrackersProps) {
       </button>
       {what ? <WhatAreSitesWindow onClose={() => setWhat(false)} /> : null}
       {(sites.recommended?.languages.length ?? 0) > 0 ? <p className="sh">{t('sites.languagesTitle')}</p> : null}
-      <LanguageTrackers sites={sites} picks={picks} guardHide={guardHide} />
+      <LanguageTrackers sites={sites} picks={picks} />
       {(sites.recommended?.contents?.length ?? 0) > 0 ? <p className="sh">{t('sites.contentsTitle')}</p> : null}
-      <ContentSites sites={sites} picks={picks} />
-    </>
-  )
-}
-
-/** The two choices on the setup page; "own" opens the picker below them. */
-export function SitesChoice({
-  mode,
-  onMode,
-  sites,
-  useRecommended,
-  onUseRecommended
-}: {
-  mode: 'recommended' | 'own'
-  onMode(mode: 'recommended' | 'own'): void
-  sites: SitesData
-  useRecommended: boolean
-  onUseRecommended(on: boolean): void
-}) {
-  const { t } = useTranslation('settings')
-  const names = (sites.recommended?.sites ?? []).map((s) => s.name).join(', ')
-  return (
-    <>
-      <div className="choice2" role="radiogroup" aria-label={t('sites.title')}>
-        <label className="opt2">
-          <input type="radio" name="sites-mode" value="recommended" checked={mode === 'recommended'} onChange={() => onMode('recommended')} />
-          <span className="t">
-            <b>
-              {t('sites.recommended')} <span className="chip rec">{t('sites.recommendedTag')}</span>
-            </b>
-            <small>{t('sites.recommendedList', { names })}</small>
-          </span>
-        </label>
-        <label className="opt2">
-          <input type="radio" name="sites-mode" value="own" checked={mode === 'own'} onChange={() => onMode('own')} />
-          <span className="t">
-            <b>{t('sites.own')}</b>
-            <small>{t('sites.ownSub')}</small>
-          </span>
-        </label>
-      </div>
-      {mode === 'own' ? <SitePicker sites={sites} useRecommended={useRecommended} onUseRecommended={onUseRecommended} /> : null}
+      <ContentSites sites={sites} picks={picks} useRecommended={useRecommended} onUseRecommended={onUseRecommended} />
     </>
   )
 }
@@ -323,16 +292,18 @@ interface Props extends SectionProps {
   picks: TrackerPicks
 }
 
-/** Settings › Sites: the one-click set, the sites in your language (same block as the setup step), and the picker for everything else. */
-export function SitesSection({ settings, onPatch, sites, picks, bare }: Props) {
+/** Settings › Sites: the one-click set, the sites in your language and for what you watch, and the picker for everything else. */
+export function SitesSection({ settings, onPatch, sites, picks }: Props) {
   const { t } = useTranslation('settings')
+  const { useRecommended } = settings.sites
+  const setRecommended = (on: boolean) => onPatch({ sites: { useRecommended: on } })
   return (
-    <Group title={t('sites.title')} bare={bare}>
-      <RecommendedConfig confirmed={settings.sites.useRecommended} onUse={() => onPatch({ sites: { useRecommended: true } })} />
-      <SiteCards sites={sites} picks={picks} guardHide />
+    <Group title={t('sites.title')}>
+      <RecommendedConfig confirmed={useRecommended} onUse={() => setRecommended(true)} />
+      <SiteCards sites={sites} picks={picks} useRecommended={useRecommended} onUseRecommended={setRecommended} />
       <p className="sh">{t('sites.pickTitle')}</p>
       <p className="help">{t('sites.pickHelp')}</p>
-      <SitePicker sites={sites} useRecommended={settings.sites.useRecommended} onUseRecommended={(useRecommended) => onPatch({ sites: { useRecommended } })} />
+      <SitePicker sites={sites} useRecommended={useRecommended} onUseRecommended={setRecommended} />
     </Group>
   )
 }

@@ -16,7 +16,7 @@ const NUMBER_WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'ei
 const NUMBER = String.raw`(\d{1,3}|${NUMBER_WORDS.join('|')})(?![\p{L}\p{N}]|\s*(?:[-–&,/]|and|to|à|et|bis)\s*\d)`
 // "Book One" and "#5" are left out: publishers use them for collected editions and single issues.
 const MARKED = new RegExp(String.raw`^(.*?)(?<![\p{L}\p{N}'’])(?:volumes?|vol|tomes?|tomo|band|bd|deel|[tv](?=[\s.]*\d))[\s.]*${NUMBER}(.*)$`, 'iu')
-const BARE = /^(.*?[^\d\s.,#:–—-])[\s.,:–—-]+(\d{1,3})(?:\s*[.:–—-]\s*(\D.*))?$/u
+const BARE = /^(.*?[^\d\s.,#:–—-])[\s.,:–—-]+(?<!\d-in-)(\d{1,3})(?!-in-)(?:\s*[.:–—-]\s*(\D.*))?$/u
 const COLLECTED = new RegExp(
   String.raw`^(.+?)[\s,.:(–—-]+(?:the\s+)?(?:omnibus|compendium|deluxe|int[ée]grale?s?|coffret|box(?:ed)? set|complete|collection|\d-in-\d|book (?:\d+|${NUMBER_WORDS.join('|')})|#\s?\d+|(?:volumes?|vols?|tomes?)\W*\d+\s*(?:[-–&,/]|and|to|à|et|bis)\s*\d+)(?!\p{L}).*$`,
   'iu'
@@ -37,6 +37,12 @@ export function volumeLabel(title: string, subtitle: string | null, drawn: boole
   const inTitle = MARKED.exec(title)
   const inSubtitle = inTitle || !subtitle ? null : MARKED.exec(subtitle)
   const marked = inTitle ?? inSubtitle
+  // "Scott Pilgrim vs. the World (Scott Pilgrim, Vol. 2)": the series stands in the brackets, after the volume's own title.
+  const shelved = inTitle && /^([^()]*[^()\s])\s*\(([^()]*)$/u.exec(inTitle[1]!)
+  if (shelved && trimmed(shelved[2]!)) {
+    const word = inTitle[2]!.toLowerCase()
+    return { base: trimmed(shelved[2]!), number: /\d/.test(word) ? Number(word) : NUMBER_WORDS.indexOf(word) + 1, title: trimmed(shelved[1]!), marked: true }
+  }
   if (marked) {
     const base = trimmed(inTitle ? marked[1]! : title)
     const word = marked[2]!.toLowerCase()

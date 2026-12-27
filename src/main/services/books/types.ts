@@ -7,6 +7,8 @@ export interface BooksService {
   details(bookId: string): Promise<BookDetails>
   /** Every edition the catalog knows of a book on its own. Asks for several pages one after the other: can take seconds. */
   editions(bookId: string): Promise<BookEditions>
+  /** The book numbers (`bookNumber`) of each printing the catalog knows: copies carrying two of one list are the same edition. */
+  printings(bookId: string): Promise<string[][]>
 }
 
 export interface BookPictures {
@@ -30,17 +32,24 @@ export interface WantedBook {
   titles: string[]
   /** May be empty. */
   authors: string[]
+  /** Of those, who only wrote the novel a manga is drawn from: a copy they sign alone may be that novel. */
+  novelists?: string[]
   /** The volume wanted; null for a book on its own; 'all' for a whole series. */
   volume: number | null | 'all'
+  /** The title the volume wanted has of its own, when the catalog knows it. */
+  volumeTitle?: string | null
+  /** The highest volume the catalog knows of the series. */
+  lastVolume?: number
 }
 
 /** What a copy or a file says about itself. */
 export interface BookName {
   /** Title as written: a release name, a file path inside a torrent, or a Z-Library title. */
   name: string
-  /** Stated apart from the name (Z-Library); null when only the name is known. */
+  /** Stated apart from the name (Z-Library): null when the library knows none, absent when only the name is known. */
   author?: string | null
   volume?: number | null
+  format?: string | null
 }
 
 export interface ParsedBookName {
@@ -56,6 +65,10 @@ export interface BookMatch {
   parsed: ParsedBookName
   /** Holds more than what was asked for (a pack, an omnibus): only the wanted files are taken from it. */
   pack: boolean
+  /** The name leaves out whether every volume is there; the files inside tell. */
+  maybeWhole: boolean
+  /** A manga drawn in black and white, coloured since: comes after the plain ones. */
+  coloured: boolean
   /** 0–1, how surely the copy is the book: exact title and author 1, a typo or a missing author lower. */
   sureness: number
 }

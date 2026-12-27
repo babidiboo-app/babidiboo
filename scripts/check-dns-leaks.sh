@@ -12,7 +12,8 @@
 #     (DNS_LEAK_SKIP=torrent).
 # Then scripts/dns-leak/run.mjs drives the app: update check, recommended sites, a TMDB search and
 # poster, one indexer search behind the Cloudflare check (1337x) and the public ones, a legal
-# test torrent (Big Buck Bunny) until it talks to trackers and the DHT, then removed, and one short
+# test torrent (Big Buck Bunny, or Sintel when nobody shares it) until it talks to trackers and the
+# DHT, then removed, and one short
 # Creative Commons song through yt-dlp. Passes only when every activity worked AND the fake DNS
 # server got zero questions. The 1337x check is the one exception: a script cannot pass a human
 # check (Cloudflare answers "failed" to scripted clicks), so once the check window reached

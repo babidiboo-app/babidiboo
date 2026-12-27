@@ -80,7 +80,7 @@ export function UpdateWindow({ hold = false }: { hold?: boolean }) {
     setPrompt(null)
     void call('updates.later', { version }).catch(() => undefined)
   }
-  const installFailed = kind === 'ready' && status?.state === 'ready' && status.version === version && status.installFailed === true
+  const ready = kind === 'ready' && status?.state === 'ready' && status.version === version ? status : null
 
   const openDownloadPage = () => void call('app.openExternal', { url: downloadPageUrl() }).then(() => setLinkFailed(false), (error: unknown) => {
       reportError(error, 'update download page')
@@ -109,7 +109,7 @@ export function UpdateWindow({ hold = false }: { hold?: boolean }) {
         disabled={installing}
         onClick={() => {
           setInstalling(true)
-          // A refused password comes back as installFailed in updates.status; the window stays.
+          // A refused password or a running download comes back in updates.status; the window stays.
           call('updates.install')
             .catch(() => undefined)
             .finally(() => setInstalling(false))
@@ -148,7 +148,8 @@ export function UpdateWindow({ hold = false }: { hold?: boolean }) {
           <p className="guidecode">{t('update.guideCode')}</p>
         </>
       ) : null}
-      {installFailed ? (
+      {ready?.waitsForDownloads ? <p role="status">{t('update.waitsForDownloads')}</p> : null}
+      {ready?.installFailed ? (
         <>
           <p className="okline bad" role="alert">
             {t('update.installFailed')}

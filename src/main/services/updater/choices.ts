@@ -1,11 +1,11 @@
 // When the update windows may ask (SPEC › Updates, "Asking before updating"):
-//   "Remind me later": ask again at the next launch or after 24 hours, whichever comes first.
+//   "Remind me later": ask again at the next launch or after 2 hours, whichever comes first.
 //   "Ignore this update": never ask again for that version; a newer version asks again.
 // Only "ignore" is stored (kv 'updates'/'ignored'): "later" ends with the launch by definition, so it lives
 // in memory. Settings › Version and updates still shows an ignored version and can install it.
 import type { Db } from '../../db/database'
 
-export const REMIND_AFTER_MS = 24 * 60 * 60 * 1000
+export const REMIND_AFTER_MS = 2 * 60 * 60 * 1000
 
 /** The stored "Ignore this update" choice. */
 export interface IgnoreStore {

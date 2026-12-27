@@ -12,6 +12,8 @@ export interface Looked {
   answers: ReadonlyMap<string, ZlibraryCopy[]>
   /** An audiobook's torrents. */
   pool: readonly RawRelease[]
+  /** The book numbers of each printing the catalog knows. */
+  printings: readonly (readonly string[])[]
 }
 
 /**
@@ -30,6 +32,8 @@ export interface Gather {
   onChange?: () => void
   /** Books: what Z-Library answered, by the text it was asked. */
   zlibrary: Map<string, ZlibraryCopy[]>
+  /** Books: see `Looked`; tells which copies are the same edition. */
+  printings: Looked['printings']
   /** Books: what the sites answered (or are answering) while the person chose an edition, used before asking. Never rejects. */
   looked?: Promise<Looked>
   /** Music's YouTube row is looked up once per list: null = looked up, no match. */
@@ -45,7 +49,7 @@ export interface Gather {
   languages?: LanguageRequest
   /** Auto: the version the person chose (needsVersion); every ranking of this pool keeps to it. Absent = every version. */
   version?: FilmVersion
-  /** Auto on a book: the edition the person chose (a FoundEdition id); only its copies are taken. Absent = any edition. */
+  /** Auto on a book: the edition and format the person chose (a FoundFormat id); only its copies are taken. Absent = any edition. */
   edition?: string
 }
 
@@ -55,7 +59,7 @@ export interface Gather {
  */
 export type SiteState = 'searching' | 'done' | 'check'
 
-export const newGather = (): Gather => ({ pool: [], waiting: new Set(), ids: new Map(), sites: new Map(), zlibrary: new Map() })
+export const newGather = (): Gather => ({ pool: [], waiting: new Set(), ids: new Map(), sites: new Map(), zlibrary: new Map(), printings: [] })
 
 /** The languages a search ranks and queues for: the ones asked for it, else the saved ones. */
 export const askedLanguages = (kit: Kit, gather: Gather | undefined): LanguageRequest => gather?.languages ?? kit.settings().languages

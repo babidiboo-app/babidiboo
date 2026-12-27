@@ -12,7 +12,7 @@ import { BUILDS_GITHUB_URL } from '@shared/builds'
 import { createBuildsSource } from '../builds/source'
 import type { Tor } from '../builds/tor'
 import { REMIND_AFTER_MS, type IgnoreStore } from './choices'
-import { CHECK_EVERY_MS, createUpdater, NUDGE_AFTER_MS, type UpdaterService } from './index'
+import { CHECK_EVERY_MS, createUpdater, DOWNLOADS_OVER_MS, type UpdaterService } from './index'
 import type { NativeUpdater, UpdaterHost } from './host'
 import type { SwapCommand } from './mac'
 import type { OwnInstallFacts } from './plan'
@@ -106,6 +106,8 @@ interface Setup {
   ignored: { version: string | null }
   /** The updater's clock; tests move it. */
   clock: { now: number }
+  /** Whether something is downloading; `changed` tells the updater that a row changed. */
+  downloads: { running: boolean; changed(): void }
   host: UpdaterHost
   native: FakeNative
   swaps: SwapCommand[]
@@ -160,6 +162,7 @@ function setup(
     if (event === 'updates.prompt') prompts.push(payload as UpdatePrompt)
   })
   const clock = { now: 1_000_000 }
+  const downloads = { running: false, changed: () => events.emit('downloads.removed', { id: 1 }) }
   const store: IgnoreStore = { load: () => ignored.version, save: (version) => void (ignored.version = version) }
   const log: string[] = []
   // Without a Tor script, Tor cannot run here and only the direct web address is left.
@@ -175,7 +178,8 @@ function setup(
     },
     log: (line) => void log.push(line)
   })
-  return { updater: createUpdater({ events, builds, ignored: store, now: () => clock.now }, host), statuses, notes, prompts, ignored, clock, host, native, swaps, extracted, requests, torRequests, log }
+  const updater = createUpdater({ events, builds, ignored: store, downloadsRunning: () => downloads.running, now: () => clock.now }, host)
+  return { updater, statuses, notes, prompts, ignored, clock, downloads, host, native, swaps, extracted, requests, torRequests, log }
 }
 
 describe('on Windows and AppImage (silent update on next launch)', () => {
@@ -507,11 +511,35 @@ describe('failures and guards', () => {
     expect(s.requests.requests).toHaveLength(1)
   })
 
-  it('does not check again once an update is ready to install', async () => {
-    const s = setup([winFeed('0.2.0')])
+  it('an update that waits stays as it is, without a word, while later checks find nothing newer or fail', async () => {
+    const s = setup([winFeed('0.2.0'), winFeed('0.2.0'), { url: `${WEB}/latest.yml`, fail: new Error('offline') }])
+    await s.updater.checkNow()
+    const said = s.statuses.length
     await s.updater.checkNow()
     await s.updater.checkNow()
-    expect(s.requests.requests).toHaveLength(1)
+    s.requests.assertDone()
+    expect(s.statuses).toHaveLength(said)
+    await s.updater.install()
+    expect(s.native.installs).toBe(1)
+  })
+
+  it('a newer version takes the place of the one that waits', async () => {
+    const s = setup([winFeed('0.2.0'), winFeed('0.3.0')])
+    await s.updater.checkNow()
+    s.native.offer = { version: '0.3.0' }
+    await s.updater.checkNow()
+    expect(s.updater.status()).toEqual({ state: 'ready', version: '0.3.0', needsPassword: false })
+    expect(s.notes.map((n) => n.id)).toEqual(['update-ready-0.2.0', 'update-ready-0.3.0'])
+  })
+
+  it('an older update that went to make room is not offered when the newer download breaks', async () => {
+    const s = setup([winFeed('0.2.0'), winFeed('0.3.0')])
+    await s.updater.checkNow()
+    s.native.offer = { version: '0.3.0' }
+    s.native.failDownload = new Error('disk full')
+    await s.updater.checkNow()
+    expect(s.updater.status()).toEqual({ state: 'failed', message: 'disk full' })
+    await expect(s.updater.install()).rejects.toMatchObject({ code: 'NOT_FOUND' })
   })
 
   it('install() refuses when nothing is ready', async () => {
@@ -526,6 +554,17 @@ describe('the message bar', () => {
     await s.updater.checkNow()
     expect(s.notes).toEqual([{ id: 'update-ready-0.2.0', level: 'info', key: 'common:update.ready', params: { version: '0.2.0' }, action: 'update' }])
     expect(s.prompts).toEqual([])
+  })
+
+  it('Windows/AppImage: says it again while it waits, every two hours at most', async () => {
+    const s = setup([winFeed('0.2.0'), winFeed('0.2.0'), winFeed('0.2.0')])
+    await s.updater.checkNow()
+    s.clock.now += REMIND_AFTER_MS - 1
+    await s.updater.checkNow()
+    expect(s.notes).toHaveLength(1)
+    s.clock.now += 1
+    await s.updater.checkNow()
+    expect(s.notes).toHaveLength(2)
   })
 
   it('says nothing when the person asked from Settings (Settings shows it)', async () => {
@@ -596,7 +635,7 @@ describe('asking first (deb / rpm / Arch, macOS): the two windows, later and ign
     expect(s.prompts).toEqual([])
   })
 
-  it('"Remind me later": quiet for that version for 24 hours, then asks again by itself', async () => {
+  it('"Remind me later": quiet for that version for two hours, then asks again by itself', async () => {
     vi.useFakeTimers()
     try {
       const s = setup([linuxFeed('0.2.0'), linuxFeed('0.2.0')], deb)
@@ -616,7 +655,7 @@ describe('asking first (deb / rpm / Arch, macOS): the two windows, later and ign
     }
   })
 
-  it('"Remind me later" asks again at the next launch, even before 24 hours', async () => {
+  it('"Remind me later" asks again at the next launch, even before that', async () => {
     const ignored = { version: null }
     const first = setup([linuxFeed('0.2.0')], deb, undefined, undefined, ignored)
     await first.updater.checkNow()
@@ -656,7 +695,7 @@ describe('asking first (deb / rpm / Arch, macOS): the two windows, later and ign
     expect(s.prompts).toEqual([{ kind: 'available', version: '0.3.0', needsPassword: false }])
   })
 
-  it('window 2 "Remind me later" asks again after 24 hours with Install now', async () => {
+  it('window 2 "Remind me later" asks again after two hours with Install now', async () => {
     vi.useFakeTimers()
     try {
       const s = setup([linuxFeed('0.2.0')], deb)
@@ -673,6 +712,28 @@ describe('asking first (deb / rpm / Arch, macOS): the two windows, later and ign
     }
   })
 
+  it('an ignored newer version does not take the place of the update that waits', async () => {
+    const s = setup([linuxFeed('0.2.0'), linuxFeed('0.3.0')], deb, undefined, undefined, { version: '0.3.0' })
+    await s.updater.download({ fromPrompt: true })
+    await s.updater.checkNow()
+    expect(s.updater.status()).toMatchObject({ state: 'ready', version: '0.2.0' })
+  })
+
+  it('no check runs while the password window is open', async () => {
+    const password = Promise.withResolvers<number>()
+    const s = setup([linuxFeed('0.2.0')], {
+      ...deb,
+      ownInstall: async () => ({ helper: true, policy: true, pkexec: '/usr/bin/pkexec' }),
+      run: () => password.promise
+    })
+    await s.updater.download({ fromPrompt: true })
+    const install = s.updater.install()
+    await s.updater.checkNow()
+    expect(s.requests.requests).toHaveLength(1)
+    password.resolve(126)
+    await install
+  })
+
   it('a download asked for during a background check waits for it, then runs', async () => {
     const s = setup([linuxFeed('0.2.0'), linuxFeed('0.2.0')], deb)
     const background = s.updater.checkNow()
@@ -683,11 +744,74 @@ describe('asking first (deb / rpm / Arch, macOS): the two windows, later and ign
   })
 })
 
+describe('a restart never interrupts a download', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  it('is refused while something downloads, then offered again once the downloads are over', async () => {
+    const s = setup([winFeed('0.2.0')])
+    await s.updater.checkNow()
+    s.downloads.running = true
+    await expect(s.updater.install()).rejects.toMatchObject({ code: 'SERVICE_BUSY' })
+    expect(s.native.installs).toBe(0)
+    expect(s.updater.status()).toEqual({ state: 'ready', version: '0.2.0', needsPassword: false, waitsForDownloads: true })
+
+    // One download ends and the next in the queue starts at once: not over yet.
+    s.downloads.running = false
+    s.downloads.changed()
+    s.downloads.running = true
+    await vi.advanceTimersByTimeAsync(DOWNLOADS_OVER_MS)
+    expect(s.notes).toHaveLength(1)
+
+    s.downloads.running = false
+    s.downloads.changed()
+    await vi.advanceTimersByTimeAsync(DOWNLOADS_OVER_MS)
+    expect(s.notes).toHaveLength(2)
+    expect(s.updater.status()).toEqual({ state: 'ready', version: '0.2.0', needsPassword: false })
+    await s.updater.install()
+    expect(s.native.installs).toBe(1)
+  })
+
+  it('opens the install window again, even after it was closed in the meantime', async () => {
+    const s = setup([linuxFeed('0.2.0')], { platform: 'linux', packageType: 'deb' })
+    await s.updater.download({ fromPrompt: true })
+    s.downloads.running = true
+    await expect(s.updater.install()).rejects.toMatchObject({ code: 'SERVICE_BUSY' })
+    s.updater.later('0.2.0')
+    s.downloads.running = false
+    s.downloads.changed()
+    await vi.advanceTimersByTimeAsync(DOWNLOADS_OVER_MS)
+    expect(s.prompts.map((p) => p.kind)).toEqual(['ready', 'ready'])
+  })
+
+  it('downloads that end say nothing when nobody asked to install', async () => {
+    const s = setup([winFeed('0.2.0')])
+    await s.updater.checkNow()
+    s.downloads.changed()
+    await vi.advanceTimersByTimeAsync(DOWNLOADS_OVER_MS)
+    expect(s.notes).toHaveLength(1)
+  })
+})
+
 describe('start', () => {
   beforeEach(() => vi.useFakeTimers())
   afterEach(() => vi.useRealTimers())
 
-  it('checks at startup and every hour', async () => {
+  it('leaves ten minutes between the end of a slow check and the next one', async () => {
+    const slow = Promise.withResolvers<void>()
+    const native = fakeNative({ version: '0.2.0' })
+    native.check = async () => (await slow.promise, null)
+    const s = setup([winFeed('0.2.0'), winFeed('0.1.0')], { native: () => native })
+    s.updater.start()
+    await vi.advanceTimersByTimeAsync(3 * CHECK_EVERY_MS)
+    slow.resolve()
+    await vi.advanceTimersByTimeAsync(CHECK_EVERY_MS - 1)
+    expect(s.requests.requests).toHaveLength(1)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(s.requests.requests).toHaveLength(2)
+  })
+
+  it('checks at startup and every ten minutes', async () => {
     const s = setup([winFeed('0.1.0'), winFeed('0.1.0'), winFeed('0.1.0')])
     s.updater.start()
     await vi.advanceTimersByTimeAsync(0)
@@ -706,7 +830,7 @@ describe('start', () => {
     expect(s.requests.requests).toHaveLength(2)
   })
 
-  it('a nudge checks now (and opens the window) once 10 minutes passed since the last check', async () => {
+  it('a nudge checks now (and opens the window) once ten minutes passed since the last check', async () => {
     const s = setup([linuxFeed('0.1.0'), linuxFeed('0.2.0')], { platform: 'linux', packageType: 'deb' })
     s.updater.nudge()
     await vi.advanceTimersByTimeAsync(0)
@@ -715,7 +839,7 @@ describe('start', () => {
     s.updater.start()
     await vi.advanceTimersByTimeAsync(0)
     expect(s.requests.requests).toHaveLength(1)
-    s.clock.now += NUDGE_AFTER_MS - 1
+    s.clock.now += CHECK_EVERY_MS - 1
     s.updater.nudge()
     await vi.advanceTimersByTimeAsync(0)
     expect(s.requests.requests).toHaveLength(1)

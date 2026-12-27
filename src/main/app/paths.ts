@@ -6,7 +6,7 @@ export interface AppPaths {
   userData: string
   /** Hidden folder for files kept only to seed (SPEC L190-193). */
   seeding: string
-  /** Helper programs shipped or downloaded by the app (rqbit-helper, yt-dlp, ffmpeg). */
+  /** Helper programs shipped with the app (rqbit-helper, yt-dlp, ffmpeg). */
   bin: string
 }
 

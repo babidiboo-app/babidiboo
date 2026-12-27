@@ -30,15 +30,45 @@ h3.subsec{font-size:16px;font-weight:600;color:var(--mute);margin:18px 0 8px}
 .lq-seg button{font:inherit;font-size:14px;padding:4px 10px;border:0;background:var(--bg);color:var(--mute);cursor:pointer}
 .lq-seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:600}
 .lq-pack,.lq-tip{margin:0;max-width:none}
-/* a book's window: language chips, then the editions found */
+/* a book: its place in a series and its author on a search result and on its page */
+.vol{margin:0;color:var(--ink);font-size:16px;font-weight:600}
+.by{margin:0;color:var(--mute);font-size:15px}
+.yr2{font-family:"Fira Sans",sans-serif;font-size:16px;font-weight:400;color:var(--mute)}
+/* its editions, as covers (Editions.tsx), and the same tiles with a button per format in its window (BookModal.tsx) */
+.edh{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:24px 0 12px}
+.edh h2.sec{margin:0}
 .bk-langs{display:flex;flex-wrap:wrap;gap:8px}
 .bk-langs button{font:inherit;padding:4px 12px;border:2px solid var(--line);background:var(--bg);color:inherit;cursor:pointer}
 .bk-langs button:hover,.bk-langs button:focus-visible{border-color:var(--accent);outline:none}
 .bk-langs button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--edge);font-weight:600}
-.bk-eds{padding-left:0}
-.bk-eds .ch{flex-shrink:0}
-.bk-eds .ch[aria-pressed="true"]{border-color:var(--accent)}
-.bk-eds .ch:focus-visible{outline:2px dashed var(--accent);outline-offset:-7px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 18px;padding:2px}
+.gal.dl{grid-template-columns:repeat(auto-fill,minmax(172px,1fr));overflow-y:auto;gap:14px;padding:0 8px 0 0}
+.ed{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:14px;line-height:1.35;color:var(--mute);overflow-wrap:anywhere}
+.gal.dl .ed{background:var(--panel2);padding:12px;border:2px solid transparent}
+.gal.dl .ed:focus-within{border-color:var(--accent)}
+.ed .cov{position:relative;flex:none;aspect-ratio:2/3;background:var(--bg);margin-bottom:6px}
+.gal.dl .ed .cov{height:176px;aspect-ratio:auto}
+.cv.fluid{width:100%;height:100%;background:none}
+.cv.fluid.miss{background:var(--grey)}
+.cv.fluid img{object-fit:contain}
+.ed b{color:var(--ink);font-size:15px;line-height:1.3;font-weight:600}
+.ed .fmt{margin-top:auto;padding-top:9px;display:flex;flex-direction:column;gap:8px}
+.ed .fmt .btn{justify-content:flex-start;width:100%;font-size:15px}
+.ed .fmt small{margin-left:auto;font-weight:400;font-size:14px}
+/* its window, one question at a time */
+.steps3{margin:0;color:var(--accent);font-size:14px;font-weight:600}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kinds button{font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px 12px;border:2px solid var(--line);background:var(--panel2);cursor:pointer;text-align:center}
+.kinds b{font-size:19px}
+.kinds span{font-size:15px;color:var(--mute)}
+.kinds svg{color:var(--accent)}
+.langs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.langs button{font:inherit;font-size:17px;color:inherit;padding:14px 10px;border:2px solid var(--line);background:var(--panel2);cursor:pointer;text-align:center}
+.kinds button:hover,.kinds button:focus-visible,.langs button:hover,.langs button:focus-visible{border-color:var(--accent);outline:none}
+.modal:focus{outline:none}
+.modal.wide{width:min(880px,100%);overflow:hidden}
+.modal.wide>.gal{flex:0 1 auto;min-height:0}
+.btns.split{justify-content:space-between}
 .sug{display:flex;flex-direction:column;gap:8px}
 .sug .ch{flex-direction:row;align-items:center;gap:14px}
 .sug .ch .t{flex:1;display:flex;flex-direction:column;gap:2px}

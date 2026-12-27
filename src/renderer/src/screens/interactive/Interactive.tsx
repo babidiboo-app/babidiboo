@@ -13,7 +13,7 @@ import { BusyMark } from '../../components/BusyMark'
 import { LanguageLabel, endonym, orderLanguages } from '../../components/LanguageLabel'
 import { PixelIcon } from '../../components/PixelIcon'
 import { SiteSteps } from '../../components/SiteSteps'
-import { BackButton, errorText, formatSize, GrabScope, MarkBadge, parseLanguages, parseTarget, Pips, useGrab } from '../../components/media'
+import { BackButton, Cover, errorText, formatSize, GrabScope, languageName, MarkBadge, parseLanguages, parseTarget, Pips, useGrab } from '../../components/media'
 import { AlbumAlternatives } from '../music/Alternatives'
 import { isAscending, nextSort, sortRows, type Sort, type SortKey } from './sort'
 import { applyFilters } from './filters'
@@ -30,6 +30,11 @@ function columnName(t: TFunction<'interactive'>, key: SortKey, media: ReleaseRow
   if (key === 'quality' && media === 'book') return t('format')
   if (key === 'site' && (media === 'music' || media === 'book')) return t('source')
   return t(key === 'trust' ? 'trustHeading' : key)
+}
+
+/** What tells two copies of a book apart: the printing where the site states it, else the name of the copy. */
+function printingText({ printing, rawName }: ReleaseRow): string {
+  return [printing?.publisher, printing?.year, printing?.edition].filter(Boolean).join(' · ') || rawName
 }
 
 /** "1–26" for a run of seasons, "1 + 3" otherwise. */
@@ -69,7 +74,7 @@ export function Interactive() {
 }
 
 function InteractivePage() {
-  const { t } = useTranslation('interactive')
+  const { t, i18n } = useTranslation('interactive')
   const nav = useNav()
   const { target: rawTarget, title: hintTitle, from, languages: rawLanguages } = nav.place.params
   const target = parseTarget(rawTarget)
@@ -196,7 +201,7 @@ function InteractivePage() {
           <Notes waiting={waiting} searching={joining} joined={joined} total={total} done={total - unanswered.length} />
           {list.rows.length === 0 ? (
             <>
-              <p className="empty">{t('empty')}</p>
+              <p className="empty">{'language' in target && target.language ? t('emptyIn', { language: languageName(target.language, i18n.language) }) : t('empty')}</p>
               {target.kind === 'album' ? (
                 <AlbumAlternatives albumId={target.albumId} from="interactive" auto={(album) => void grab.auto(album)} interactive={(album, title) => grab.interactive(album, { title })} />
               ) : null}
@@ -448,6 +453,8 @@ function Copies({ list, sort, setSort, settled }: { list: ReleaseList; sort: Sor
   const [got, setGot] = useState<ReadonlySet<string>>(new Set())
   const media = list.rows[0]?.media
   const music = media === 'music'
+  /** Room for a cover in every row, so the words line up. */
+  const covers = list.rows.some((row) => row.printing?.coverUrl)
   /** An episode list: every button says which episode it gets, packs included. */
   const episode = list.target.kind === 'episode' ? list.target.episode : null
   const downloadName = episode === null ? t('download') : t('getEpisodeTip', { episode })
@@ -498,7 +505,12 @@ function Copies({ list, sort, setSort, settled }: { list: ReleaseList; sort: Sor
           return (
             <div key={row.id} className={`shop-r${best ? ' best' : ''}${row.guessedCodec && !row.codec ? ' guess' : ''}${cols}`}>
               <span className="cur" />
-              <div className="q">
+              <div className={covers ? 'q covers' : 'q'}>
+                {row.printing?.coverUrl ? (
+                  <div className="cov">
+                    <Cover src={row.printing.coverUrl} fallback={null} />
+                  </div>
+                ) : null}
                 {best ? (
                   <span className="chip best">
                     <PixelIcon name="star" size={11} />
@@ -516,6 +528,7 @@ function Copies({ list, sort, setSort, settled }: { list: ReleaseList; sort: Sor
                     </>
                   ) : null}
                 </b>
+                {row.media === 'book' ? <span className="mute printing">{printingText(row)}</span> : null}
                 {row.smallerFile ? <span className="mute">{t('smallerFile')}</span> : null}
                 {row.version && row.version !== 'standard' ? <span className="chip kind">{t(`common:grab.versions.names.${row.version}`)}</span> : null}
                 {tag?.from ? <span className="chip kind">{tag.from}</span> : null}
@@ -579,6 +592,12 @@ function Copies({ list, sort, setSort, settled }: { list: ReleaseList; sort: Sor
               {open ? (
                 <div className="det">
                   {t('fileName')} <b>{row.rawName}</b>
+                  {row.printing?.pages ? (
+                    <>
+                      <br />
+                      {t('books:editions.pages', { count: row.printing.pages })}
+                    </>
+                  ) : null}
                   {music ? (
                     <>
                       <br />

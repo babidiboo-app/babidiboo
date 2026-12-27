@@ -271,11 +271,15 @@ export function createIndexersService(deps: ServiceDeps, cloudflare: CloudflareS
     }
   }
 
+  /** Our sites for one kind of thing (Nyaa for anime): part of the recommended set; `takesPart` keeps them out of every other search. */
+  const contentSites = () => (feeds.recommended().contents ?? []).flatMap((c) => c.sites)
+
   /** Sites to ask: our recommended set (unless switched off) plus the enabled accounts, each once. */
   function sitesFor(): Site[] {
     const sites = new Map<string, Site>()
     if (settings.get().sites.useRecommended) {
       for (const s of feeds.recommended().sites) sites.set(s.id, { id: s.id, name: s.name, private: false, credentials: {}, carries: s })
+      for (const s of contentSites()) sites.set(s.id, { id: s.id, name: s.name, private: false, credentials: {}, carries: null })
     }
     for (const row of accountRows()) {
       if (row.enabled === 1) sites.set(row.definition_id, { id: row.definition_id, name: row.name, private: row.private === 1, credentials: credentialsOf(row.definition_id), carries: null })
@@ -653,7 +657,7 @@ export function createIndexersService(deps: ServiceDeps, cloudflare: CloudflareS
 
   if (options.autoRefresh !== false) {
     const refresh = (): void => {
-      const ids = new Set([...feeds.recommended().sites.map((s) => s.id), ...accountRows().map((r) => r.definition_id)])
+      const ids = new Set([...[...feeds.recommended().sites, ...contentSites()].map((s) => s.id), ...accountRows().map((r) => r.definition_id)])
       ids.delete(KNABEN_ID)
       void feeds.refresh([...ids]).catch(() => undefined)
     }

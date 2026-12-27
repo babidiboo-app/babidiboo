@@ -15,6 +15,11 @@
     "comic": "BD",
     "manga": "Manga"
   },
+  "place": {
+    "whole": "Toute l’histoire, tomes {{from}} à {{to}}",
+    "one": "Tome {{from}} de la série {{name}}",
+    "some": "Tomes {{from}} à {{to}} de la série {{name}}"
+  },
   "authors_one": "Auteur",
   "authors_other": "Auteurs",
   "year": "Première parution",
@@ -30,7 +35,9 @@
     "title": "Éditions",
     "audiobooks": "Livres audio",
     "noLanguage": "Langue non précisée",
-    "noFacts": "On ne sait rien d’autre sur celle-ci",
+    "noPublisher": "Éditeur non précisé",
+    "pages_one": "{{count}} page",
+    "pages_other": "{{count}} pages",
     "more_one": "Et {{count}} autre édition.",
     "more_other": "Et {{count}} autres éditions."
   }

@@ -250,12 +250,11 @@ async function start(): Promise<void> {
   services.lists.run()
   await services.torrent.start()
   services.updater.start()
-  // Back at the window, or the computer woke up: a new version shows now, not at the next hourly check.
+  // Back at the window, or the computer woke up: a new version shows now (timers stand still while a computer sleeps).
   app.on('browser-window-focus', () => services.updater.nudge())
   powerMonitor.on('resume', () => services.updater.nudge())
   services.searchRecipe.start()
-  // yt-dlp: fetched when missing, kept current. Runs behind the window; a failure is retried by the next download.
-  void services.musicFetch.ensureTools().catch((error: unknown) => console.error('[music-fetch] could not get yt-dlp', error))
+  services.musicFetch.keepToolsFresh()
 
   tray = createTray(current.language)
   window = createWindow()

@@ -10,7 +10,7 @@ import type { ChosenRelease, EnqueueItem, EnqueueRequest } from '../downloads/ty
 import type { RawRelease } from '../indexers'
 import { MIN_SEEDERS, trustOf, TRUST_PIPS } from '../releases'
 import type { ZlibraryCopy } from '../zlibrary/types'
-import { groupEditions, groupReadings, type CopyEdition } from './bookEditions'
+import { groupEditions, groupReadings, inWords, type CopyEdition } from './bookEditions'
 import { chosenTorrent, mergeReleases, newGather, releaseKey, SEARCH_BUDGET_MS, searchGroup, type Gather, type Looked } from './search'
 import type { AutoResult, Candidate, Kit, Ranking } from './types'
 
@@ -22,6 +22,11 @@ const FALLBACKS = 4
 
 /** Below this, a copy's name is too far from the book for Auto to take it; the Interactive list still shows it. */
 const SURE = 0.6
+
+/** How far coloured manga stand behind plain ones: after every scan format, before a plain PDF. */
+const COLOURED_BEHIND = 1.75
+
+const EAST_ASIAN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
 
 /** How many of a book's other names are tried once its main one found nothing. */
 const OTHER_NAMES = 3
@@ -59,6 +64,7 @@ function bookItem(book: BookDetails, volume: number | null): EnqueueItem {
 /** `volumes`: for a series, the ones to fetch. */
 export function bookCtx(kit: Kit, target: BookTarget, book: BookDetails, volumes: readonly number[] = []): BookCtx {
   const volume = target.kind === 'bookVolume' ? target.volume : null
+  const only = target.kind === 'bookSeries' && book.volumes?.length === 1 ? book.volumes[0]!.number : null
   const audio = target.kind === 'book' && target.audio === true
   if (volume !== null && !book.volumes?.some((v) => v.number === volume)) throw new AppError('NOT_FOUND', `${book.title} has no volume ${volume}`)
   return {
@@ -68,7 +74,16 @@ export function bookCtx(kit: Kit, target: BookTarget, book: BookDetails, volumes
     language: target.language ?? 'en',
     audio,
     book,
-    wanted: { kind: book.kind, titles: [book.title, ...book.otherTitles], authors: book.authors, volume: target.kind === 'bookSeries' ? 'all' : volume },
+    wanted: {
+      kind: book.kind,
+      titles: [book.title, ...book.otherTitles],
+      authors: book.authors,
+      ...(book.novelists ? { novelists: book.novelists } : {}),
+      // The copies of a series of one volume are the copies of that volume.
+      volume: target.kind === 'bookSeries' ? (only ?? 'all') : volume,
+      volumeTitle: book.volumes?.find((v) => v.number === (only ?? volume))?.title ?? null,
+      ...(book.volumes?.length ? { lastVolume: Math.max(...book.volumes.map((v) => v.number)) } : {})
+    },
     items: target.kind === 'bookSeries' ? volumes.map((v) => bookItem(book, v)) : [{ ...bookItem(book, volume), ...(audio ? { audio } : {}) }],
     downloadedNames: kit.services.downloads.downloadedNames()
   }
@@ -77,16 +92,19 @@ export function bookCtx(kit: Kit, target: BookTarget, book: BookDetails, volumes
 function roundsFor({ audio, book, wanted }: BookCtx): Round[] {
   const { title } = book
   const others = book.otherTitles.filter((t) => t.toLowerCase() !== title.toLowerCase()).slice(0, OTHER_NAMES)
-  // A torrent site finds packs and volumes alike by the series' name alone.
-  if (wanted.volume === 'all') return [title, ...others].map((t) => ({ zlibrary: t, torrent: t }))
+  // Asked with the novelist's name, Z-Library lists the novels a manga is drawn from.
+  const family = book.authors.find((name) => !book.novelists?.includes(name))?.split(/\s+/).at(-1)
+  const signed = (name: string): string => (family ? `${name} ${family}` : name)
+  // A torrent site finds packs and volumes alike by the series' name alone. Z-Library puts other books of that name
+  // before a series' volumes ("Vagabond 5" lists none of the French ones), unless the author is asked too.
+  if (wanted.volume === 'all') return [title, ...others].map((t) => ({ zlibrary: signed(t), torrent: t }))
   if (wanted.volume !== null) {
     const n = wanted.volume
-    return [{ zlibrary: `${title} ${n}`, torrent: title }, { zlibrary: title, torrent: `${title} ${n}` }, ...others.map((t) => ({ zlibrary: `${t} ${n}`, torrent: t }))]
+    return [{ zlibrary: signed(title), torrent: title }, ...[title, ...others].map((t) => ({ zlibrary: `${t} ${n}`, torrent: t === title ? `${title} ${n}` : t }))]
   }
   // Sites match every word asked: the family name says enough, and a subtitle is often left out of a copy's name.
-  const family = book.authors[0]?.split(/\s+/).at(-1)
   const short = title.split(':')[0]!.trim()
-  const texts = [...new Set([family ? `${short} ${family}` : short, short, ...others])]
+  const texts = [...new Set([signed(short), short, ...others])]
   return texts.map((t) => ({ zlibrary: audio ? null : t, torrent: t }))
 }
 
@@ -95,7 +113,9 @@ async function askZlibrary(kit: Kit, ctx: BookCtx, text: string, gather: Gather,
   gather.sites.set(ZLIBRARY, 'searching')
   gather.onChange?.()
   try {
-    const known = (await gather.looked)?.answers.get(text)
+    const looked = await gather.looked
+    if (looked) gather.printings = looked.printings
+    const known = looked?.answers.get(text)
     gather.zlibrary.set(text, known ?? (await kit.services.zlibrary.search({ text, language: ctx.language, extensions: BOOK_FORMATS[ctx.book.kind] }, signal)))
     return true
   } catch (error) {
@@ -124,6 +144,8 @@ function formatRank(kind: WantedBook['kind'], format: string | null): number | n
 
 interface BookCandidate extends Candidate {
   match: BookMatch
+  /** Its files decide: a copy that lacks one of the volumes asked of it is refused before anything is downloaded. */
+  filesTell: boolean
 }
 
 /** `rank`: 0 = the form wanted most (a format, or for an audiobook the whole text read); null = nothing the app fetches. */
@@ -134,7 +156,7 @@ interface CopyFacts {
   ok: boolean
 }
 
-function candidate(ctx: BookCtx, gather: Gather, newId: () => string, key: string, match: BookMatch, copy: Pick<ReleaseRow, 'source' | 'sizeBytes' | 'rawName' | 'site' | 'trust' | 'trustPips'>, request: Pick<EnqueueRequest, 'method' | 'release'>, facts: CopyFacts, raw: RawRelease | null): BookCandidate | null {
+function candidate(ctx: BookCtx, gather: Gather, newId: () => string, key: string, match: BookMatch, copy: Pick<ReleaseRow, 'source' | 'sizeBytes' | 'rawName' | 'site' | 'trust' | 'trustPips' | 'printing'>, request: Pick<EnqueueRequest, 'method' | 'release'>, facts: CopyFacts, raw: RawRelease | null): BookCandidate | null {
   const { rank } = facts
   // Neither another language nor a file the app does not fetch is what was asked for.
   if (rank === null || (facts.language !== null && facts.language !== ctx.language)) return null
@@ -143,11 +165,12 @@ function candidate(ctx: BookCtx, gather: Gather, newId: () => string, key: strin
   const ok = facts.ok && match.sureness >= SURE
   return {
     match,
+    filesTell: facts.ok && ctx.wanted.kind === 'manga' && match.maybeWhole,
     raw,
     askFirst: false,
     ok,
     missing: [],
-    score: (ok ? 100 : 0) - rank * 10 + match.sureness,
+    score: (ok ? 100 : 0) - (rank + (match.coloured ? COLOURED_BEHIND : 0)) * 10 + match.sureness,
     row: {
       ...copy,
       id,
@@ -171,9 +194,9 @@ function candidate(ctx: BookCtx, gather: Gather, newId: () => string, key: strin
 }
 
 function zlibraryCandidate(kit: Kit, ctx: BookCtx, gather: Gather, c: ZlibraryCopy): BookCandidate | null {
-  const said = { author: c.author, volume: c.volume }
+  const said = { author: c.author, volume: c.volume, format: c.extension }
   // A volume may be listed under its own title, with the series beside it.
-  const match = matchBook({ name: c.title, ...said }, ctx.wanted) ?? (c.series ? matchBook({ name: `${c.series} ${c.title}`, ...said }, ctx.wanted) : null)
+  const match = matchBook({ name: c.title, ...said }, ctx.wanted) ?? (c.series ? matchBook({ name: `${c.series} - ${c.title}`, ...said }, ctx.wanted) : null)
   // A collection is one file there: no single book or volume can be taken out of it.
   if (!match || match.pack) return null
   const { id, hash, dl, title, author, extension, sizeBytes, md5 } = c
@@ -184,7 +207,15 @@ function zlibraryCandidate(kit: Kit, ctx: BookCtx, gather: Gather, c: ZlibraryCo
     kit.newId,
     `zlibrary:${id}`,
     match,
-    { source: 'zlibrary', sizeBytes, rawName: title, site: ZLIBRARY, trust: null, trustPips: 0 },
+    {
+      source: 'zlibrary',
+      sizeBytes,
+      rawName: title,
+      site: ZLIBRARY,
+      trust: null,
+      trustPips: 0,
+      printing: { publisher: c.publisher, year: c.year, edition: inWords(c.edition), pages: c.pages, coverUrl: c.coverUrl }
+    },
     { method: 'zlibrary', release },
     // The site states a language for nearly every book: one it leaves out may be any.
     { format: extension, rank: formatRank(ctx.book.kind, extension), language: c.language, ok: c.language !== null },
@@ -208,6 +239,10 @@ function torrentCandidate(kit: Kit, ctx: BookCtx, gather: Gather, raw: RawReleas
   if (!matched) return null
   const { match, rank } = matched
   const { format, language } = match.parsed
+  // Written in Japanese, Chinese or Korean without another language beside it: the original.
+  if (language === null && EAST_ASIAN.test(raw.title)) return null
+  // Any other name that states no language is English.
+  if ((language ?? 'en') !== ctx.language) return null
   const trust = trustOf(raw.seeders)
   return candidate(
     ctx,
@@ -217,8 +252,7 @@ function torrentCandidate(kit: Kit, ctx: BookCtx, gather: Gather, raw: RawReleas
     match,
     { source: 'torrent', sizeBytes: raw.sizeBytes, rawName: raw.title, site: raw.site, trust, trustPips: TRUST_PIPS[trust] },
     { method: kit.settings().downloadMethod, release: chosenTorrent(raw) },
-    // A name that states no language is English.
-    { format, rank, language, ok: (raw.seeders ?? 0) >= MIN_SEEDERS && (language ?? 'en') === ctx.language },
+    { format, rank, language, ok: (raw.seeders ?? 0) >= MIN_SEEDERS },
     raw
   )
 }
@@ -240,14 +274,17 @@ function editionsIn(kit: Kit, ctx: BookCtx, gather: Gather): CopyEdition[] {
     const found = zlibraryCandidate(kit, ctx, gather, copy)
     return found?.ok ? [{ copy, found }] : []
   })
-  return groupEditions(usable.sort((a, b) => byBest(a.found, b.found)).map(({ copy }) => copy))
+  return groupEditions(
+    usable.sort((a, b) => byBest(a.found, b.found)).map(({ copy }) => copy),
+    gather.printings
+  )
 }
 
 function readingsIn(kit: Kit, ctx: BookCtx, gather: Gather): CopyEdition[] {
   const usable = gather.pool.flatMap((raw) => {
     const found = torrentCandidate(kit, ctx, gather, raw)
     const match: AudiobookMatch | null = matchAudiobook(raw.title, ctx.wanted)
-    return found?.ok && match ? [{ key: releaseKey(raw), match, found }] : []
+    return found?.ok && match ? [{ key: releaseKey(raw), name: raw.title, sizeBytes: raw.sizeBytes, match, found }] : []
   })
   return groupReadings(usable.sort((a, b) => byBest(a.found, b.found)))
 }
@@ -259,22 +296,24 @@ export interface EditionsLook extends Looked {
 
 /**
  * What can be had of one book or one volume, by edition: from Z-Library alone, since a torrent does not say which it
- * is. An audiobook's readings come from the torrent sites.
+ * is. An audiobook's readings come from the torrent sites. `printings` never rejects.
  */
-export async function lookForEditions(kit: Kit, ctx: BookCtx): Promise<EditionsLook> {
+export async function lookForEditions(kit: Kit, ctx: BookCtx, printings: Promise<Looked['printings']>): Promise<EditionsLook> {
   const gather = newGather()
+  const looked = (editions: CopyEdition[]): EditionsLook => ({ answers: gather.zlibrary, pool: gather.pool, printings: gather.printings, editions })
   if (ctx.audio) {
     await search(kit, ctx, gather, undefined, () => readingsIn(kit, ctx, gather).length > 0)
-    return { answers: gather.zlibrary, pool: gather.pool, editions: readingsIn(kit, ctx, gather) }
+    return looked(readingsIn(kit, ctx, gather))
   }
   const signal = AbortSignal.timeout(SEARCH_BUDGET_MS)
   for (const { zlibrary } of roundsFor(ctx)) {
     if (zlibrary === null || gather.zlibrary.has(zlibrary)) continue
     if (!(await askZlibrary(kit, ctx, zlibrary, gather, signal))) break
+    gather.printings = await printings
     const editions = editionsIn(kit, ctx, gather)
-    if (editions.length > 0) return { answers: gather.zlibrary, pool: [], editions }
+    if (editions.length > 0) return looked(editions)
   }
-  return { answers: gather.zlibrary, pool: [], editions: [] }
+  return looked([])
 }
 
 /**
@@ -295,7 +334,9 @@ function rankBooks(kit: Kit, ctx: BookCtx, gather: Gather): BookCandidate[] {
   let copies = zlibraryCopies(gather)
   let torrents = gather.pool
   if (edition !== undefined) {
-    const chosen = new Set(editionsIn(kit, ctx, gather).find((e) => e.ids.includes(edition))?.ids)
+    const same = editionsIn(kit, ctx, gather).find((e) => e.copies.some((c) => c.id === edition))?.copies ?? []
+    const format = same.find((c) => c.id === edition)?.format
+    const chosen = new Set(same.filter((c) => c.format === format).map((c) => c.id))
     copies = copies.filter((c) => chosen.has(c.id))
     // The torrent of a text does not say which edition it is: none is ever among the chosen.
     torrents = torrents.filter((raw) => chosen.has(releaseKey(raw)))
@@ -370,9 +411,12 @@ export async function seriesRanking(kit: Kit, ctx: BookCtx, gather: Gather, only
 /**
  * Auto for a whole series (SPEC › Books — Whole series): the pack that brings the most volumes, the next one for what is
  * left, and so on; then each volume no pack holds on its own, from the copies already found, else asked of Z-Library.
+ * Last, a pack whose name leaves out whether it is whole, for the volumes found nowhere else.
  */
 export async function autoSeries(kit: Kit, ctx: BookCtx, gather: Gather, only?: string): Promise<AutoResult> {
-  const found = (await seriesRanking(kit, ctx, gather, only)).candidates.filter((c) => c.ok)
+  await seriesRanking(kit, ctx, gather, only)
+  const offered = packs(kit, ctx, gather)
+  const found = offered.filter((c) => c.ok)
   const left = new Map(ctx.items.map((i) => [i.volume!, i]))
   const requests: EnqueueRequest[] = []
   for (;;) {
@@ -402,7 +446,15 @@ export async function autoSeries(kit: Kit, ctx: BookCtx, gather: Gather, only?: 
       answering = await askZlibrary(kit, one, text, gather, AbortSignal.timeout(SEARCH_BUDGET_MS))
       copy = rankBooks(kit, one, gather).find((c) => c.ok)
     }
-    if (copy) requests.push(copy.request)
+    if (!copy) continue
+    requests.push(copy.request)
+    left.delete(volume)
+  }
+  // A single volume left could be given the only file of a copy that is not numbered at all.
+  const [last, ...next] = left.size > 1 ? offered.filter((c) => c.filesTell) : []
+  if (last) {
+    const fallbacks = next.slice(0, FALLBACKS).map((c) => c.request.release)
+    requests.push({ ...last.request, items: [...left.values()], ...(fallbacks.length > 0 ? { fallbacks } : {}) })
   }
   return { requests, ask: null }
 }

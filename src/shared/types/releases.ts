@@ -114,6 +114,8 @@ export interface ReleaseRow {
   version: FilmVersion | null
   /** TV lists only: how the copy relates to what was asked (SPEC › Interactive list — plain rows). */
   fit?: RowFit
+  /** Z-Library copies only: which printing it is, as the site states it. */
+  printing?: { publisher: string | null; year: number | null; edition: string | null; pages: number | null; coverUrl: string | null }
 }
 
 /**

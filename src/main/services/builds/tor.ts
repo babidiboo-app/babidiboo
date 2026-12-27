@@ -1,6 +1,7 @@
 // Tor runs only while something needs it: the helper is started in `tor-proxy` mode on the first
-// acquire() and stopped when the last lease is released. Checks are hours apart, and a warm Tor
-// would hold circuits and a process for nothing; its state folder keeps the directory information,
+// acquire() and stopped when the last lease is released. Update checks leave at least 10 minutes
+// between them (updater CHECK_EVERY_MS, counted from the end of a check), and a warm Tor would hold
+// circuits and a process for nothing meanwhile; its state folder keeps the directory information,
 // so a later start takes seconds, not the first start's minute. Concurrent users (an update check
 // and a recommended-sites refresh) share one start, which arti requires anyway: one process per
 // state folder.

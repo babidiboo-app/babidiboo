@@ -17,10 +17,10 @@
     "alldebrid": {
       "title": "Zo krijg je een AllDebrid-sleutel",
       "intro": "AllDebrid is een betaalde dienst, een paar euro per maand. Het downloadt films en series op zijn eigen computers, en babidiboo haalt ze daar op. Om het te koppelen heeft babidiboo een sleutel nodig: een lange code waarmee de app je account mag gebruiken.",
-      "s1": "Open alldebrid.com in je browser (de eerste knop hieronder doet dat).",
-      "s2": "Maak een account aan: kies een gebruikersnaam en een wachtwoord, en bevestig je e-mailadres.",
+      "s1": "Open alldebrid.com in je browser.",
+      "s2": "Klik op “Register Free” (gratis registreren). Typ een e-mailadres en twee keer een wachtwoord, ga akkoord met de voorwaarden en bevestig met de e-mail die je krijgt.",
       "s3": "Koop een premium-abonnement. De sleutel werkt alleen zolang je account premium is.",
-      "s4": "Open de pagina met API-sleutels (de tweede knop hieronder). Typ een naam, bijvoorbeeld babidiboo, en maak de sleutel aan.",
+      "s4": "Open de pagina met API-sleutels. Typ onder “New key” een naam, bijvoorbeeld babidiboo, en druk op “Create”.",
       "s5": "Kopieer de sleutel, plak hem in babidiboo in het vak “Je sleutel” en druk op “Controleren”.",
       "links": {
         "site": "alldebrid.com openen",
@@ -30,10 +30,10 @@
     "realdebrid": {
       "title": "Zo krijg je een Real-Debrid-sleutel",
       "intro": "Real-Debrid is een betaalde dienst, een paar euro per maand. Het downloadt films en series op zijn eigen computers, en babidiboo haalt ze daar op. Om het te koppelen heeft babidiboo een sleutel nodig: een lange code waarmee de app je account mag gebruiken.",
-      "s1": "Open real-debrid.com in je browser (de eerste knop hieronder doet dat).",
+      "s1": "Open real-debrid.com in je browser.",
       "s2": "Maak een account aan: kies een gebruikersnaam en een wachtwoord, en bevestig je e-mailadres.",
       "s3": "Koop een premium-abonnement. De sleutel werkt alleen zolang je account premium is.",
-      "s4": "Open de pagina met het API-token (de tweede knop hieronder). Je sleutel staat daar als je privé API-token.",
+      "s4": "Open de pagina met het API-token. Je sleutel staat daar als je privé API-token.",
       "s5": "Kopieer hem, plak hem in babidiboo in het vak “Je sleutel” en druk op “Controleren”.",
       "links": {
         "site": "real-debrid.com openen",
@@ -43,10 +43,10 @@
     "tmdbKey": {
       "title": "Zo krijg je een TMDB-sleutel",
       "intro": "TMDB is de gratis film- en seriedatabase die babidiboo gebruikt voor titels, posters en details. babidiboo werkt zonder eigen sleutel; met een eigen sleutel gaat zoeken sneller. De sleutel is gratis.",
-      "s1": "Maak een gratis account aan op themoviedb.org (de eerste knop hieronder) en bevestig daarna je e-mailadres.",
-      "s2": "Log in en open de API-pagina in je instellingen (de tweede knop hieronder). Vraag een sleutel aan, kies persoonlijk gebruik en vul het korte formulier in.",
+      "s1": "Maak een gratis account aan op themoviedb.org en bevestig daarna je e-mailadres.",
+      "s2": "Log in en open de API-pagina in je instellingen. Vraag een sleutel aan, kies persoonlijk gebruik en vul het korte formulier in.",
       "s3": "Kopieer de API-sleutel, of het langere API-leestoegangstoken. Allebei werken ze.",
-      "s4": "Plak hem in babidiboo in het vak “TMDB-sleutel”. In Instellingen druk je ernaast op “Opslaan”; tijdens het instellen wordt hij opgeslagen als je klaar bent.",
+      "s4": "Plak hem in babidiboo in het vak “TMDB-sleutel” en druk ernaast op “Opslaan”.",
       "links": {
         "site": "TMDB-account aanmaken",
         "key": "TMDB-API-pagina openen"
@@ -55,9 +55,9 @@
     "fanartKey": {
       "title": "Zo krijg je een Fanart.tv-sleutel",
       "intro": "Fanart.tv deelt foto's van artiesten die door fans gemaakt zijn. babidiboo werkt zonder eigen sleutel; met een eigen sleutel toont het die foto's bij Muziek. De sleutel is gratis.",
-      "s1": "Maak een gratis account aan op fanart.tv (de eerste knop hieronder), of log in.",
-      "s2": "Open de pagina “Get an API key” (de tweede knop hieronder) en maak je persoonlijke sleutel aan.",
-      "s3": "Kopieer de sleutel en plak hem in babidiboo in het vak “Fanart.tv-sleutel”. In Instellingen druk je ernaast op “Opslaan”; tijdens het instellen wordt hij opgeslagen als je klaar bent.",
+      "s1": "Maak een gratis account aan op fanart.tv, of log in.",
+      "s2": "Open de pagina “Get an API key” en maak je persoonlijke sleutel aan.",
+      "s3": "Kopieer de sleutel, plak hem in babidiboo in het vak “Fanart.tv-sleutel” en druk ernaast op “Opslaan”.",
       "links": {
         "site": "fanart.tv openen",
         "key": "Sleutelpagina openen"
@@ -66,8 +66,8 @@
     "c411": {
       "title": "Zo voeg je C411 toe",
       "intro": "C411 is een besloten Franse site: alleen leden kunnen er zoeken en downloaden, dus babidiboo gebruikt je eigen account. Geen account? Laat hem weg, de andere sites werken gewoon.",
-      "s1": "Open c411.org (de eerste knop hieronder). Heb je nog geen account, meld je daar dan aan. Als aanmelden gesloten is, heb je een uitnodiging van een lid nodig.",
-      "s2": "Log in en open de API-pagina van je account, die “Intégrations API” heet (de tweede knop hieronder).",
+      "s1": "Open c411.org. Heb je nog geen account, meld je daar dan aan. Als aanmelden gesloten is, heb je een uitnodiging van een lid nodig.",
+      "s2": "Log in en open de API-pagina van je account, die “Intégrations API” heet.",
       "s3": "Kopieer daar je API-sleutel, of maak een nieuwe aan.",
       "s4": "Plak hem in babidiboo in het vak voor de API-sleutel en druk op “Controleren en opslaan”.",
       "note": "Besloten sites verwachten dat je terug deelt wat je downloadt. Laat Delen aan staan in de instellingen van babidiboo, zodat je account goed aangeschreven blijft.",
@@ -79,7 +79,7 @@
     "zlibrary": {
       "title": "Zo krijg je een Z-Library-account",
       "intro": "Z-Library is een heel grote bibliotheek met boeken. babidiboo kan er zonder account ongeveer 10 gratis boeken per dag downloaden. Met een eigen gratis account kan het verder als die op zijn.",
-      "s1": "Open de website van Z-Library (de knop hieronder).",
+      "s1": "Open de website van Z-Library.",
       "s2": "Gebruik daar de link om je aan te melden en maak een account met je e-mailadres en een wachtwoord.",
       "s3": "Stuurt Z-Library je een code per e-mail? Vul die dan in op hun pagina.",
       "s4": "Kom hier terug, vul hetzelfde e-mailadres en wachtwoord in en druk op “Inloggen”.",
@@ -245,17 +245,14 @@
       "accountTitle": "Sites waarvoor je een account nodig hebt",
       "account": "Sommige van deze sites zijn besloten: alleen hun leden kunnen ze gebruiken. Om er een toe te voegen heb je daar een account nodig, en babidiboo vraagt om je gegevens zodat het met je account kan zoeken. Naast de vakken legt een knop stap voor stap uit hoe je ze krijgt.",
       "contentTitle": "Sites voor één soort inhoud",
-      "content": "Andere sites zijn gespecialiseerd in één soort inhoud, zoals Japanse anime. Ze hebben geen account nodig: vink er een aan en hij is toegevoegd. babidiboo vraagt ze alleen iets als je naar die soort inhoud zoekt.",
+      "content": "Andere sites zijn gespecialiseerd in één soort inhoud, zoals Japanse anime. Ze hebben geen account nodig en babidiboo gebruikt ze vanzelf. Het vraagt ze alleen iets als je naar die soort inhoud zoekt.",
       "skipTitle": "Twijfel je?",
-      "skip": "Sla het over. Alles werkt zonder deze sites, en je kunt ze altijd toevoegen in Instellingen, onder Sites.",
+      "skip": "Laat deze pagina zoals ze is. Alles werkt zonder iets te veranderen, en je kunt altijd terugkomen in Instellingen, onder Sites.",
       "ok": "Begrepen"
     },
     "searchLabel": "Sites zoeken",
     "noResults": "Geen site gevonden.",
     "recommendedTag": "Aanbevolen",
-    "recommendedList": "Met onder meer {{names}}. Past voor de meeste mensen.",
-    "own": "Mijn eigen sites kiezen",
-    "ownSub": "Kies uit de hele lijst. Zoek, filter en vink aan wat je wilt.",
     "pickTitle": "Kies je eigen sites",
     "pickHelp": "Vink de sites aan waarop babidiboo moet zoeken. Haal het vinkje weg om een site niet meer te gebruiken.",
     "accountTag": "Account nodig",
@@ -296,8 +293,8 @@
       "nyaasi": "De grootste site voor Japanse anime, vaak met het originele Japanse geluid en ondertitels."
     },
     "contentsTitle": "Wat je kijkt of luistert",
-    "contentsHelp": "Sites die gespecialiseerd zijn in één soort inhoud. Klik erop om de sites te zien.",
-    "contentHelp": "Geen account nodig. Vink een site aan om hem toe te voegen.",
+    "contentsHelp": "Sites die gespecialiseerd zijn in één soort inhoud. babidiboo vraagt ze vanzelf. Klik op een soort om de sites te zien.",
+    "contentHelp": "Geen account nodig. Wordt al voor je gebruikt; vink een site uit om hem niet meer te gebruiken.",
     "addedShow_one": "{{count}} toegevoegd · Sites tonen",
     "addedShow_other": "{{count}} toegevoegd · Sites tonen",
     "contentsLabel": "Sites voor {{kind}}",
@@ -470,7 +467,7 @@
   "updates": {
     "title": "Versie en updates",
     "version": "Je hebt babidiboo {{version}}.",
-    "auto": "babidiboo zoekt elk uur zelf naar een nieuwe versie, en als je terugkomt.",
+    "auto": "babidiboo zoekt om de paar minuten zelf naar een nieuwe versie, en als je terugkomt.",
     "check": "Zoeken naar updates",
     "checking": "Zoeken naar een nieuwe versie…",
     "upToDate": "Je hebt de nieuwste versie.",
@@ -485,6 +482,7 @@
     "fromTo": "babidiboo wordt bijgewerkt van {{from}} naar {{to}}.",
     "password": "Je computer vraagt om zijn wachtwoord om hem te installeren.",
     "installFailed": "De update kon niet worden geïnstalleerd. Probeer het opnieuw, of download de nieuwe versie op de downloadpagina en installeer hem zoals de eerste keer.",
+    "waitsForDownloads": "Er wordt nog iets gedownload, en opnieuw starten zou dat onderbreken. De update wordt opnieuw aangeboden zodra dat klaar is. Wil je hem eerder installeren, pauzeer dan eerst je downloads.",
     "manual": "Versie {{version}} is uit. babidiboo kan zichzelf alleen bijwerken vanuit je map Programma’s. Download de nieuwe versie en sleep hem naar Programma’s, zoals de eerste keer.",
     "unsupported": "Deze kopie van babidiboo kan zichzelf niet bijwerken. Nieuwe versies staan op de downloadpagina.",
     "failed": "Zoeken naar updates lukt nu niet. Probeer het later opnieuw.",
@@ -518,15 +516,5 @@
       "never": "Niet meer vragen",
       "neverTip": "Altijd de op één na beste kopie nemen. Je kunt deze vraag weer aanzetten in de Instellingen"
     }
-  },
-  "contentWindow": {
-    "kicker": "Nieuw in deze versie",
-    "title": "Sites voor wat je kijkt of luistert",
-    "text": "babidiboo kan nu sites toevoegen die gespecialiseerd zijn in één soort inhoud. Elke site wordt alleen gevraagd als je naar die soort inhoud zoekt, dus je andere zoekopdrachten blijven net zo snel. Alles is optioneel, en geen enkele heeft een account nodig.",
-    "later": "Je kunt dit altijd aanpassen in Instellingen, onder Sites.",
-    "notNow": "Niet nu",
-    "done": "Klaar",
-    "added": "Toegevoegd: {{names}}.",
-    "nothingAdded": "Niets toegevoegd. Je kunt ze altijd toevoegen in Instellingen, onder Sites."
   }
 }

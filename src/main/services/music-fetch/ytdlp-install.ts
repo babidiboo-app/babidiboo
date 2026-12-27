@@ -1,21 +1,25 @@
-// yt-dlp's own binary, kept in the app's data folder and updated from yt-dlp's GitHub releases
-// without an app release (SPEC "yt-dlp keeps itself up to date"). Downloaded on first use, checked
-// at most once a day, verified against the release's SHA2-256SUMS and run once before it replaces
-// the old one. A download is never swapped in while a yt-dlp process is running.
+// yt-dlp's own binary (SPEC "yt-dlp keeps itself up to date"). Every package ships the latest one at
+// build time, so the first song needs no download. A newer one is then fetched from yt-dlp's GitHub
+// releases into the app's data folder, without an app release: looked for at launch and every hour,
+// verified against the release's SHA2-256SUMS and run once before it counts. The newer of the two
+// copies is used. Each version is its own file, so a new one never waits for a running song and never
+// delays one: the next song simply starts with it.
 import { createHash } from 'node:crypto'
-import { chmod, mkdir, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { AppError } from '@shared/errors'
 import type { Db } from '../../db/database'
 import type { PoliteClient } from '../../http/polite'
 import type { RunProcess } from '../audio/process'
 
-const RELEASES_URL = 'https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest'
-export const CHECK_EVERY_MS = 24 * 60 * 60_000
-/** After a failed check (offline, GitHub busy) wait this long before asking again. */
-export const RETRY_AFTER_FAILURE_MS = 60 * 60_000
+// The website, not api.github.com: the API allows 60 questions an hour per address, shared by everyone behind it.
+const RELEASES_URL = 'https://github.com/yt-dlp/yt-dlp/releases'
+/** From the end of one check to the next. */
+export const CHECK_EVERY_MS = 60 * 60_000
+/** Never two checks closer than this, however often the app is started. Also the first wait after a failed check; it doubles up to CHECK_EVERY_MS. */
+export const MIN_GAP_MS = 10 * 60_000
 
-/** yt-dlp's self-updating standalone build for a platform (the unpacked zip builds cannot update). */
+/** yt-dlp's standalone build for a platform. */
 export function assetName(platform: NodeJS.Platform, arch: string): string {
   if (platform === 'linux' && arch === 'x64') return 'yt-dlp_linux'
   if (platform === 'linux' && arch === 'arm64') return 'yt-dlp_linux_aarch64'
@@ -30,7 +34,6 @@ export function assetName(platform: NodeJS.Platform, arch: string): string {
 export function isNewerVersion(latest: string, installed: string): boolean {
   const a = latest.split('.').map(Number)
   const b = installed.split('.').map(Number)
-  if (a.some(Number.isNaN) || b.some(Number.isNaN)) return latest !== installed
   for (let i = 0; i < Math.max(a.length, b.length); i++) {
     const diff = (a[i] ?? 0) - (b[i] ?? 0)
     if (diff !== 0) return diff > 0
@@ -38,152 +41,150 @@ export function isNewerVersion(latest: string, installed: string): boolean {
   return false
 }
 
-export interface InstallState {
-  /** null: no usable binary in the data folder. */
-  installedVersion: string | null
-  lastCheckedAt: number | null
-  lastAttemptAt: number | null
-}
-
-/** Whether to ask GitHub now. A missing binary is always checked for (it is needed); otherwise daily, and not right after a failure. */
-export function shouldCheck(state: InstallState, now: number): boolean {
-  if (state.installedVersion === null) return true
-  if (state.lastAttemptAt !== null && now - state.lastAttemptAt < RETRY_AFTER_FAILURE_MS) return false
-  return state.lastCheckedAt === null || now - state.lastCheckedAt >= CHECK_EVERY_MS
-}
-
-export function shouldInstall(state: InstallState, latest: string): boolean {
-  return state.installedVersion === null || isNewerVersion(latest, state.installedVersion)
-}
-
-interface GithubRelease {
-  tag_name: string
-  assets: { name: string; browser_download_url: string }[]
-}
-
 export interface YtDlpInstallOptions {
   db: Db
   http: PoliteClient
-  /** Writable folder for the binary (inside userData; the app's resources folder is read-only when installed). */
+  /** Writable folder for downloaded copies (inside userData; the app's resources folder is read-only when installed). */
   dir: string
+  /** The packages' helper programs: yt-dlp-<version>-<platform>-<arch>[.exe] (scripts/build-ytdlp.mjs). None in a development copy. */
+  bundledDir: string
   run: RunProcess
   platform: NodeJS.Platform
   arch: string
   now: () => number
+  /** Runs `fn` once after `ms`. */
+  later: (fn: () => void, ms: number) => void
 }
 
 export interface YtDlpInstall {
-  /** Path of the binary once it exists. */
-  readonly path: string
-  /** First use: downloads yt-dlp when missing. Otherwise a due check runs and updates. Safe to call at any time and from anywhere. */
-  ensure(): Promise<void>
-  /** Runs `fn` with the binary, holding it in place: an update waits until no run is active. */
-  lease<T>(fn: (binary: string) => Promise<T>): Promise<T>
+  /** The newest copy on this computer. Downloads one, and fails when it cannot, only when there is none at all. */
+  binary(): Promise<string>
+  /** Looks for a newer yt-dlp now and from then on. Call once, at launch. */
+  start(): void
+}
+
+interface Copy {
+  version: string
+  path: string
 }
 
 export function createYtDlpInstall(options: YtDlpInstallOptions): YtDlpInstall {
-  const { db, http, dir, run, platform, arch, now } = options
-  const path = join(dir, platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp')
-  const readKv = db.prepare("SELECT value FROM kv WHERE namespace = 'ytdlp' AND key = ?")
+  const { db, http, dir, bundledDir, run, platform, arch, now, later } = options
+  const exe = platform === 'win32' ? '.exe' : ''
+  const readKv = db.prepare("SELECT value FROM kv WHERE namespace = 'ytdlp' AND key = 'attemptAt'")
   const writeKv = db.prepare(
-    `INSERT INTO kv (namespace, key, value, updated_at) VALUES ('ytdlp', ?, ?, ?)
+    `INSERT INTO kv (namespace, key, value, updated_at) VALUES ('ytdlp', 'attemptAt', ?, ?)
      ON CONFLICT (namespace, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`
   )
-  const get = (key: string): string | null => (readKv.get(key) as { value: string } | undefined)?.value ?? null
-  const set = (key: string, value: string): void => void writeKv.run(key, value, new Date(now()).toISOString())
-  const getTime = (key: string): number | null => {
-    const value = get(key)
-    return value === null ? null : Number(value)
+
+  /** The copies in a folder named yt-dlp-<version><suffix>. */
+  async function copies(folder: string, suffix: string): Promise<Copy[]> {
+    const names = await readdir(folder).catch(() => [])
+    return names
+      .filter((name) => name.startsWith('yt-dlp-') && name.endsWith(suffix))
+      .map((name) => ({ version: name.slice('yt-dlp-'.length, name.length - suffix.length), path: join(folder, name) }))
+      .filter((copy) => /^\d+(\.\d+)+$/.test(copy.version))
   }
 
-  async function readState(): Promise<InstallState> {
-    const present = await stat(path).then(
-      (info) => info.isFile(),
-      () => false
-    )
-    return {
-      installedVersion: present ? get('version') : null,
-      lastCheckedAt: getTime('checkedAt'),
-      lastAttemptAt: getTime('attemptAt')
+  async function newest(): Promise<Copy | null> {
+    const all = [...(await copies(bundledDir, `-${platform}-${arch}${exe}`)), ...(await copies(dir, exe))]
+    return all.reduce<Copy | null>((best, copy) => (best && !isNewerVersion(copy.version, best.version) ? best : copy), null)
+  }
+
+  /** Removes what earlier runs downloaded and is no longer the newest. Only before the first check: later, a song may be using an older copy. */
+  let tidied: Promise<void> | null = null
+  async function tidy(): Promise<void> {
+    const keep = (await newest())?.path
+    for (const name of await readdir(dir).catch(() => [])) {
+      const path = join(dir, name)
+      if (path !== keep) await rm(path, { force: true }).catch(() => undefined)
     }
   }
 
-  // Runs: how many yt-dlp processes are using the binary; updating: a swap is wanted or underway.
-  let runs = 0
-  let updating: Promise<void> | null = null
-  let idle: (() => void) | null = null
+  // A build that does not run here is not downloaded again every hour: only its successor is, or a restart tries it again.
+  let unusable: string | null = null
 
-  async function install(release: GithubRelease): Promise<void> {
+  async function download(version: string): Promise<void> {
     const name = assetName(platform, arch)
-    const asset = release.assets.find((candidate) => candidate.name === name)
-    const sums = release.assets.find((candidate) => candidate.name === 'SHA2-256SUMS')
-    if (!asset || !sums) throw new AppError('NOT_FOUND', `yt-dlp ${release.tag_name} has no ${asset ? 'checksum list' : name}`)
-    const expected = (await http.text({ url: sums.browser_download_url }))
+    const from = `${RELEASES_URL}/download/${version}`
+    const expected = (await http.text({ url: `${from}/SHA2-256SUMS` }))
       .split('\n')
       .map((line) => /^([0-9a-f]{64})\s+\*?(\S+)$/i.exec(line.trim()))
       .find((match) => match?.[2] === name)?.[1]
-    if (!expected) throw new AppError('NOT_FOUND', `No checksum for ${name} in yt-dlp ${release.tag_name}`)
-    const response = await http.request({ url: asset.browser_download_url })
+    if (!expected) throw new AppError('NOT_FOUND', `No checksum for ${name} in yt-dlp ${version}`)
+    const response = await http.request({ url: `${from}/${name}` })
     if (response.status !== 200) throw new AppError('NETWORK', `yt-dlp download answered HTTP ${response.status}`)
     const actual = createHash('sha256').update(response.body).digest('hex')
     if (actual !== expected.toLowerCase()) throw new AppError('NETWORK', 'The yt-dlp download is damaged (checksum mismatch)')
 
     await mkdir(dir, { recursive: true })
-    const fresh = `${path}.new`
-    await writeFile(fresh, response.body)
+    const fresh = join(dir, `new${exe}`)
     try {
+      await writeFile(fresh, response.body)
       await chmod(fresh, 0o755)
       let printed = ''
       const code = await run({ command: fresh, args: ['--version'], onStdoutLine: (line) => (printed += line.trim()) })
-      if (code !== 0 || printed !== release.tag_name) throw new AppError('INTERNAL', `The new yt-dlp does not run (said "${printed}")`)
-      // Nothing may be running it while it is replaced (Windows refuses; elsewhere it is just tidy).
-      if (runs > 0) {
-        const gate = Promise.withResolvers<void>()
-        idle = gate.resolve
-        await gate.promise
+      if (code !== 0 || printed !== version) {
+        unusable = version
+        throw new AppError('INTERNAL', `The new yt-dlp does not run (said "${printed}")`)
       }
-      await rename(fresh, path)
+      await rename(fresh, join(dir, `yt-dlp-${version}${exe}`))
     } catch (error) {
       await rm(fresh, { force: true })
       throw error
     }
-    set('version', release.tag_name)
   }
 
   async function check(): Promise<void> {
-    const state = await readState()
-    if (!shouldCheck(state, now())) return
-    set('attemptAt', String(now()))
+    await (tidied ??= tidy())
+    writeKv.run(String(now()), new Date(now()).toISOString())
+    // Answers with a redirect to the latest stable release's page, whose address ends in its version.
+    const { status, headers } = await http.request({ url: `${RELEASES_URL}/latest`, redirect: 'manual' })
+    const latest = /\/releases\/tag\/(\d+(?:\.\d+)+)$/.exec(headers['location'] ?? '')?.[1]
+    if (!latest) throw new AppError('NETWORK', `GitHub did not say which yt-dlp is the latest (HTTP ${status})`)
+    const have = await newest()
+    if (have && (latest === unusable || !isNewerVersion(latest, have.version))) return
+    await download(latest)
+  }
+
+  let checking: Promise<void> | null = null
+  /** One check at a time: a song that needs yt-dlp during a check waits for that one. */
+  function refresh(): Promise<void> {
+    checking ??= check().finally(() => {
+      checking = null
+    })
+    return checking
+  }
+
+  let failures = 0
+  async function tick(): Promise<void> {
     try {
-      const release = await http.json<GithubRelease>({
-        url: RELEASES_URL,
-        headers: { accept: 'application/vnd.github+json' }
-      })
-      if (shouldInstall(state, release.tag_name)) await install(release)
-      set('checkedAt', String(now()))
+      await refresh()
+      failures = 0
     } catch (error) {
-      // An old yt-dlp that still runs beats no music: only a missing binary is an error.
-      if (state.installedVersion === null) throw error
+      failures++
+      console.error('[music-fetch] could not look for a newer yt-dlp', error)
     }
+    later(() => void tick(), failures ? Math.min(MIN_GAP_MS * 2 ** (failures - 1), CHECK_EVERY_MS) : CHECK_EVERY_MS)
   }
 
   return {
-    path,
-    ensure() {
-      updating ??= check().finally(() => {
-        updating = null
-      })
-      return updating
+    async binary() {
+      const have = await newest()
+      if (have) return have.path
+      await refresh()
+      const got = await newest()
+      if (!got) throw new AppError('INTERNAL', 'yt-dlp disappeared right after its download')
+      return got.path
     },
-    async lease(fn) {
-      while (updating) await updating.catch(() => undefined)
-      runs++
-      try {
-        return await fn(path)
-      } finally {
-        runs--
-        if (runs === 0) idle?.()
-      }
+    start() {
+      void (async () => {
+        const last = (readKv.get() as { value: string } | undefined)?.value
+        const since = now() - Number(last ?? 0)
+        // A clock set back makes `since` negative: that is no reason to wait.
+        if (since >= 0 && since < MIN_GAP_MS && (await newest())) later(() => void tick(), MIN_GAP_MS - since)
+        else await tick()
+      })()
     }
   }
 }

@@ -74,6 +74,9 @@ linux:
     # TMDB's film and show titles a mistyped search is read against, beside bin/ (tmdb/service.ts).
     - from: resources/tmdb-titles.json
       to: tmdb-titles.json
+    # The cover each popular book is shown with, beside bin/ (books/covers.ts).
+    - from: resources/book-covers.json
+      to: book-covers.json
     # deb, rpm and pacman install updates through pkexec and this helper (resources/linux/install-update.sh):
     # /opt/babidiboo/resources/install-update.sh, the path the polkit action below names.
     - from: resources/linux/install-update.sh
@@ -131,6 +134,9 @@ mac:
     # TMDB's film and show titles a mistyped search is read against, beside bin/ (tmdb/service.ts).
     - from: resources/tmdb-titles.json
       to: tmdb-titles.json
+    # The cover each popular book is shown with, beside bin/ (books/covers.ts).
+    - from: resources/book-covers.json
+      to: book-covers.json
 
 # One-click installer, per user: updates install silently without an admin prompt.
 win:
@@ -151,6 +157,9 @@ win:
     # TMDB's film and show titles a mistyped search is read against, beside bin/ (tmdb/service.ts).
     - from: resources/tmdb-titles.json
       to: tmdb-titles.json
+    # The cover each popular book is shown with, beside bin/ (books/covers.ts).
+    - from: resources/book-covers.json
+      to: book-covers.json
 
 nsis:
   oneClick: true

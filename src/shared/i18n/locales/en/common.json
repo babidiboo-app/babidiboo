@@ -75,6 +75,7 @@
   },
   "grab": {
     "queued": "Added “{{title}}”, best copy.",
+    "queuedChosen": "Added “{{title}}”.",
     "alreadyQueued": "“{{title}}” is already on its way.",
     "again": "You already downloaded this — get it again?",
     "againYes": "Yes, get it again",
@@ -101,28 +102,34 @@
       "title": "In which language?",
       "text": "I only look for copies in the language you choose."
     },
+    "book": {
+      "step": "Step {{step}} of {{total}}",
+      "by": "{{title}}, by {{authors}}",
+      "kindTitle": "Ebook or audiobook?",
+      "ebook": "Ebook",
+      "ebookSub": "To read on a screen",
+      "audiobook": "Audiobook",
+      "audiobookSub": "Read aloud to you",
+      "back": "Back",
+      "best": "Download the best copy"
+    },
     "reading": {
-      "choice": "Read or listen",
-      "read": "Read",
-      "listen": "Listen",
-      "title": "Read aloud by",
-      "bestSub": "The best copy, whoever reads it",
+      "title": "Which reading?",
+      "text": "These are the {{language}} audiobooks I found. Press a button to download that one.",
       "looking": "Looking for audiobooks…",
-      "none": "No audiobook found in this language.",
+      "none": "I found no {{language}} audiobook to choose from. I can still search once more and take the best copy, if there is one.",
+      "by": "Read by {{name}}",
       "notStated": "Reader not stated",
       "abridged": "Shortened",
       "dramatised": "Acted out"
     },
     "edition": {
-      "title": "Edition",
-      "best": "Best available",
-      "bestSub": "The best copy, whichever edition it is",
+      "title": "Which edition?",
+      "text": "These are the {{language}} ebooks I found. Press a button to download that edition.",
+      "textAny": "These are the {{language}} editions I found. Press a button to download one.",
       "looking": "Looking for editions…",
-      "none": "No separate editions found in this language.",
-      "notStated": "Edition not stated",
-      "copies_one": "{{count}} copy",
-      "copies_other": "{{count}} copies",
-      "download": "Download"
+      "none": "I found no {{language}} edition to choose from. I can still search everywhere and take the best copy, if there is one.",
+      "notStated": "Edition not stated"
     },
     "languages": {
       "title": "Which languages for {{title}}?",
@@ -270,6 +277,7 @@
     "install": "Install now",
     "installing": "Installing…",
     "installFailed": "The update was not installed. Try again, or download the new version from the download page and install it like the first time.",
+    "waitsForDownloads": "Something is still downloading, and a restart would interrupt it. The update is offered again when that is done. To install it sooner, pause your downloads first.",
     "manualText": "babidiboo {{version}} is out. You have version {{current}}. babidiboo can only update itself from your Applications folder, so download the new version and drag it into Applications, like the first time.",
     "downloadPage": "Open the download page",
     "guideCode": "The page opens in your browser and asks for your download code."

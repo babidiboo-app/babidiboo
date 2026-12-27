@@ -7,13 +7,13 @@ import { Group } from './Group'
 import { SwitchRow } from './SwitchRow'
 import type { SectionProps } from './types'
 
-/** The spoken-language table; also the setup wizard's Spoken languages page (bare). */
-export function SpokenSection({ settings, onPatch, bare }: SectionProps) {
+/** The spoken-language table. */
+export function SpokenSection({ settings, onPatch }: SectionProps) {
   const { t } = useTranslation('settings')
   const { audio, playsFirst } = settings.languages
   return (
-    <Group title={t('languages.spoken.title')} bare={bare}>
-      {bare ? null : <p className="help">{t('languages.spoken.help')}</p>}
+    <Group title={t('languages.spoken.title')}>
+      <p className="help">{t('languages.spoken.help')}</p>
       <SpokenTable audio={audio} playsFirst={playsFirst} onChange={(change) => onPatch({ languages: change })} />
       <SpokenLegend />
     </Group>

@@ -16,8 +16,20 @@ function spokenList(codes: readonly string[], t: TFunction, language: string): s
   return new Intl.ListFormat(language, { type: 'conjunction' }).format(orderLanguages(codes).map((c) => (c === 'original' ? t('settings:languages.original') : endonym(c))))
 }
 
+interface ModalProps {
+  id: string
+  title: string
+  size?: 'narrow' | 'wide'
+  /** One question of several in the same window: said above the title. */
+  step?: string
+  /** `[data-first]` takes the focus again when this changes, unless the person is already on a button. */
+  focusKey?: string
+  onCancel(): void
+  children: ReactNode
+}
+
 /** The window frame every question here shares: `#app` inert, `[data-first]` focused, Escape = `onCancel`, focus given back. */
-export function Modal({ id, title, narrow, onCancel, children }: { id: string; title: string; narrow?: boolean; onCancel(): void; children: ReactNode }) {
+export function Modal({ id, title, size, step, focusKey, onCancel, children }: ModalProps) {
   const root = useRef<HTMLDivElement>(null)
   const cancel = useRef(onCancel)
   cancel.current = onCancel
@@ -26,7 +38,6 @@ export function Modal({ id, title, narrow, onCancel, children }: { id: string; t
     const app = document.getElementById('app')
     app?.setAttribute('inert', '')
     const opener = document.activeElement as HTMLElement | null
-    root.current?.querySelector<HTMLElement>('[data-first]')?.focus()
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       e.preventDefault()
@@ -39,10 +50,17 @@ export function Modal({ id, title, narrow, onCancel, children }: { id: string; t
       if (opener?.isConnected) opener.focus()
     }
   }, [])
+  // After the effect above, which must see what had the focus before.
+  useEffect(() => {
+    const dialog = root.current!
+    if (document.activeElement !== dialog && dialog.contains(document.activeElement)) return
+    ;(dialog.querySelector<HTMLElement>('[data-first]') ?? dialog).focus()
+  }, [focusKey])
 
   return createPortal(
     <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && onCancel()}>
-      <div ref={root} className={narrow ? 'win modal narrow' : 'win modal'} role="dialog" aria-modal="true" aria-labelledby={id}>
+      <div ref={root} className={size ? `win modal ${size}` : 'win modal'} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={id}>
+        {step ? <p className="steps3">{step}</p> : null}
         <h2 id={id} className="title">
           {title}
         </h2>
@@ -149,7 +167,7 @@ export function UnlikelyModal({ warning, onBack, onAnyway, onSuggestion }: Unlik
   const list = (codes: readonly string[]) => spokenList(codes, t, i18n.language)
   const relax = list(warning.languages)
   return (
-    <Modal id="unlikely-title" title={t('grab.unlikely.title')} narrow onCancel={onBack}>
+    <Modal id="unlikely-title" title={t('grab.unlikely.title')} size="narrow" onCancel={onBack}>
       <p>{warning.reason === 'many' ? t('grab.unlikely.many', { languages: list([...warning.keep, ...warning.languages]) }) : t('grab.unlikely.rare', { languages: relax })}</p>
       <div className="note tip lq-tip">
         <p>{warning.keep.length > 0 ? t('grab.unlikely.suggestion', { keep: list(warning.keep), relax }) : t('grab.unlikely.suggestionAlone', { relax })}</p>
@@ -250,7 +268,7 @@ export function SubtitlesModal({ title, copy, missing, onOthers, onWithout, onCa
   const { t, i18n } = useTranslation()
   const languages = spokenList(missing, t, i18n.language)
   return (
-    <Modal id="subtitles-title" title={t('grab.subtitles.title', { languages })} narrow onCancel={onCancel}>
+    <Modal id="subtitles-title" title={t('grab.subtitles.title', { languages })} size="narrow" onCancel={onCancel}>
       <p>{t('grab.subtitles.text', { title, quality: copy.qualityLabel, languages })}</p>
       <div className="btns end">
         <button type="button" className="btn" onClick={onOthers}>

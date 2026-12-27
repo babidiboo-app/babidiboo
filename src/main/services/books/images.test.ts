@@ -3,9 +3,47 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPoliteClient, type HttpRequest } from '../../http/polite'
-import { createBookPictures } from './images'
+import { aniListCover, bookImageUrl, createBookPictures, zlibraryCover } from './images'
 
 const JPEG = Uint8Array.from([0xff, 0xd8, 0xff, 1])
+
+describe('the cover of an AniList manga', () => {
+  const site = 'https://s4.anilist.co/file/anilistcdn/media/manga/cover'
+
+  it.each([
+    ['babi-img://books/al/bx30013-a_B.jpg', `${site}/large/bx30013-a_B.jpg`],
+    ['babi-img://books/al/medium/20894.jpg', `${site}/medium/20894.jpg`]
+  ])('%s leads back to the same address', (shown, address) => {
+    expect(aniListCover(address)).toBe(shown)
+    expect(bookImageUrl(shown.replace('babi-img://books/', ''))).toBe(address)
+  })
+
+  it.each([`${site}/large/default.jpg`, `${site}/medium/default.jpg`, `${site}/small/20894.jpg`, `${site}/medium/../20894.jpg`])('%s is no cover', (address) => {
+    expect(aniListCover(address)).toBeNull()
+  })
+})
+
+describe('the cover of a Z-Library copy', () => {
+  it('goes through babi-img and back to the same address', () => {
+    const address = 'https://s3proxy-alp2-covers.cdn-zlib.sk/covers300/collections/userbooks/0a1b.jpg'
+    const shown = zlibraryCover(address)!
+    expect(shown).toMatch(/^babi-img:\/\/books\/zl\//)
+    expect(bookImageUrl(shown.replace('babi-img://books/', ''))).toBe(address)
+  })
+
+  it.each([
+    'https://z-library.sk/img/cover-not-exists.png',
+    'https://evil.example/covers300/a.jpg',
+    'https://evil.example/x.cdn-zlib.sk/covers300/a.jpg',
+    'https://cdn-zlib.sk.evil.example/covers300/a.jpg',
+    'https://a.cdn-zlib.sk/covers300/../../a.jpg',
+    'https://a.cdn-zlib.sk/covers300/a.jpg?to=b',
+    ''
+  ])('%s is no cover', (address) => {
+    expect(zlibraryCover(address)).toBeNull()
+    expect(bookImageUrl(address.replace(/^https:\/\//, 'zl/'))).toBeNull()
+  })
+})
 
 describe('createBookPictures', () => {
   let userData: string

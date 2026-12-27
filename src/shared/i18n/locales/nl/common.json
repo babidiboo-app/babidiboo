@@ -75,6 +75,7 @@
   },
   "grab": {
     "queued": "“{{title}}” toegevoegd, in de beste versie.",
+    "queuedChosen": "“{{title}}” toegevoegd.",
     "alreadyQueued": "“{{title}}” is al onderweg.",
     "again": "Je hebt dit al gedownload. Wil je het nog een keer downloaden?",
     "againYes": "Ja, nog een keer",
@@ -101,28 +102,34 @@
       "title": "In welke taal?",
       "text": "Ik zoek alleen kopieën in de taal die je kiest."
     },
+    "book": {
+      "step": "Stap {{step}} van {{total}}",
+      "by": "{{title}}, van {{authors}}",
+      "kindTitle": "E-book of luisterboek?",
+      "ebook": "E-book",
+      "ebookSub": "Om op een scherm te lezen",
+      "audiobook": "Luisterboek",
+      "audiobookSub": "Wordt je voorgelezen",
+      "back": "Terug",
+      "best": "De beste kopie downloaden"
+    },
     "reading": {
-      "choice": "Lezen of luisteren",
-      "read": "Lezen",
-      "listen": "Luisteren",
-      "title": "Voorgelezen door",
-      "bestSub": "De beste kopie, wie er ook voorleest",
+      "title": "Welke voorlezer?",
+      "text": "Deze luisterboeken heb ik gevonden in het {{language}}. Druk op een knop om dat luisterboek te downloaden.",
       "looking": "Luisterboeken zoeken…",
-      "none": "Geen luisterboek gevonden in deze taal.",
+      "none": "Ik heb geen luisterboek in het {{language}} gevonden om uit te kiezen. Ik kan nog een keer zoeken en de beste kopie nemen, als die er is.",
+      "by": "Voorgelezen door {{name}}",
       "notStated": "Voorlezer niet vermeld",
       "abridged": "Ingekort",
       "dramatised": "Als hoorspel"
     },
     "edition": {
-      "title": "Editie",
-      "best": "Beste beschikbaar",
-      "bestSub": "De beste kopie, welke editie het ook is",
+      "title": "Welke editie?",
+      "text": "Deze e-books heb ik gevonden in het {{language}}. Druk op een knop om die editie te downloaden.",
+      "textAny": "Deze edities heb ik gevonden in het {{language}}. Druk op een knop om er een te downloaden.",
       "looking": "Edities zoeken…",
-      "none": "Geen aparte edities gevonden in deze taal.",
-      "notStated": "Editie niet vermeld",
-      "copies_one": "{{count}} kopie",
-      "copies_other": "{{count}} kopieën",
-      "download": "Downloaden"
+      "none": "Ik heb geen editie in het {{language}} gevonden om uit te kiezen. Ik kan nog overal zoeken en de beste kopie nemen, als die er is.",
+      "notStated": "Editie niet vermeld"
     },
     "languages": {
       "title": "Welke talen voor {{title}}?",
@@ -270,6 +277,7 @@
     "install": "Nu installeren",
     "installing": "Bezig met installeren…",
     "installFailed": "De update is niet geïnstalleerd. Probeer het opnieuw, of download de nieuwe versie op de downloadpagina en installeer hem zoals de eerste keer.",
+    "waitsForDownloads": "Er wordt nog iets gedownload, en opnieuw starten zou dat onderbreken. De update wordt opnieuw aangeboden zodra dat klaar is. Wil je hem eerder installeren, pauzeer dan eerst je downloads.",
     "manualText": "babidiboo {{version}} is uit. Je hebt versie {{current}}. babidiboo kan zichzelf alleen bijwerken vanuit je map Programma’s: download de nieuwe versie en sleep hem naar Programma’s, zoals de eerste keer.",
     "downloadPage": "Downloadpagina openen",
     "guideCode": "De pagina opent in je browser en vraagt om je downloadcode."

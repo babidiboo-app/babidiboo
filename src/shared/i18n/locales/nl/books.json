@@ -15,6 +15,11 @@
     "comic": "Strip",
     "manga": "Manga"
   },
+  "place": {
+    "whole": "Het hele verhaal, deel {{from}} tot en met {{to}}",
+    "one": "Deel {{from}} van {{name}}",
+    "some": "Deel {{from}} tot en met {{to}} van {{name}}"
+  },
   "authors_one": "Schrijver",
   "authors_other": "Schrijvers",
   "year": "Eerste uitgave",
@@ -30,7 +35,9 @@
     "title": "Edities",
     "audiobooks": "Luisterboeken",
     "noLanguage": "Taal niet vermeld",
-    "noFacts": "Meer is er niet over bekend",
+    "noPublisher": "Uitgever niet vermeld",
+    "pages_one": "{{count}} pagina",
+    "pages_other": "{{count}} pagina’s",
     "more_one": "En nog {{count}} editie.",
     "more_other": "En nog {{count}} edities."
   }

@@ -4,6 +4,8 @@ import { fold } from '@shared/fuzzy'
 
 /** One printing as Open Library has it. */
 export interface CatalogEdition extends BookEdition {
+  /** 26747161 of 'OL26747161M'. */
+  id: number | null
   /** Every code it carries, one spelling per book number: see `bookNumber`. */
   numbers: string[]
 }
@@ -19,21 +21,32 @@ export function bookNumber(code: string): string | null {
   return /^\d{9}[\dX]$/.test(plain) ? plain.slice(0, 9) : null
 }
 
-/** The entry that says the most, completed by the other one. */
+const COMPANY = /\b(?:publish(?:ers?|ing)|limited|ltd|inc|llc|co|company|corp|group|uk|usa)\b/g
+
+/** One spelling for a publisher: "HarperCollins UK" and "HarperCollins Publishers Ltd" are HarperCollins. */
+export function publisherKey(publisher: string | null): string {
+  const name = fold(publisher ?? '')
+  return name.replace(COMPANY, ' ').replace(/ +/g, ' ').trim() || name
+}
+
+/** The first entry, completed by the other one. */
 function joined(a: CatalogEdition, b: CatalogEdition): CatalogEdition {
   return {
+    id: a.id,
     title: a.title,
     publisher: a.publisher ?? b.publisher,
     year: a.year ?? b.year,
     language: a.language ?? b.language,
     format: a.format ?? b.format,
     isbn: a.isbn ?? b.isbn,
+    pages: a.pages ?? b.pages,
+    coverUrl: a.coverUrl ?? b.coverUrl,
     numbers: [...new Set([...a.numbers, ...b.numbers])]
   }
 }
 
-/** Each printing once, the newest first; an entry without a year comes last. */
-export function listEditions(entries: readonly CatalogEdition[]): BookEdition[] {
+/** Each printing once, at the place of the first entry that is it. */
+export function mergeEditions(entries: readonly CatalogEdition[]): CatalogEdition[] {
   const listed: (CatalogEdition | null)[] = []
   const byKey = new Map<string, number>()
   for (const entry of entries) {
@@ -43,15 +56,30 @@ export function listEditions(entries: readonly CatalogEdition[]): BookEdition[] 
     for (const same of new Set(keys.flatMap((key) => byKey.get(key) ?? []))) {
       const other = listed[same]
       if (!other) continue
-      merged = joined(other, merged)
+      merged = same < at ? joined(other, merged) : joined(merged, other)
       listed[same] = null
-      at = same
+      at = Math.min(at, same)
     }
     listed[at] = merged
     for (const key of [...keys, ...merged.numbers]) byKey.set(key, at)
   }
-  return listed
-    .filter((edition) => edition !== null)
-    .sort((a, b) => (b.year ?? 0) - (a.year ?? 0))
-    .map(({ numbers: _numbers, ...edition }) => edition)
+  return listed.filter((edition) => edition !== null)
+}
+
+/**
+ * Each printing once: those of `mostRead` in its order, then those with a cover, the newest first. One without a
+ * cover that reads like another on screen is left out.
+ */
+export function listEditions(entries: readonly CatalogEdition[], mostRead: readonly number[]): BookEdition[] {
+  const places = new Map(mostRead.map((id, place) => [id, place]))
+  const place = ({ id }: CatalogEdition): number => (id === null ? undefined : places.get(id)) ?? mostRead.length
+  const ordered = [...entries].sort((a, b) => place(a) - place(b) || Number(b.coverUrl !== null) - Number(a.coverUrl !== null) || (b.year ?? 0) - (a.year ?? 0))
+  const read = new Set<string>()
+  return mergeEditions(ordered).flatMap(({ id: _id, numbers: _numbers, ...edition }) => {
+    const { publisher, year, language, format, pages } = edition
+    const label = [publisherKey(publisher), year, language, fold(format ?? ''), pages].join('|')
+    if (edition.coverUrl === null && read.has(label)) return []
+    read.add(label)
+    return edition
+  })
 }

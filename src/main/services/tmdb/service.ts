@@ -80,6 +80,8 @@ export interface TmdbService {
    * of one is not taken for the other. One search, asked once per Auto or list; empty when TMDB cannot be reached.
    */
   namesakeYears(tmdbId: number): Promise<number[]>
+  /** Japanese, Korean and Chinese series of that name, in the app's language and in their own: what a manga is called there. */
+  asianSeries(query: string): Promise<{ name: string; original: string }[]>
 }
 
 export interface TmdbOptions {
@@ -592,6 +594,13 @@ export function createTmdbService(deps: ServiceDeps, options: TmdbOptions = {}):
     }
   }
 
+  async function asianSeries(query: string): Promise<{ name: string; original: string }[]> {
+    const page = await api<RawPage<{ name?: string; original_name?: string; original_language?: string }>>('/search/tv', { query, include_adult: 'false' }, TTL.search)
+    return (page.results ?? []).flatMap(({ name, original_name: original, original_language: spoken }) =>
+      name && original && ['ja', 'ko', 'zh'].includes(spoken ?? '') ? { name, original } : []
+    )
+  }
+
   return {
     searchMovies,
     movieDetails,
@@ -606,6 +615,7 @@ export function createTmdbService(deps: ServiceDeps, options: TmdbOptions = {}):
     showsLike,
     externalIds,
     originalPoster,
-    namesakeYears
+    namesakeYears,
+    asianSeries
   }
 }

@@ -1,11 +1,10 @@
 {
   "title": "Willkommen bei babidiboo",
-  "sub": "Ein paar Fragen, dann kann es losgehen. Für jeden Schritt gibt es schon eine gute Antwort: „Weiter“ reicht völlig.",
+  "sub": "Ein paar einfache Fragen, und es kann losgehen. Wo es ging, haben wir schon eine gute Antwort gewählt.",
   "back": "Zurück",
   "next": "Weiter",
   "done": "Fertig",
   "progress": "Schritt {{n}} von {{total}}",
-  "needKey": "Füg deinen Schlüssel ein und drück auf Prüfen, um weiterzumachen, oder wähl „Direkt per Torrent“.",
   "steps": {
     "language": {
       "title": "Sprache",
@@ -15,46 +14,71 @@
       "title": "Ordner",
       "sub": "Wo sollen deine Filme, Serien, Musik und Bücher gespeichert werden?"
     },
-    "method": {
-      "title": "So lädst du herunter",
-      "sub": "Torrents funktionieren sofort, ganz ohne Konto. Ein Debrid-Dienst ist eine bezahlte Alternative, die für dich herunterlädt, sodass du kein VPN brauchst."
+    "protection": {
+      "title": "Sicher herunterladen",
+      "sub": "Zwei Minuten hier können dir später Ärger ersparen. Wähl, was zu dir passt."
     },
-    "sites": {
-      "title": "Seiten",
-      "sub": "babidiboo sucht für dich auf mehreren Seiten. Nimm unsere oder wähl deine eigenen."
+    "debrid": {
+      "title": "Dein Konto verbinden",
+      "sub": "Folge diesen Schritten, füge am Ende den Schlüssel ein, und du musst nie wieder daran denken."
     },
-    "trackers": {
-      "title": "Seiten für das, was du schaust",
-      "sub": "Freiwillig. Ein paar zusätzliche Seiten für Filme in deiner Sprache oder für eine Art von Inhalt, die du oft schaust. Wenn nichts passt, drück einfach auf „Weiter“."
+    "languages": {
+      "title": "Deine Sprachen",
+      "sub": "Möchtest du Filme und Serien in einer dieser Sprachen? Die Originalfassung ist immer dabei."
     },
-    "video": {
-      "title": "Videoqualität",
-      "sub": "Auto, der Download mit einem Klick, wählt mit diesen Einstellungen die beste Version für dich aus."
+    "account": {
+      "title": "Filme und Serien auf {{language}}",
+      "sub": "Für Filme und Serien auf {{language}} brauchst du ein Konto bei {{sites}}. Du musst die Einzelheiten nicht verstehen: Folge den Schritten und füge ein, was verlangt wird."
     },
-    "resolution": {
-      "title": "Videoauflösung",
-      "sub": "Wie scharf Filme und Serien aussehen. Höher ist schärfer, braucht aber mehr Platz. 1080p ist ein guter Mittelweg."
-    },
-    "audio": {
-      "title": "Gesprochene Sprachen",
-      "sub": "In welchen Sprachen möchtest du deine Filme und Serien hören? Die meisten behalten die Originalsprache. Du kannst weitere hinzufügen und das jederzeit unter Einstellungen › Sprachen ändern."
-    },
-    "music": {
-      "title": "Musikqualität",
-      "sub": "Die Standardwerte passen für die meisten."
-    },
-    "extras": {
-      "title": "Extras",
-      "sub": "Optional. Du kannst das auch überspringen."
+    "quality": {
+      "title": "Qualität",
+      "sub": "Wir haben Einstellungen gewählt, die für die meisten passen. Drück einfach auf Weiter oder pass sie an."
     },
     "start": {
       "title": "Start",
       "sub": "Noch eine letzte Sache. Dann kann es losgehen."
     }
   },
-  "noSites": "Ohne Seiten findet die Suche nichts.",
-  "noSitesBack": "Seiten wählen",
-  "noSitesGo": "Ohne Seiten weiter",
-  "trackerPending": "Noch nicht hinzugefügt: {{names}}. Prüf zuerst deine Zugangsdaten.",
-  "trackerSkip": "Ohne weitermachen"
+  "protection": {
+    "recommended": "Empfohlen",
+    "debrid": {
+      "name": "Ein AllDebrid-Konto nutzen",
+      "about": "AllDebrid lädt für dich herunter, andere sehen deine Verbindung also nie. Du brauchst kein VPN. Auf der nächsten Seite zeigen wir dir, wie es geht."
+    },
+    "vpn": {
+      "name": "Ich habe schon ein VPN",
+      "about": "Ein VPN ist eine App, die deine Verbindung verbirgt. Schalte es ein, bevor du herunterlädst, und lass es an, bis alles fertig ist."
+    },
+    "none": {
+      "name": "Ohne beides weitermachen",
+      "about": "Das funktioniert, aber andere können deine Verbindung sehen, während du herunterlädst."
+    },
+    "noneWarning": "Je nach Land kannst du eine Abmahnung oder eine Geldstrafe bekommen. Du kannst jederzeit in den Einstellungen einen Schutz hinzufügen.",
+    "cost": "AllDebrid und VPNs sind kostenpflichtige Dienste anderer Firmen. Sie sind sehr günstig, ein paar Euro im Monat, und wir empfehlen dir dringend, einen davon zu haben."
+  },
+  "debrid": {
+    "realdebrid": "Ich habe schon ein Real-Debrid-Konto",
+    "alldebrid": "Stattdessen AllDebrid nutzen"
+  },
+  "languages": {
+    "none": "Nein, die Originalfassung reicht mir"
+  },
+  "account": {
+    "saved": "{{name}} ist verbunden. Du kannst weitermachen."
+  },
+  "quality": {
+    "video": "Filme und Serien in 1080p: scharf auf jedem Bildschirm",
+    "music": "Musik in guter Qualität, die überall läuft",
+    "size": "Keine sehr großen Dateien, damit deine Festplatte nicht vollläuft"
+  },
+  "skip": {
+    "debrid": {
+      "help": "Noch kein Konto? Du kannst ohne weitermachen und es später in den Einstellungen hinzufügen. Bis dahin sind deine Downloads nicht geschützt.",
+      "go": "Das mache ich später"
+    },
+    "account": {
+      "help": "Noch kein Konto? Du kannst ohne weitermachen und es später in den Einstellungen hinzufügen. Bis dahin findest du weniger in dieser Sprache.",
+      "go": "Das mache ich später"
+    }
+  }
 }
