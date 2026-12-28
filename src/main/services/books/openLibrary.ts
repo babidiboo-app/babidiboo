@@ -1,5 +1,5 @@
 // Open Library: the catalog of books and comics (openlibrary.org/dev/docs/api/search).
-import type { Language } from '@shared/types'
+import { BOOK_LANGUAGES, type Language, type TitlesIn } from '@shared/types'
 import { fold, typoCount } from '@shared/fuzzy'
 import { normalLanguage } from '@shared/tracks'
 import type { PoliteClient } from '../../http/polite'
@@ -194,16 +194,15 @@ export interface OpenLibrary {
 }
 
 export const EDITIONS_PAGE = 300
-const APP_LANGUAGES = ['en', 'fr', 'de', 'nl']
 
-/** The names a book was published under, the usual ones of each app language first. */
-export function usualTitles(editions: readonly CatalogEdition[]): string[] {
+/** The names a book was usually published under in each language, going by the language its editions state. */
+export function usualTitles(editions: readonly CatalogEdition[]): TitlesIn {
   const byLanguage = new Map<string, Map<string, { title: string; count: number }>>()
   for (const edition of editions) {
     // "Orgueil et préjugés (French Edition)"
     const title = edition.title.replace(/\s*[([][^)\]]*[)\]]\s*/g, ' ').trim()
-    if (!title) continue
-    const language = edition.language ?? ''
+    const { language } = edition
+    if (!title || language === null) continue
     let titles = byLanguage.get(language)
     if (!titles) byLanguage.set(language, (titles = new Map()))
     const key = fold(title)
@@ -211,12 +210,16 @@ export function usualTitles(editions: readonly CatalogEdition[]): string[] {
     if (seen) seen.count++
     else titles.set(key, { title, count: 1 })
   }
-  return APP_LANGUAGES.flatMap((language) =>
-    [...(byLanguage.get(language)?.values() ?? [])]
+  const usual: TitlesIn = {}
+  for (const language of BOOK_LANGUAGES) {
+    const titles = byLanguage.get(language)
+    if (!titles) continue
+    usual[language] = [...titles.values()]
       .sort((a, b) => b.count - a.count)
       .slice(0, 3)
       .map((t) => t.title)
-  )
+  }
+  return usual
 }
 
 export function createOpenLibrary(http: PoliteClient): OpenLibrary {

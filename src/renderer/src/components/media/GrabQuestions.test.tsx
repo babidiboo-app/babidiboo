@@ -92,6 +92,17 @@ describe('a question closes the moment it is answered, before the download is qu
     await expectClosedAndBusy(main, 1)
   })
 
+  it('music with a guessed format: says it is not confirmed, with no quality and nothing to remember', async () => {
+    const unsure = { ...copy, qualityLabel: '', codec: null, guessedCodec: null, guessedMusic: 'mp3_320' } satisfies ConfirmCopy
+    const { main } = await setup('movies', { status: 'needsConfirm', title: 'Papaoutai', unsure, confirmed: null, more: 0 }, (p) => p.format === 'best')
+    const dialog = await screen.findByRole('dialog', { name: 'Papaoutai: take this copy?' })
+    expect(within(dialog).getByText('Probably MP3 320, not confirmed.')).toBeTruthy()
+    expect(within(dialog).queryByText('Quality')).toBeNull()
+    expect(within(dialog).queryByRole('checkbox')).toBeNull()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Take this copy' }))
+    await expectClosedAndBusy(main, 1)
+  })
+
   // SPEC › Quality for Auto › When several versions exist (#218).
   const versions: GrabOutcome = {
     status: 'needsVersion',
@@ -214,8 +225,8 @@ describe('languages around Auto', () => {
     title: 'Dune: Part Two',
     musts: ['en', 'fr'],
     copies: [
-      { id: 'c1', copy, missing: ['fr'], more: 0 },
-      { id: 'c2', copy: { ...copy, languages: null, languageGuess: [{ lang: 'fr', chance: 0.8, reasons: ['site'] }], site: 'YggTorrent' }, missing: ['en'], more: 0 }
+      { id: 'c1', copy, missing: ['fr'], left: 0 },
+      { id: 'c2', copy: { ...copy, languages: null, languageGuess: [{ lang: 'fr', chance: 0.8, reasons: ['site'] }], site: 'YggTorrent' }, missing: ['en'], left: 0 }
     ]
   }
 
@@ -229,6 +240,52 @@ describe('languages around Auto', () => {
     within(dialog).getByText('probably Français · YggTorrent is a site in Français')
     fireEvent.click(within(dialog).getByRole('button', { name: /^English, in 1080p/ }))
     await expectClosedAndBusy(main, 1)
+  })
+
+  const closestPlan = {
+    copies: 5,
+    bytes: 7e9,
+    unsized: 0,
+    episodeBytes: { min: 1e9, max: 2.5e9 },
+    left: 2,
+    qualities: ['1080p'],
+    spoken: [
+      { languages: ['en'], copies: 3 },
+      { languages: null, copies: 2 }
+    ],
+    guess: null,
+    missing: [
+      { language: 'fr', copies: 5 },
+      { language: 'en', copies: 2 }
+    ]
+  }
+  const oneChoice = (choice: Extract<GrabOutcome, { status: 'needsClosest' }>['copies'][number]): GrabOutcome => ({ status: 'needsClosest', title: 'The Bear', musts: ['en', 'fr'], copies: [choice] })
+
+  /** The lines of the one choice in the closest window. */
+  async function choiceLines(choice: Parameters<typeof oneChoice>[0]): Promise<(string | null)[]> {
+    await setup('tv', oneChoice(choice), () => false, dune)
+    const dialog = await screen.findByRole('dialog', { name: 'Nothing has exactly what you asked for' })
+    return [...dialog.querySelectorAll('.sug .t > span')].map((line) => line.textContent)
+  }
+
+  it('nothing exact, several copies: the choice tells of them all', async () => {
+    expect(await choiceLines({ id: 'c1', plan: closestPlan })).toEqual([
+      '3 in English, 2 not stated · 1080p',
+      '5 copies · about 7 GB in all',
+      'From 1 GB to 2.5 GB an episode.',
+      'No English voices in 2 of them',
+      'No Français voices',
+      '2 episodes are in none of these copies.'
+    ])
+  })
+
+  it('nothing exact, several silent copies, one of unknown size: the likely language, and no full total', async () => {
+    const plan = { ...closestPlan, unsized: 1, episodeBytes: null, left: 0, spoken: [{ languages: null, copies: 5 }], guess: 'en', missing: [{ language: 'fr', copies: 5 }] }
+    expect(await choiceLines({ id: 'c1', plan })).toEqual(['Not stated, in 1080p', 'probably English', '5 copies · at least 7 GB in all', 'No Français voices'])
+  })
+
+  it('nothing exact, one copy with only some of the episodes: says how many are not in it', async () => {
+    expect(await choiceLines({ id: 'c1', copy, missing: ['fr'], left: 1 })).toEqual(['English, in 1080p', '1.6 GB · YTS', 'No Français voices', '1 episode is not in this copy.'])
   })
 
   it('nothing exact: Change languages opens the languages window', async () => {
@@ -252,5 +309,73 @@ describe('languages around Auto', () => {
     fireEvent.click(within(await screen.findByRole('dialog', { name: 'Which languages for The Bear?' })).getByRole('button', { name: 'Search' }))
     fireEvent.click(within(await screen.findByRole('dialog', { name: 'This copy has no Français subtitles' })).getByRole('button', { name: 'See other copies' }))
     await waitFor(() => expect(main.payloads('releases.list')).toEqual([{ target, languages: bear.previous!.languages }]))
+  })
+})
+
+describe('only copies outside the resolution and size limits', () => {
+  const outside: GrabOutcome = {
+    status: 'needsNearMiss',
+    title: 'The Bear',
+    id: 'o1',
+    copy: { ...copy, qualityLabel: 'Unknown', sizeBytes: 123.29e9 },
+    outside: { resolution: 'unstated', wanted: '1080p', tooBig: false, episodeBytes: 467e6, formatUnstated: false },
+    left: 3,
+    waiting: ['EZTV']
+  }
+
+  it('says what the copy is and which limit it misses; Download takes it', async () => {
+    const { main, target } = await setup('tv', outside, (p) => p.take === 'o1')
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog.textContent).toContain('It does not say how sharp its picture is; your settings ask for 1080p. About 467 MB an episode. 3 episodes are not in this copy.')
+    expect(dialog.textContent).toContain('EZTV is still waiting for the human check')
+    expect(dialog.textContent).not.toContain('Unknown')
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Download/ }))
+    await expectClosedAndBusy(main, 1)
+    expect(main.payloads('grab.auto')[1]).toEqual({ target, take: 'o1' })
+  })
+
+  const plan = {
+    copies: 16,
+    bytes: 24.2e9,
+    unsized: 0,
+    wanted: '1080p' as const,
+    pictures: [
+      { resolution: '1080p', copies: 1 },
+      { resolution: '720p', copies: 12 },
+      { resolution: null, copies: 3 }
+    ],
+    episodeBytes: { min: 467e6, max: 10.8e9 },
+    tooBig: 1,
+    formatUnstated: 3,
+    left: 2
+  }
+  const several = (over: Partial<Omit<typeof plan, 'episodeBytes'>> & { episodeBytes?: null }): GrabOutcome => ({ status: 'needsNearMiss', title: 'The Bear', id: 'o1', plan: { ...plan, ...over }, waiting: [] })
+
+  it('several copies: the question and Download tell of them all', async () => {
+    await setup('tv', several({}), () => false)
+    const dialog = await screen.findByRole('dialog', { name: 'Download these 16 copies of “The Bear”?' })
+    expect(dialog.textContent).toContain(
+      'Picture quality: 1 in 1080p, 12 in 720p, 3 not stated; your settings ask for 1080p. From 467 MB to 10.8 GB an episode. 1 of them takes more space than usual. ' +
+        '3 of them do not say which video format they use, so they may not play on every device. 2 episodes are in none of these copies.'
+    )
+    within(dialog).getByText('16 copies · about 24.2 GB in all')
+  })
+
+  it.each([
+    ['one', 1, '16 copies · at least 24.2 GB in all'],
+    ['all', 16, '16 copies · size not stated']
+  ])('several copies, %s of unknown size: Download does not claim a full total', async (_which, unsized, sub) => {
+    await setup('tv', several({ unsized, episodeBytes: null }), () => false)
+    const dialog = await screen.findByRole('dialog')
+    within(dialog).getByText(sub)
+    expect(dialog.textContent).not.toContain('an episode')
+  })
+
+  it('Not now ends the request like no match, and nothing is asked or searched again', async () => {
+    const { main } = await setup('tv', outside, () => false)
+    fireEvent.click(await screen.findByRole('button', { name: 'Not now' }))
+    await screen.findByText('No good match, try Interactive')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(main.payloads('grab.auto')).toHaveLength(1)
   })
 })

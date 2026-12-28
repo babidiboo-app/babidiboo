@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { AppError } from '@shared/errors'
-import type { ImportItem, ImportMatch, LinkContents, ListCheck, MusicRecommended, MusicSearch } from '@shared/types'
+import type { ConfirmCopy, ImportItem, ImportMatch, LinkContents, ListCheck, MusicRecommended, MusicSearch } from '@shared/types'
 import { defaultSettings } from '@shared/types'
 import { listLine, musicList } from '../../test/lists'
 import { forgetLastSearch } from './MusicScreen'
@@ -222,6 +222,47 @@ describe('Auto and Interactive on a result', () => {
     await screen.findByText('Added “Numb”, best copy.')
     expect(babi.to('grab.auto').at(-1)).toEqual({ target: { kind: 'song', recordingId: ID.song, albumId: ID.album }, vpnAccepted: true })
     expect(babi.to('settings.update')).toEqual([{ patch: { torrent: { vpnWarning: false } } }])
+  })
+
+  // SPEC › Music — Auto setup › Working out the format.
+  it('asks about a copy whose format is only worked out: Cancel adds nothing, a yes carries every answer to the next question', async () => {
+    const unsure = { site: 'Knaben', qualityLabel: '', sizeBytes: 10e6, trust: 'popular', trustPips: 2, codec: null, guessedCodec: null, guessedMusic: 'mp3_320', languages: [], languageGuess: null } satisfies ConfirmCopy
+    const { babi } = mountMusic({
+      'music.search': () => found,
+      'grab.auto': (req) =>
+        !req.choice
+          ? { status: 'needsChoice', title: 'Numb', prompt: { kind: 'again' } }
+          : !req.format
+            ? { status: 'needsConfirm', title: 'Numb', unsure, confirmed: null, more: 0 }
+            : !req.vpnAccepted
+              ? { status: 'needsVpnConfirm', title: 'Numb' }
+              : { status: 'queued', title: 'Numb', downloadIds: [1] }
+    })
+    typeAndSearch('numb')
+    const section = (await screen.findByRole('heading', { name: 'Songs' })).closest('section')!
+    const press = () => fireEvent.click(within(section).getAllByRole('button', { name: 'Auto' })[0]!)
+
+    press()
+    fireEvent.click(await screen.findByRole('button', { name: 'Yes, get it again' }))
+    let dialog = await screen.findByRole('dialog', { name: 'Numb: take this copy?' })
+    expect(within(dialog).getByText('Probably MP3 320, not confirmed.')).toBeTruthy()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    await screen.findByText('Okay, nothing added.')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(babi.to('grab.auto')).toHaveLength(2)
+
+    press()
+    fireEvent.click(await screen.findByRole('button', { name: 'Yes, get it again' }))
+    dialog = await screen.findByRole('dialog', { name: 'Numb: take this copy?' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Take this copy' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Continue anyway' }))
+    await screen.findByText('Added “Numb”, best copy.')
+    expect(babi.to('grab.auto').at(-1)).toEqual({
+      target: { kind: 'song', recordingId: ID.song, albumId: ID.album },
+      choice: 'again',
+      format: 'best',
+      vpnAccepted: true
+    })
   })
 
   it('tells the user when there is no good match', async () => {

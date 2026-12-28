@@ -276,7 +276,8 @@ export function makeHarness(options: { real?: boolean } = {}): Harness {
       score: (release.seeders ?? 0) / 100,
       askFirst: h.askFirst.has(release.title),
       ok: (release.seeders ?? 0) >= 5 && !h.missingMust.has(release.title),
-      missing: (release.seeders ?? 0) >= 5 ? (h.missingMust.get(release.title) ?? []) : []
+      missing: (release.seeders ?? 0) >= 5 ? (h.missingMust.get(release.title) ?? []) : [],
+      episodeBytes: null
     }))
     // The best copy Auto may take (a guessed one included), and the best it may take without asking.
     const best = rows.find((r) => r.ok) ?? null

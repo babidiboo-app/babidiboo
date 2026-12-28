@@ -687,7 +687,7 @@ export function createIndexersService(deps: ServiceDeps, cloudflare: CloudflareS
         if (unsupported) throw new AppError('NOT_IMPLEMENTED', `${entry.name}: ${unsupported}`)
         if (entry.privacy !== 'public') await checkLogin(def, kept)
       }
-      return transaction(db, () => {
+      const account = transaction(db, () => {
         db.prepare(
           `INSERT INTO indexer_accounts (definition_id, name, private, enabled, secret_name, added_at) VALUES (?, ?, ?, ?, ?, ?)
            ON CONFLICT (definition_id) DO UPDATE SET name = excluded.name, private = excluded.private, enabled = excluded.enabled`
@@ -695,6 +695,8 @@ export function createIndexersService(deps: ServiceDeps, cloudflare: CloudflareS
         settings.setSiteSecret(definitionId, JSON.stringify(kept))
         return toAccount(db.prepare('SELECT id, definition_id, name, private, enabled FROM indexer_accounts WHERE definition_id = ?').get(definitionId) as unknown as AccountRow)
       })
+      deps.events.emit('indexers.accountSaved', account)
+      return account
     },
 
     removeAccount(id) {

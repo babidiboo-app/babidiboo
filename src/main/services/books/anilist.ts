@@ -11,6 +11,9 @@ export interface Manga {
   titles: string[]
   /** The name in its own script, as Open Library lists it. */
   nativeTitle: string | null
+  englishTitle: string | null
+  /** The Japanese name in Latin letters. */
+  romajiTitle: string | null
   authors: string[]
   nativeAuthors: string[]
   authorKeys: Set<string>
@@ -82,6 +85,8 @@ function mangaOf(raw: RawManga): Manga | null {
     title,
     titles: [...new Set([...main, ...synonyms].filter((t): t is string => Boolean(t)))],
     nativeTitle: raw.title?.native ?? null,
+    englishTitle: raw.title?.english ?? null,
+    romajiTitle: raw.title?.romaji ?? null,
     authors,
     nativeAuthors,
     authorKeys: new Set([...authors, ...nativeAuthors].map(personKey)),

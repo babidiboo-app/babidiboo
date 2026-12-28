@@ -46,7 +46,8 @@
   "smallerFile": "même qualité vidéo, moins de place",
   "guessTip": {
     "high": "Notre estimation d’après la taille : le nom ne le dit pas, mais une copie de cette taille est le plus souvent du {{codec}}.",
-    "medium": "Difficile à dire : le nom ne l’indique pas, et cette taille pourrait être du {{codec}}."
+    "medium": "Difficile à dire : le nom ne l’indique pas, et cette taille pourrait être du {{codec}}.",
+    "music": "Notre estimation d’après la taille et la durée : le nom ne le dit pas, mais c’est probablement du {{format}}."
   },
   "becomesMp3": "devient du MP3 320",
   "fileName": "Nom du fichier :",

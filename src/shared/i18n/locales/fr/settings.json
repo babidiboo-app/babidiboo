@@ -68,8 +68,9 @@
       "intro": "C411 est un site français privé : seuls ses membres peuvent y chercher et y télécharger, donc babidiboo utilise votre propre compte. Pas de compte ? Laissez-le de côté, les autres sites fonctionnent quand même.",
       "s1": "Ouvrez c411.org. Si vous n’avez pas encore de compte, inscrivez-vous. Quand les inscriptions sont fermées, il vous faut l’invitation d’un membre.",
       "s2": "Connectez-vous et ouvrez la page API de votre compte, appelée « Intégrations API ».",
-      "s3": "Copiez-y votre clé API, ou créez-en une nouvelle.",
-      "s4": "Collez-la dans la case de la clé API de babidiboo et appuyez sur « Vérifier et enregistrer ».",
+      "s3": "Appuyez sur « Créer une clé ». Laissez le droit coché tel quel et retapez votre mot de passe C411. Si vous avez déjà 5 clés, supprimez-en d’abord une.",
+      "s4": "Copiez tout de suite la clé affichée dans le cadre vert : elle n’est montrée qu’une seule fois. Une clé créée auparavant ne peut plus être copiée.",
+      "s5": "Collez-la dans la case de la clé API de babidiboo et appuyez sur « Vérifier et enregistrer ».",
       "note": "Les sites privés attendent que vous repartagiez ce que vous téléchargez. Laissez le Partage activé dans les réglages de babidiboo pour que votre compte reste en règle.",
       "links": {
         "site": "Ouvrir c411.org",

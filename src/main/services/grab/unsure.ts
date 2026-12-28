@@ -1,4 +1,4 @@
-// What Auto does when the copy it ranks first does not state its video format in its name (an "unsure" copy).
+// What Auto does when the copy it ranks first does not state its format in its name (an "unsure" copy).
 // Pure, so the rules read in one place and are tested without a search (SPEC › When the format is unsure).
 import type { GrabFormat, UnsureChoice } from '@shared/types'
 
@@ -11,8 +11,8 @@ export type UnsureDecision =
   | 'ask'
 
 /**
- * The answer in force for one run: the one just given in the window, else the remembered setting
- * ('ask' = nothing remembered).
+ * Video: the answer in force for one run: the one just given in the window, else the remembered setting
+ * ('ask' = nothing remembered). Music has only the one just given.
  */
 export const answerFor = (remembered: UnsureChoice, given: GrabFormat | undefined): GrabFormat | undefined =>
   given ?? (remembered === 'ask' ? undefined : remembered)

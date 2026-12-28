@@ -1,0 +1,101 @@
+{
+  "sites": {
+    "alldebrid": "AllDebrid",
+    "realdebrid": "Real-Debrid",
+    "c411": "C411"
+  },
+  "title": {
+    "create": "Je {{site}}-account maken",
+    "signin": "Inloggen bij {{site}}"
+  },
+  "close": "Sluiten",
+  "next": "Volgende stap",
+  "showAgain": "Deze pagina opnieuw tonen",
+  "inBrowser": "In mijn browser openen",
+  "tryAgain": "Opnieuw proberen",
+  "loading": "De pagina wordt geopend…",
+  "pageFailed": "De pagina van {{site}} ging niet open. Controleer je verbinding en probeer het opnieuw.",
+  "blocked": "Dit venster opent {{host}} niet. Heb je die pagina nodig, open hem dan in je browser.",
+  "choice": {
+    "create": {
+      "title": "Ik ben nieuw bij {{site}}",
+      "about": "Maak hier je account. Wij helpen je er doorheen.",
+      "c411": "Maak hier je account. Je moet 18 jaar of ouder zijn, en soms heb je een uitnodiging nodig.",
+      "go": "Mijn account maken"
+    },
+    "signin": {
+      "title": "Ik heb al een account",
+      "about": "Log één keer in en babidiboo koppelt zichzelf.",
+      "c411": "Log in en maak één sleutel op de site. babidiboo koppelt zichzelf.",
+      "go": "Inloggen"
+    }
+  },
+  "steps": {
+    "account": "Maak je account",
+    "email": "Bevestig je e-mail",
+    "signin": "Log in",
+    "plan": "Kies een abonnement",
+    "allow": "Geef babidiboo toegang",
+    "connect": "Koppel babidiboo"
+  },
+  "done": {
+    "account": "Account gemaakt",
+    "email": "E-mail bevestigd",
+    "signin": "Ingelogd",
+    "plan": "Abonnement gekozen",
+    "allow": "babidiboo heeft toegang",
+    "connect": "babidiboo gekoppeld"
+  },
+  "help": {
+    "alldebrid": {
+      "account": "Typ je e-mailadres en kies een wachtwoord. Vink het vakje aan om akkoord te gaan met de voorwaarden, en ook het vakje dat controleert of je een mens bent als de pagina dat vraagt. Druk dan op de groene knop.",
+      "plan": "“One-time” wordt niet vanzelf verlengd. “Subscription” kost minder en wordt elke 30 dagen verlengd."
+    },
+    "c411": {
+      "account": "De pagina is in het Frans. Van boven naar beneden: een gebruikersnaam, je e-mailadres en dan twee keer een wachtwoord. Vink het vakje aan dat controleert of je een mens bent als de pagina dat vraagt. Druk als laatste op de gele knop. Je moet 18 jaar of ouder zijn, met één account per persoon. Soms laat C411 alleen mensen toe die door een lid zijn uitgenodigd.",
+      "signin": "Gebruik de gebruikersnaam en het wachtwoord van je C411-account. Vink het vakje aan dat controleert of je een mens bent als de pagina dat vraagt."
+    },
+    "email": "Zoek een e-mail van {{site}} en doe wat erin staat. Niets gekregen? Kijk in je spammap.",
+    "signin": "Typ je e-mailadres en wachtwoord. Vink het vakje aan dat controleert of je een mens bent als de pagina dat vraagt, en druk dan op de groene knop.",
+    "plan": "Je account heeft een betaald abonnement nodig voordat babidiboo het kan gebruiken.",
+    "connect": "Druk op de pagina op “Créer une clé”, laat het aangevinkte recht zo staan en typ je C411-wachtwoord opnieuw. babidiboo neemt de nieuwe sleutel vanzelf over. Al 5 sleutels op de pagina? Verwijder er eerst een. Gebeurt er niets? Kopieer de sleutel uit het groene vak en plak hem hier."
+  },
+  "link": {
+    "asking": "Ik vraag {{site}} om een code…",
+    "alldebrid": {
+      "code": "Controleer of de pagina deze code toont en druk dan op de groene knop. Je hoeft geen sleutel te kopiëren.",
+      "allow": "Druk op de groene knop op de pagina. Je hoeft geen sleutel te kopiëren."
+    },
+    "realdebrid": {
+      "code": "Typ deze code op de pagina, log in en geef babidiboo dan toegang. Je hoeft geen sleutel te kopiëren.",
+      "allow": "Log in op de pagina en geef babidiboo dan toegang. Je hoeft geen sleutel te kopiëren."
+    },
+    "key": {
+      "checking": "Je nieuwe sleutel is er. Ik controleer hem bij {{site}}…",
+      "offline": "Ik kan je nieuwe sleutel nu niet controleren. Ik blijf het proberen. Vraagt een venster van {{site}} om een controle, doe die dan daar.",
+      "refused": "{{site}} heeft de nieuwe sleutel niet geaccepteerd. Kopieer hem uit het groene vak en plak hem hier, of maak een andere.",
+      "unchecked": "Ik kon de nieuwe sleutel niet controleren. Kopieer hem uit het groene vak en plak hem hier."
+    },
+    "waiting": "Ik wacht op je bevestiging…",
+    "offline": "Ik kan {{site}} nu niet bereiken. Ik blijf het proberen.",
+    "checking": "Ik lees je account…",
+    "connected": "Je account is gekoppeld.",
+    "expired": "Deze code is verlopen.",
+    "newCode": "Nieuwe code halen",
+    "failed": {
+      "network": "Ik kon {{site}} niet bereiken. Controleer je verbinding en probeer het opnieuw.",
+      "refused": "{{site}} heeft de koppeling niet geaccepteerd.",
+      "noPlan": "Je bent ingelogd, maar dit account heeft geen actief abonnement."
+    }
+  },
+  "foot": {
+    "page": "Dit is de echte pagina van {{site}}. babidiboo ziet je wachtwoord niet.",
+    "pay": "Je betaalt rechtstreeks aan {{site}}. babidiboo ziet je kaart niet."
+  },
+  "account": {
+    "until": "Gekoppeld. Premium tot {{date}}.",
+    "noEnd": "Gekoppeld.",
+    "another": "Een ander account gebruiken",
+    "keep": "Mijn huidige account houden"
+  }
+}

@@ -2,9 +2,10 @@
 // ranked in one list (SPEC › Books — where it comes from). A series is a list of volumes; the whole series is looked
 // for as packs first, then volume by volume. An audiobook comes from the torrent sites alone: Z-Library has text only.
 import { AppError } from '@shared/errors'
+import { fold } from '@shared/fuzzy'
 import { BOOK_FORMATS, type BookDetails, type BookLanguage, type GrabTarget, type ReleaseRow } from '@shared/types'
 import { matchAudiobook, type AudiobookMatch } from '../books/audio'
-import { matchBook } from '../books/match'
+import { holdsTitle, matchBook } from '../books/match'
 import type { BookMatch, WantedBook } from '../books/types'
 import type { ChosenRelease, EnqueueItem, EnqueueRequest } from '../downloads/types'
 import type { RawRelease } from '../indexers'
@@ -28,7 +29,7 @@ const COLOURED_BEHIND = 1.75
 
 const EAST_ASIAN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
 
-/** How many of a book's other names are tried once its main one found nothing. */
+/** How many names of a book are tried beside the first. */
 const OTHER_NAMES = 3
 
 type BookTarget = Extract<GrabTarget, { kind: 'book' | 'bookVolume' | 'bookSeries' }>
@@ -43,6 +44,8 @@ export interface BookCtx {
   book: BookDetails
   /** What a copy must be. */
   wanted: WantedBook
+  /** Names only copies in the wanted language carry: one that states no language is in it when it has one of these. */
+  tellingTitles: string[]
   /** The files to fetch: one, or every volume still wanted of a series. */
   items: EnqueueItem[]
   downloadedNames: ReadonlySet<string>
@@ -54,8 +57,28 @@ interface Round {
   torrent: string | null
 }
 
-function bookItem(book: BookDetails, volume: number | null): EnqueueItem {
-  const base = { kind: 'book' as const, fileIndex: null, bookId: book.id, bookKind: book.kind, authors: book.authors, bookTitles: [book.title, ...book.otherTitles] }
+/** The names in their order, each kept where it first comes. */
+function eachOnce(titles: readonly string[]): string[] {
+  const seen = new Set<string>()
+  return titles.filter((title) => {
+    // A name in another script folds to nothing.
+    const key = fold(title) || title
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
+/** The names in `language` that no English copy goes by. None when the English name is not known: they may be the same. */
+function tellingTitles({ titlesIn }: BookDetails, language: BookLanguage): string[] {
+  const english = titlesIn?.en
+  if (language === 'en' || !english) return []
+  // Either within the other counts as the same: "Le Hobbit" and "The Hobbit" differ by their article alone.
+  return (titlesIn[language] ?? []).filter((title) => !holdsTitle(title, english) && !english.some((name) => holdsTitle(name, [title])))
+}
+
+function bookItem(book: BookDetails, volume: number | null, bookTitles: string[]): EnqueueItem {
+  const base = { kind: 'book' as const, fileIndex: null, bookId: book.id, bookKind: book.kind, authors: book.authors, bookTitles }
   if (volume === null) return { ...base, title: book.title, ...(book.year === null ? {} : { year: book.year }) }
   // A volume with only a number is titled as its series; the file name then holds the number alone.
   return { ...base, title: book.volumes?.find((v) => v.number === volume)?.title ?? book.title, series: book.title, volume }
@@ -67,16 +90,19 @@ export function bookCtx(kit: Kit, target: BookTarget, book: BookDetails, volumes
   const only = target.kind === 'bookSeries' && book.volumes?.length === 1 ? book.volumes[0]!.number : null
   const audio = target.kind === 'book' && target.audio === true
   if (volume !== null && !book.volumes?.some((v) => v.number === volume)) throw new AppError('NOT_FOUND', `${book.title} has no volume ${volume}`)
+  // The screens ask for the language before every search; a target without one comes from a button.
+  const language = target.language ?? 'en'
+  const titles = eachOnce([book.title, ...book.otherTitles, ...(book.titlesIn?.[language] ?? [])])
   return {
     target,
     title: volume === null ? book.title : `${book.title} — Vol. ${volume}`,
-    // The screens ask for the language before every search; a target without one comes from a button.
-    language: target.language ?? 'en',
+    language,
+    tellingTitles: tellingTitles(book, language),
     audio,
     book,
     wanted: {
       kind: book.kind,
-      titles: [book.title, ...book.otherTitles],
+      titles,
       authors: book.authors,
       ...(book.novelists ? { novelists: book.novelists } : {}),
       // The copies of a series of one volume are the copies of that volume.
@@ -84,27 +110,39 @@ export function bookCtx(kit: Kit, target: BookTarget, book: BookDetails, volumes
       volumeTitle: book.volumes?.find((v) => v.number === (only ?? volume))?.title ?? null,
       ...(book.volumes?.length ? { lastVolume: Math.max(...book.volumes.map((v) => v.number)) } : {})
     },
-    items: target.kind === 'bookSeries' ? volumes.map((v) => bookItem(book, v)) : [{ ...bookItem(book, volume), ...(audio ? { audio } : {}) }],
+    items: target.kind === 'bookSeries' ? volumes.map((v) => bookItem(book, v, titles)) : [{ ...bookItem(book, volume, titles), ...(audio ? { audio } : {}) }],
     downloadedNames: kit.services.downloads.downloadedNames()
   }
 }
 
-function roundsFor({ audio, book, wanted }: BookCtx): Round[] {
-  const { title } = book
-  const others = book.otherTitles.filter((t) => t.toLowerCase() !== title.toLowerCase()).slice(0, OTHER_NAMES)
+/** The names to ask for, those in the wanted language first: they take the place of others, so no site is asked more. */
+function namesToAsk({ book, language }: BookCtx): string[] {
+  const { title, otherTitles, titlesIn } = book
+  const count = 1 + Math.min(OTHER_NAMES, otherTitles.length)
+  const own = titlesIn?.[language] ?? []
+  const main = fold(title)
+  // The main name keeps a place: many copies carry it whatever their language.
+  const first = own.some((t) => fold(t) === main) ? [title, ...own] : [...own.slice(0, Math.max(1, count - 1)), title]
+  return eachOnce([...first, ...otherTitles]).slice(0, count)
+}
+
+function roundsFor(ctx: BookCtx): Round[] {
+  const { audio, book, wanted } = ctx
+  const names = namesToAsk(ctx)
+  const first = names[0]!
   // Asked with the novelist's name, Z-Library lists the novels a manga is drawn from.
   const family = book.authors.find((name) => !book.novelists?.includes(name))?.split(/\s+/).at(-1)
   const signed = (name: string): string => (family ? `${name} ${family}` : name)
   // A torrent site finds packs and volumes alike by the series' name alone. Z-Library puts other books of that name
   // before a series' volumes ("Vagabond 5" lists none of the French ones), unless the author is asked too.
-  if (wanted.volume === 'all') return [title, ...others].map((t) => ({ zlibrary: signed(t), torrent: t }))
+  if (wanted.volume === 'all') return names.map((t) => ({ zlibrary: signed(t), torrent: t }))
   if (wanted.volume !== null) {
     const n = wanted.volume
-    return [{ zlibrary: signed(title), torrent: title }, ...[title, ...others].map((t) => ({ zlibrary: `${t} ${n}`, torrent: t === title ? `${title} ${n}` : t }))]
+    return [{ zlibrary: signed(first), torrent: first }, ...names.map((t) => ({ zlibrary: `${t} ${n}`, torrent: t === first ? `${first} ${n}` : t }))]
   }
   // Sites match every word asked: the family name says enough, and a subtitle is often left out of a copy's name.
-  const short = title.split(':')[0]!.trim()
-  const texts = [...new Set([signed(short), short, ...others])]
+  const [short, ...others] = names.map((t) => (t === book.title ? t.split(':')[0]!.trim() : t))
+  const texts = [...new Set([signed(short!), short!, ...others])]
   return texts.map((t) => ({ zlibrary: audio ? null : t, torrent: t }))
 }
 
@@ -241,8 +279,8 @@ function torrentCandidate(kit: Kit, ctx: BookCtx, gather: Gather, raw: RawReleas
   const { format, language } = match.parsed
   // Written in Japanese, Chinese or Korean without another language beside it: the original.
   if (language === null && EAST_ASIAN.test(raw.title)) return null
-  // Any other name that states no language is English.
-  if ((language ?? 'en') !== ctx.language) return null
+  // Any other name that states no language is English, unless the title itself is in the wanted language.
+  if ((language ?? (holdsTitle(raw.title, ctx.tellingTitles) ? ctx.language : 'en')) !== ctx.language) return null
   const trust = trustOf(raw.seeders)
   return candidate(
     ctx,
@@ -436,11 +474,12 @@ export async function autoSeries(kit: Kit, ctx: BookCtx, gather: Gather, only?: 
     for (const i of items) left.delete(i.volume!)
   }
 
+  const [name] = namesToAsk(ctx)
   let answering = !gather.settled && only === undefined
   for (const volume of left.keys()) {
     const one = bookCtx(kit, { kind: 'bookVolume', bookId: ctx.book.id, volume, language: ctx.language }, ctx.book)
     let copy = rankBooks(kit, one, gather).find((c) => c.ok)
-    const text = `${ctx.book.title} ${volume}`
+    const text = `${name} ${volume}`
     if (!copy && answering && !gather.zlibrary.has(text)) {
       // Asked one after the other: a site that stops answering is not asked for the volumes after it.
       answering = await askZlibrary(kit, one, text, gather, AbortSignal.timeout(SEARCH_BUDGET_MS))

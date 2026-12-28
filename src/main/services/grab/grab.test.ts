@@ -1556,7 +1556,7 @@ describe('a near miss when nothing fits (Auto, video)', () => {
     h.results = () => [raw(close, 3), raw('Dune.Part.Two.2024.1080p.WEB-DL.x264-NONE', 2)]
     const out = await h.grab.auto(movie)
     expect(out).toMatchObject({ status: 'needsNearMiss', title: 'Dune: Part Two', nearMiss: { fewSharers: true, extraLanguages: ['it'] } })
-    if (out.status !== 'needsNearMiss') throw new Error('expected an offer')
+    if (out.status !== 'needsNearMiss' || !('nearMiss' in out)) throw new Error('expected an offer')
     expect(out.copy.site).toBe(raw(close, 3).site)
     expect(h.enqueued).toEqual([])
     const asked = h.searches.length
@@ -1704,7 +1704,7 @@ describe('languages around Auto (video)', () => {
     const out = await h.grab.auto(movie)
     expect(out).toMatchObject({ status: 'needsClosest', title: 'Dune: Part Two', musts: ['en'] })
     if (out.status !== 'needsClosest') throw new Error('expected closest copies')
-    expect(out.copies.map((c) => [c.missing, c.more])).toEqual([[['en'], 0], [['en'], 0]])
+    expect(out.copies).toMatchObject([{ missing: ['en'], left: 0 }, { missing: ['en'], left: 0 }])
     expect(h.enqueued).toEqual([])
     const asked = h.searches.length
     expect((await h.grab.auto(movie, undefined, undefined, undefined, out.copies[1]!.id)).status).toBe('queued')
@@ -1717,7 +1717,7 @@ describe('languages around Auto (video)', () => {
     h.missingMust.set('The.Bear.S01.1080p.FRENCH', ['en'])
     h.results = () => [raw('The.Bear.S01.1080p.FRENCH', 300)]
     const out = await h.grab.auto(seasonT(1))
-    expect(out).toMatchObject({ status: 'needsClosest', copies: [{ missing: ['en'], more: 0 }] })
+    expect(out).toMatchObject({ status: 'needsClosest', copies: [{ missing: ['en'], left: 0 }] })
     if (out.status !== 'needsClosest') throw new Error('expected closest copies')
     expect((await h.grab.auto(seasonT(1), undefined, undefined, undefined, out.copies[0]!.id)).status).toBe('queued')
     expect(h.enqueued[0]?.items.map((i) => i.episode)).toEqual([1, 2])

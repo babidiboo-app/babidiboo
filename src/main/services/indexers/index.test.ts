@@ -148,7 +148,7 @@ describe('catalog and recommended', () => {
   it('serves the bundled recommended set with no network', async () => {
     const { service, requests } = setup()
     const rec = await service.recommended()
-    expect(rec.sites.map((s) => s.id)).toEqual(['1337x', 'limetorrents', 'knaben', 'yts', 'eztv'])
+    expect(rec.sites.map((s) => s.id)).toEqual(['1337x', 'limetorrents', 'knaben', 'yts'])
     expect(rec.languages.find((l) => l.language === 'fr')?.trackers.map((t) => t.id)).toEqual(['c411'])
     expect(requests).toEqual([])
   })
@@ -305,12 +305,6 @@ search:
     expect(requests).toEqual([])
     expect(await service.search({ media: 'tv', text: 'the bear' })).toHaveLength(1)
     expect(requests).toHaveLength(1)
-  })
-
-  it('the bundled EZTV is never asked for a movie', async () => {
-    const { service, requests } = setup({ recommended: ['eztv'], routes: [] })
-    expect(await service.search({ media: 'movie', text: 'night of the living dead' })).toEqual([])
-    expect(requests).toEqual([])
   })
 
   it('asks for a book only the sites that carry books, in their book categories, even when the published file does not say which do', async () => {

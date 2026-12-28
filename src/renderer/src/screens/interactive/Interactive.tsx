@@ -502,8 +502,9 @@ function Copies({ list, sort, setSort, settled }: { list: ReleaseList; sort: Sor
           const best = settled && row.id === list.bestId
           const tag = fitTag(t, list.target, row)
           const share = row.fit?.episodeBytes ?? null
+          const musicGuess = row.guessedMusic ? t(`common:grab.musicUnsure.formats.${row.guessedMusic}`) : null
           return (
-            <div key={row.id} className={`shop-r${best ? ' best' : ''}${row.guessedCodec && !row.codec ? ' guess' : ''}${cols}`}>
+            <div key={row.id} className={`shop-r${best ? ' best' : ''}${(row.guessedCodec && !row.codec) || musicGuess ? ' guess' : ''}${cols}`}>
               <span className="cur" />
               <div className={covers ? 'q covers' : 'q'}>
                 {row.printing?.coverUrl ? (
@@ -524,6 +525,14 @@ function Copies({ list, sort, setSort, settled }: { list: ReleaseList; sort: Sor
                       {' '}
                       <span className="guess-codec" title={t(`guessTip.${row.guessedCodec.confidence}`, { codec: CODEC_NAME[row.guessedCodec.codec] })}>
                         ({CODEC_NAME[row.guessedCodec.codec]}?)
+                      </span>
+                    </>
+                  ) : null}
+                  {musicGuess ? (
+                    <>
+                      {' '}
+                      <span className="guess-codec" title={t('guessTip.music', { format: musicGuess })}>
+                        ({musicGuess}?)
                       </span>
                     </>
                   ) : null}

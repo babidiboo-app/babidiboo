@@ -1,0 +1,8 @@
+/* The "I am human" box: main draws the site's page over .check-page. */
+dialog.check-win{position:fixed;inset:0;margin:auto;width:min(600px,calc(100vw - 48px));height:min(640px,calc(100vh - 48px));max-width:none;max-height:none;padding:0;border:0;color:var(--ink);display:flex;flex-direction:column;overflow:visible;outline:none}
+dialog.check-win::backdrop{background:rgb(0 0 0 / .62)}
+.check-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 0}
+.check-bar .title{margin:0;font-size:18px}
+.check-bar .btn{flex:none}
+.check-help{margin:0;padding:10px 18px 14px;font-size:15px;line-height:1.4}
+.check-page{flex:1;min-height:0;margin:0 18px 18px;display:grid;place-items:center;background:var(--panel2)}

@@ -62,12 +62,15 @@ export interface VersionFound {
   quality: string
 }
 
+/** The format we work out for a music copy whose name states none, from its size and length; `lossy` = MP3 or AAC under 320 kbps. */
+export type MusicGuess = 'mp3_320' | 'lossy' | 'flac'
+
 export interface ReleaseRow {
   /** Opaque id, valid for grab.pick while the list is cached in main (at least 30 minutes). */
   id: string
   media: 'video' | 'music' | 'book'
   source: 'torrent' | 'youtubeMusic' | 'zlibrary'
-  /** "1080p", "4K HDR", "720p", "MP3 320", "FLAC (lossless)", "EPUB". Plain words; the video format sits in `codec`. */
+  /** "1080p", "4K HDR", "720p", "MP3 320", "FLAC (lossless)", "EPUB". Plain words; the video format sits in `codec`. Empty for music whose name states no format. */
   qualityLabel: string
   /** Video format the release name states, shown beside the resolution: "1080p (HEVC)". null = it does not say, or music. */
   codec: 'hevc' | 'h264' | 'av1' | null
@@ -76,6 +79,8 @@ export interface ReleaseRow {
    * "1080p (HEVC?)"; never set when `codec` is. `confidence` only changes how loudly the row says it.
    */
   guessedCodec: { codec: 'hevc' | 'h264'; confidence: 'high' | 'medium' } | null
+  /** Music whose name states no format (`qualityLabel` empty): our guess, shown as "(MP3 320?)". Absent when we cannot tell. */
+  guessedMusic?: MusicGuess
   /** 0–5 for the quality pips. */
   qualityPips: number
   /** HEVC copy: the row says "same video quality, less space". */
@@ -186,24 +191,46 @@ export interface ReleaseJoin {
 export type GrabChoice = 'again' | 'missing' | 'all'
 
 /**
- * Answer to needsConfirm, and what the person asked to remember (Settings `quality.unsure`):
+ * Answer to needsConfirm, and what the person asked to remember for video (Settings `quality.unsure`; music asks every time):
  * 'confirmed' = the best copy whose name states its format; 'best' = the best copy, even when its format is unsure.
  */
 export type GrabFormat = 'confirmed' | 'best'
 
 /** What the confirmation window shows of one copy: the row's own words, nothing to compute. */
-export type ConfirmCopy = Pick<ReleaseRow, 'qualityLabel' | 'sizeBytes' | 'trust' | 'trustPips' | 'codec' | 'guessedCodec' | 'languages' | 'languageGuess' | 'site'>
+export type ConfirmCopy = Pick<ReleaseRow, 'qualityLabel' | 'sizeBytes' | 'trust' | 'trustPips' | 'codec' | 'guessedCodec' | 'guessedMusic' | 'languages' | 'languageGuess' | 'site'>
 
-/** One copy that would do but for a must-have spoken language. For a season or a show, the first copy of the closest plan. */
-export interface ClosestCopy {
-  /** What to pass to grab.auto as `take`. */
-  id: string
-  copy: ConfirmCopy
-  /** The must-have spoken languages it lacks (ISO 639-1). */
-  missing: string[]
-  /** Season or show: how many other copies that plan downloads beside this one. */
-  more: number
+/** Several copies that one yes downloads together (a season or a show), told as a whole. */
+export interface CopiesPlan {
+  /** How many copies: two or more. */
+  copies: number
+  /** What they would download, for the copies whose size is known. A pack asked for some of its episodes counts their share of it. */
+  bytes: number
+  /** How many copies do not say their size, so `bytes` leaves them out. */
+  unsized: number
+  /** What one episode weighs in the lightest and in the heaviest copy; null when a copy does not tell. */
+  episodeBytes: { min: number; max: number } | null
+  /** How many of the episodes asked for are in none of the copies. */
+  left: number
 }
+
+/** The copies of a plan that would do but for the must-have spoken languages they lack. */
+export interface ClosestPlan extends CopiesPlan {
+  /** The quality labels found among the copies, each once. */
+  qualities: string[]
+  /** How many copies state each set of spoken languages (ISO 639-1), the most common first; null: not stated, last. */
+  spoken: { languages: string[] | null; copies: number }[]
+  /** The likely language when no copy states any and all of them point to the same one; else null. */
+  guess: string | null
+  /** The must-have spoken languages (ISO 639-1) and how many copies lack each. */
+  missing: { language: string; copies: number }[]
+}
+
+/**
+ * What would do but for a must-have spoken language: one copy with the languages it lacks (`missing`, ISO 639-1) and
+ * how many of the episodes asked for are not in it (`left`, 0 for a film), or for a season or a show that takes
+ * several copies, the `plan` that tells of them all. `id`: what to pass to grab.auto as `take`.
+ */
+export type ClosestCopy = { id: string } & ({ copy: ConfirmCopy; missing: string[]; left: number } | { plan: ClosestPlan })
 
 /**
  * Why a search will probably find nothing (SPEC › Quality for Auto › Before the search): 'many' = three or more
@@ -249,6 +276,32 @@ export interface NearMiss {
   extraLanguages: string[]
 }
 
+/** The resolution and size limits a copy misses, when it passes every other rule (SPEC › Quality for Auto › When nothing fits). */
+export interface OutsideLimits {
+  /** 'other': it states another resolution than `wanted`; 'unstated': it states none; null: it has the wanted one. */
+  resolution: 'other' | 'unstated' | null
+  /** The resolution the settings ask for. */
+  wanted: Resolution
+  /** Bigger than the size Auto allows. */
+  tooBig: boolean
+  /** TV: what one episode of it weighs; null for a film, or when it cannot be told. */
+  episodeBytes: number | null
+  /** Its name does not say its video format. */
+  formatUnstated: boolean
+}
+
+/** The copies of a plan outside the resolution and size limits. */
+export interface OutsidePlan extends CopiesPlan {
+  /** The resolution the settings ask for. */
+  wanted: Resolution
+  /** How many copies there are of each resolution, the sharpest first; null: not stated, last. */
+  pictures: { resolution: string | null; copies: number }[]
+  /** How many copies are bigger than the size Auto allows. */
+  tooBig: number
+  /** How many copies do not say their video format. */
+  formatUnstated: number
+}
+
 export type GrabPrompt =
   /** Fully downloaded item, single episode or single song: "You already downloaded this — get it again?" */
   | { kind: 'again' }
@@ -283,6 +336,14 @@ export type GrabOutcome =
    * grab.auto again with `take: id` to take that copy.
    */
   | { status: 'needsNearMiss'; title: string; id: string; copy: ConfirmCopy; nearMiss: NearMiss }
+  /**
+   * Video. Copies were found, but every one misses the resolution or size limits: `copy` is the best of them and
+   * `outside` says what it misses. One question per request: a season or a show that takes several copies has `plan`
+   * instead, which tells of them all. `left`: how many of the episodes asked for are not in the copy. `waiting`: sites whose check is still open, where a better copy may be.
+   * Answered like the near miss above.
+   */
+  | { status: 'needsNearMiss'; title: string; id: string; copy: ConfirmCopy; outside: OutsideLimits; left: number; waiting: string[] }
+  | { status: 'needsNearMiss'; title: string; id: string; plan: OutsidePlan; waiting: string[] }
   /**
    * Video. Copies were found that would do but lack a must-have spoken language (`musts`, ISO 639-1) (SPEC › Quality
    * for Auto › When nothing fits): the closest ones, best first, each saying what it lacks. Nothing is queued: call

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { I18nextProvider } from 'react-i18next'
 import type { Settings } from '@shared/types'
 import { NavProvider, useNav } from './app/nav'
+import { CheckDialog } from './components/CheckDialog'
 import { LibraryWindow } from './components/LibraryWindow'
 import { LoginWindow } from './components/LoginWindow'
 import { Menu } from './components/Menu'
@@ -94,6 +95,7 @@ export function App() {
           <Shell settings={settings} onSettings={setSettings} />
         </DownloadActivityProvider>
       </NavProvider>
+      <CheckDialog />
     </I18nextProvider>
   )
 }

@@ -141,6 +141,8 @@ async function world(options: Options = {}): Promise<World> {
     setupDone: unused,
     completeSetup: unused,
     setSecret: unused,
+    setDebridKey: unused,
+    debridRenewal: unused,
     secretsSet: unused,
     secret: unused,
     siteSecret: unused,

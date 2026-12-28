@@ -1,7 +1,7 @@
 // Music lists: a playlist, album or song link pasted in the Music search box, or a library file from
 // "Import from another service". Main owns each list: it matches the lines to the catalog one at a
 // time, hands the ticked ones to Auto, follows their downloads, and keeps all of it across restarts.
-import type { GrabOutcome } from './releases'
+import type { GrabFormat, GrabOutcome } from './releases'
 import type { ImportFile, ImportItem, ImportMatch, ImportSource, LinkContents, LinkSource } from './import'
 
 /** Where a line stands with the catalog. */
@@ -33,6 +33,8 @@ export interface ListDownload {
 export interface ListReply {
   choice?: 'again' | 'missing' | 'all'
   vpnAccepted?: boolean
+  /** 'best' = take the copy whose format is only guessed. */
+  format?: GrabFormat
 }
 
 export interface ListLine {

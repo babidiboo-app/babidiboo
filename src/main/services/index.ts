@@ -9,7 +9,7 @@ import { createDoorBook, kvDoorStore } from './builds/doors'
 import { createBuildsSource } from './builds/source'
 import { allowHostArgs, createTor, kvTorWayMemory, onionProbe } from './builds/tor'
 import { createBooksService } from './books'
-import { createCloudflareSolver } from './cloudflare'
+import { createCloudflareSolver, type BrowserDriver } from './cloudflare'
 import { createDebridService } from './debrid'
 import { createDownloadsService } from './downloads'
 import { createGrabService } from './grab'
@@ -19,6 +19,9 @@ import { createMusicFetcher } from './music-fetch'
 import { createMusicLinks } from './music-links'
 import { createRecipeBook, kvRecipeStore } from './music-fetch/recipe'
 import { createSearchHistory } from './search-history'
+import { createSignupService, type SignupBrowser } from './signup'
+import { createAllDebridPin } from './signup/alldebridPin'
+import { createRealDebridDevice } from './signup/realdebridDevice'
 import { createPlaylists, ffmpegDuration } from './playlists'
 import { createMusicLists } from './music-lists'
 import { createTmdbService } from './tmdb'
@@ -33,7 +36,10 @@ import { createZlibraryService } from './zlibrary'
 
 export type Services = ReturnType<typeof createServices>
 
-export function createServices(deps: ServiceDeps, options: { webRefused: string | null; buildsRefused?: string | null }) {
+export function createServices(
+  deps: ServiceDeps,
+  options: { webRefused: string | null; buildsRefused?: string | null; signupBrowser: SignupBrowser; checkDriver: BrowserDriver }
+) {
   // The builds folder's addresses: built in, plus the ones a signed door list taught us.
   const doors = createDoorBook({ builtinOnions: BUILDS_ONION_URLS, builtinWeb: BUILDS_WEB_URLS, store: kvDoorStore(deps.db) })
   // One Tor for the project's own files (updates, recommended sites), started only while needed;
@@ -64,11 +70,17 @@ export function createServices(deps: ServiceDeps, options: { webRefused: string 
   // Web addresses through a Tor exit, then onions over Tor, then the web address directly unless refused.
   const builds = createBuildsSource({ http: deps.http, tor, webRefused: options.webRefused, refused: options.buildsRefused ?? null, doors })
   const tmdb = createTmdbService(deps)
-  const cloudflare = createCloudflareSolver(deps)
+  const cloudflare = createCloudflareSolver(deps, { driver: options.checkDriver })
   const indexers = createIndexersService(deps, cloudflare, { builds })
   const music = createMusicCatalog(deps)
   const torrent = createTorrentEngine(deps)
   const debrid = createDebridService(deps)
+  const signup = createSignupService(deps.events, {
+    browser: options.signupBrowser,
+    links: { alldebrid: createAllDebridPin(deps.http, Date.now), realdebrid: createRealDebridDevice(deps.http, Date.now) },
+    checkKey: debrid.checkKey,
+    saveC411Key: (apikey) => indexers.saveAccount({ definitionId: 'c411', credentials: { apikey }, enabled: true })
+  })
   // How YouTube Music's search is read: bundled, kept current from the builds folder without a release.
   const searchRecipe = createRecipeBook({ store: kvRecipeStore(deps.db), builds })
   const musicFetch = createMusicFetcher(deps, music, { recipes: searchRecipe })
@@ -104,5 +116,5 @@ export function createServices(deps: ServiceDeps, options: { webRefused: string 
     { events: deps.events, builds, ignored: kvIgnoreStore(deps.db), downloadsRunning: () => downloads.running() },
     createElectronHost(deps.paths)
   )
-  return { settings: deps.settings, doors, tmdb, cloudflare, indexers, music, torrent, debrid, musicFetch, searchRecipe, links, books, zlibrary, downloads, grab, searchHistory, playlists, lists, updater }
+  return { settings: deps.settings, doors, tmdb, cloudflare, indexers, music, torrent, debrid, signup, musicFetch, searchRecipe, links, books, zlibrary, downloads, grab, searchHistory, playlists, lists, updater }
 }

@@ -1,8 +1,8 @@
 // SPEC › Quality for Auto, Interactive list, TV Shows. Turns the releases found for a target into
 // rows (best first) and the one row Auto takes.
-import { musicLosslessAllowed, RESOLUTIONS, type CodecProfile, type NearMiss, type ReleaseRow, type Resolution, type Trust } from '@shared/types'
+import { musicLosslessAllowed, musicRankInEffect, RESOLUTIONS, type CodecProfile, type MusicGuess, type NearMiss, type OutsideLimits, type ReleaseRow, type Resolution, type Settings, type Trust } from '@shared/types'
 import type { RawRelease } from '../indexers'
-import { guessCodec, type CodecGuess } from './guess'
+import { guessCodec, guessMusic, type CodecGuess } from './guess'
 import { guessLanguages } from './languageGuess'
 import { parseTitle } from './parse'
 import { chanceOfSpeaking, codecFamily, codecFit, guessedCodecFit, languageFit, preferredFamily, seedersPoints, sizePoints, WEIGHTS, yearFit, type AskedSpoken, type CodecFamily } from './score'
@@ -118,7 +118,7 @@ interface MusicKind {
   lossless: boolean
   /** 0 = what the SPEC prefers (MP3 320 / AAC 256), 1 = lossless, 2 = acceptable lossy below that. */
   family: 0 | 1 | 2
-  /** Below the 192 kbps floor, or no recognisable format. */
+  /** Below the 192 kbps floor, or no format in the name. */
   rejected: boolean
 }
 
@@ -128,13 +128,24 @@ function musicKind(parsed: ParsedTitle): MusicKind {
   if (format === 'flac' || format === 'alac' || format === 'wav' || format === 'ape') {
     return { label: `${LOSSLESS_NAME[format]} (lossless)`, pips: 5, lossless: true, family: 1, rejected: false }
   }
-  if (!format) return { label: 'Unknown', pips: 0, lossless: false, family: 2, rejected: true }
+  if (!format) return { label: '', pips: 0, lossless: false, family: 2, rejected: true }
   const name = format === 'mp3' ? 'MP3' : format === 'aac' ? 'AAC' : 'Lossy'
   const label = rate ? `${name} ${rate}` : name
   const rejected = rate !== undefined && rate < 192
   const preferred = (format === 'mp3' && rate !== undefined && rate >= 320) || (format === 'aac' && rate !== undefined && rate >= 256)
   const pips = preferred ? 4 : rate !== undefined && rate >= 192 ? 3 : 1
   return { label, pips, lossless: false, family: preferred ? 0 : 2, rejected }
+}
+
+const GUESS_FAMILY: Record<MusicGuess, MusicKind['family']> = { mp3_320: 0, flac: 1, lossy: 2 }
+
+/**
+ * Whether the music settings let Auto offer a copy of this guessed format. MP3 and AAC need the MP3 way in the
+ * person's order; FLAC is turned into MP3 unless lossless is allowed, and then it must be in the order itself.
+ */
+function guessAllowed(guess: MusicGuess, music: Settings['quality']['music']): boolean {
+  const order = musicRankInEffect(music)
+  return order.includes(guess === 'flac' && musicLosslessAllowed(music) ? 'flac' : 'mp3_320')
 }
 
 /**
@@ -183,7 +194,10 @@ interface Candidate {
   trust: Trust
   /** Confirmed: it passes every hard limit and its name states its video format. Auto takes it without asking. */
   autoOk: boolean
-  /** Unsure: it passes every hard limit but its name states no video format (we guess it, or cannot). Auto asks before taking it as the best, unless the person said to remember an answer. */
+  /**
+   * Unsure: it passes every hard limit but its name states no format (video: we guess it, or cannot; music: we guess
+   * it). Auto asks before taking it as the best, unless (video only) the person said to remember an answer.
+   */
   askFirst: boolean
   /** Video: it would pass every hard limit but for these must-have spoken languages, which it lacks or most likely lacks (SPEC › What a copy speaks). */
   missing: string[]
@@ -197,8 +211,21 @@ interface Candidate {
   fixedScore: number
   score: number
   row: ReleaseRow
+  /** TV: what one episode of it weighs; null for the rest, or when it cannot be told. */
+  episodeBytes: number | null
   /** Video, not ok: it has the wanted sound and misses only on few sharers (1–4) and/or a size above the window. */
   nearMiss: NearMiss | null
+  /** Video, not ok: the resolution and size limits it misses, when it passes everything else. */
+  outside: OutsideLimits | null
+}
+
+/** Each resolution step away from the wanted one, for the copies outside the limits: more than sharers and size weigh together. */
+const RESOLUTION_STEP = 2
+
+/** The score of a copy outside the limits. A copy that states no resolution counts as the lowest one. */
+function outsideScore(c: Candidate, limits: OutsideLimits): number {
+  const steps = Math.abs(RESOLUTIONS.indexOf(c.row.resolution ?? '480p') - RESOLUTIONS.indexOf(limits.wanted))
+  return c.score - RESOLUTION_STEP * steps
 }
 
 function tv(target: RankInput['target']): boolean {
@@ -323,7 +350,8 @@ function rankVideo(input: RankInput): Candidate[] {
     const stated = parsed.originalAudio ? [...new Set([...named, ...(originalLanguage ? [originalLanguage] : [])])] : named.length > 0 ? named : null
     const languageGuess = stated ? null : guessLanguages({ parsed, siteLanguage: release.siteLanguage ?? null, originalLanguage })
     // A MULTi or Dual copy that names two languages or more has listed its sound tracks: nothing is left unnamed.
-    const sound = { stated, multiAudio: parsed.multiAudio === true && named.length < 2, guess: languageGuess }
+    const multiOriginal = parsed.multiAudio && !parsed.dualAudio && named.length === 1 && named[0] === 'fr' ? originalLanguage : null
+    const sound = { stated, multiAudio: parsed.multiAudio === true && named.length < 2, multiOriginal, guess: languageGuess }
     const { fit, missingMust } = languageFit(asked, playsFirst, sound)
     // A silent copy (or a bare Dual) says nothing of a dub, and dubs are nearly always named: a must-have nothing
     // hints at is most likely not there, so Auto may only offer it. A bare MULTi may hold any dub.
@@ -332,6 +360,22 @@ function rankVideo(input: RankInput): Candidate[] {
     const autoOk = baseOk && allowed && sure && missing.length === 0
     const askFirst = baseOk && allowed && !sure && missing.length === 0
     const nearMiss = autoOk || askFirst || !shapeOk || !allowed || !sure ? null : nearMissOf(stated, release.seeders, sizeOk, tooBig, musts)
+    // Outside the resolution or size limits and nothing else. A size too small for the copy's own resolution is a
+    // likely fake, and a size nobody can judge is no better: neither is offered.
+    const offResolution = resolution !== wanted
+    const believable =
+      runtime === null || (perEpisode !== null && episodes !== null && perEpisode >= SIZE_LIMITS[(resolution as Resolution | undefined) ?? '480p'].min * runtime * MB)
+    const episodeBytes = isTv && episodes !== null && perEpisode !== null ? Math.round(perEpisode) : null
+    const outside: OutsideLimits | null =
+      (offResolution || tooBig) && believable && trust !== 'risky' && !camera && !parsed.discImage && (!remux || allowLossless) && allowed && missing.length === 0
+        ? {
+            resolution: !offResolution ? null : resolution === undefined ? 'unstated' : 'other',
+            wanted,
+            tooBig,
+            episodeBytes,
+            formatUnstated: !sure
+          }
+        : null
     const hdrKey = wanted === '2160p' && (parsed.hdr?.length ?? 0) === 0 ? 1 : 0
     const losslessKey = allowLossless && !remux ? 1 : 0
     const fixedScore =
@@ -353,6 +397,7 @@ function rankVideo(input: RankInput): Candidate[] {
       // Near misses sit right under the copies Auto may take, above every other copy (dubs included).
       strict: [autoOk || askFirst ? 0 : nearMiss ? 1 : 2, resolution === wanted ? 0 : 1, big ? 1 : 0, hdrKey, losslessKey],
       perEpisode,
+      episodeBytes,
       fixedScore,
       score: 0,
       row: {
@@ -378,7 +423,8 @@ function rankVideo(input: RankInput): Candidate[] {
         site: release.site,
         version
       },
-      nearMiss
+      nearMiss,
+      outside
     })
   })
   scoreVideo(out)
@@ -414,22 +460,26 @@ function rankMusic(input: RankInput): Candidate[] {
     const kind = musicKind(parsed)
     const trust = trustOf(release.seeders)
     const autoOk = !kind.rejected && trust !== 'risky'
+    const guess = guessMusic({ parsed, sizeBytes: release.sizeBytes, seconds: input.musicSeconds?.(release.title) ?? null })
+    const askFirst = guess !== null && trust !== 'risky' && guessAllowed(guess, music)
     out.push({
       index,
       release,
       parsed,
       trust,
       autoOk,
-      askFirst: false,
+      askFirst,
       missing: [],
       strict: [],
       perEpisode: null,
+      episodeBytes: null,
       fixedScore: 0,
       score: 0,
       keys: [
-        autoOk ? 0 : 1,
+        // A copy that states its format always comes before one we only guess.
+        autoOk ? 0 : askFirst ? 1 : 2,
         kind.rejected ? 1 : 0,
-        familyTier(kind.family),
+        familyTier(askFirst ? GUESS_FAMILY[guess] : kind.family),
         -TRUST_PIPS[trust],
         release.sizeBytes ?? Infinity,
         -(release.seeders ?? 0)
@@ -441,6 +491,7 @@ function rankMusic(input: RankInput): Candidate[] {
         qualityLabel: kind.label,
         codec: null,
         guessedCodec: null,
+        ...(guess ? { guessedMusic: guess } : {}),
         qualityPips: kind.pips,
         smallerFile: false,
         becomesMp3: kind.lossless && !allowLossless,
@@ -457,7 +508,8 @@ function rankMusic(input: RankInput): Candidate[] {
         site: release.site,
         version: null
       },
-      nearMiss: null
+      nearMiss: null,
+      outside: null
     })
   })
   return out
@@ -477,7 +529,17 @@ export function rank(input: RankInput): RankResult {
   const music = input.target.kind === 'song' || input.target.kind === 'album'
   const candidates = music ? rankMusic(input) : rankVideo(input)
   candidates.sort(compare)
-  const rows: Ranked[] = candidates.map((c) => ({ release: c.release, parsed: c.parsed, row: c.row, score: c.score, askFirst: c.askFirst, ok: c.autoOk || c.askFirst, missing: c.missing }))
+  const rows: Ranked[] = candidates.map((c) => ({
+    release: c.release,
+    parsed: c.parsed,
+    row: c.row,
+    score: c.score,
+    askFirst: c.askFirst,
+    ok: c.autoOk || c.askFirst,
+    missing: c.missing,
+    episodeBytes: c.episodeBytes,
+    ...(c.outside ? { outside: { limits: c.outside, score: outsideScore(c, c.outside) } } : {})
+  }))
   // The best score among the copies Auto may take, an unsure one included; `safe` is the best of the confirmed ones.
   const first = candidates[0]
   const best = first && (first.autoOk || first.askFirst) ? (rows[0] ?? null) : null

@@ -1,16 +1,20 @@
 // The wizard's own pages, written for someone who has never heard of a torrent site, a debrid
 // service or a VPN. Everything finer than these questions lives in Settings.
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AUDIO_LANGUAGES, type Settings, type SettingsPatch, type TrackerInfo } from '@shared/types'
 import { LanguageLabel, orderLanguages } from '../../components/LanguageLabel'
 import { PixelIcon } from '../../components/PixelIcon'
+import { DEBRID_SERVICES } from '../settings/sections/choices'
 import { DebridKeyForm } from '../settings/sections/DebridKeyForm'
 import { HowToSteps, isHowTo } from '../settings/sections/HowToWindow'
 import { MusicQuality, ResolutionPicker, VideoQuality } from '../settings/sections/QualitySections'
-import { AccountForm, useCatalog } from '../settings/sections/SitePicker'
+import { AccountForm, SIGNUP_SITE, SiteSignup, useCatalog } from '../settings/sections/SitePicker'
 import { trackerEntry } from '../settings/sections/SitesSection'
 import type { DebridKey } from '../settings/sections/useDebridKey'
 import type { SitesData } from '../settings/sections/useSites'
+import { DebridAccountRow, KeepAccountLink } from '../signup/DebridConnect'
+import { SignupRow } from '../signup/SignupChoices'
 
 interface PageProps {
   settings: Settings
@@ -55,20 +59,48 @@ export function ProtectionPage({ value, onPick }: { value: Protection; onPick(va
   )
 }
 
-/** The steps to an account with their pictures, then the key box. */
+/** The ways to connect an account, or the one connected. The key box is there for who asks for it. */
 export function DebridPage({ settings, onPatch, debrid }: PageProps & { debrid: DebridKey }) {
   const { t } = useTranslation('setup')
+  const { t: ts } = useTranslation('settings')
+  const [byKey, setByKey] = useState(false)
   const service = settings.debrid.service
-  const other = service === 'alldebrid' ? 'realdebrid' : 'alldebrid'
+  if (debrid.connected && !debrid.switching) return <DebridAccountRow service={service} debrid={debrid} />
   return (
     <>
-      <div className="howto">
-        <HowToSteps id={service} />
-      </div>
-      <DebridKeyForm service={service} debrid={debrid} />
-      <button type="button" className="link" onClick={() => onPatch({ debrid: { service: other } })}>
-        {t(`debrid.${other}`)}
+      <h3>{t('debrid.none')}</h3>
+      <SignupRow site="alldebrid" flow="create" title={t('debrid.create')} about={t('debrid.price')} primary fresh={debrid.switching} />
+      <h3>{t('debrid.have')}</h3>
+      {DEBRID_SERVICES.map((id) => (
+        <SignupRow
+          key={id}
+          site={id}
+          flow="signin"
+          title={ts(`download.services.${id}`)}
+          about={t(`debrid.signin.${id}`)}
+          fresh={debrid.switching}
+        />
+      ))}
+      <button type="button" className="link" aria-expanded={byKey} onClick={() => setByKey(!byKey)}>
+        {t('byKey')}
       </button>
+      <KeepAccountLink debrid={debrid} />
+      {byKey ? (
+        <div className="howto">
+          <div className="seg" role="radiogroup" aria-label={ts('download.which')}>
+            {DEBRID_SERVICES.map((id) => (
+              <label className="opt2" key={id}>
+                <input type="radio" name="debrid-service" value={id} checked={service === id} onChange={() => onPatch({ debrid: { service: id } })} />
+                <span className="t">
+                  <b>{ts(`download.services.${id}`)}</b>
+                </span>
+              </label>
+            ))}
+          </div>
+          <DebridKeyForm service={service} debrid={debrid} />
+          <HowToSteps id={service} />
+        </div>
+      ) : null}
     </>
   )
 }
@@ -112,12 +144,14 @@ export function ContentLanguagesPage({ settings, onPatch }: PageProps) {
   )
 }
 
-/** One language's sites that need an account: how to get it, then the boxes to fill. */
+/** One language's sites that need an account: the site's own pages where babidiboo can open them, or how to get the account and the boxes to fill. */
 export function AccountPage({ language, trackers, sites }: { language: string; trackers: TrackerInfo[]; sites: SitesData }) {
   const { t } = useTranslation('setup')
   const catalog = useCatalog()
+  const [byKey, setByKey] = useState(false)
   return trackers.map((tracker) => {
-    const help = isHowTo(tracker.help) ? tracker.help : 'site'
+    const entry = trackerEntry(tracker, language, catalog)
+    const inApp = tracker.id === SIGNUP_SITE
     const saved = sites.accounts.some((a) => a.definitionId === tracker.id && a.enabled)
     return (
       <section className="howto" key={tracker.id} aria-label={tracker.name}>
@@ -127,8 +161,20 @@ export function AccountPage({ language, trackers, sites }: { language: string; t
           </div>
         ) : (
           <>
-            <HowToSteps id={help} name={tracker.name} />
-            <AccountForm entry={trackerEntry(tracker, language, catalog)} idPrefix="setup" onSaved={sites.accountSaved} />
+            {inApp ? (
+              <>
+                <SiteSignup entry={entry} onSaved={sites.accountSaved} />
+                <button type="button" className="link" aria-expanded={byKey} onClick={() => setByKey(!byKey)}>
+                  {t('byKey')}
+                </button>
+              </>
+            ) : null}
+            {!inApp || byKey ? (
+              <>
+                <HowToSteps id={isHowTo(tracker.help) ? tracker.help : 'site'} name={tracker.name} />
+                <AccountForm entry={entry} idPrefix="setup" onSaved={sites.accountSaved} />
+              </>
+            ) : null}
           </>
         )}
       </section>

@@ -122,6 +122,59 @@ describe('one book', () => {
   })
 })
 
+describe('the title in the wanted language', () => {
+  const FRENCH = "Les hommes qui n'aimaient pas les femmes"
+  const SPANISH = 'Cien años de soledad'
+  const ask = (language: string, audio = false) => ({ kind: 'book', bookId: 'ol:dune', language, ...(audio ? { audio } : {}) }) as GrabTarget
+  const listed = async (target: GrabTarget) => (await h.grab.list(target)).rows.map((row) => row.rawName)
+  const solitude = (over: Partial<BookDetails> = {}) =>
+    h.books.set('ol:dune', details({ title: SPANISH, authors: ['Gabriel García Márquez'], titlesIn: { en: ['One Hundred Years of Solitude'], es: [SPANISH], fr: ['Cent ans de solitude'] }, ...over }))
+
+  it('is asked first, in no more searches than without it', async () => {
+    const larsson = { title: 'Män som hatar kvinnor', authors: ['Stieg Larsson'], otherTitles: ['The Girl with the Dragon Tattoo', 'Dragon Tattoo', 'Millennium 1', FRENCH] }
+    h.books.set('ol:dune', details(larsson))
+    await h.grab.auto(ask('fr'))
+    const [torrents, zlibrary] = [h.searches.length, h.zlibrary.asked.length]
+    expect(h.zlibrary.asked.join()).not.toContain(FRENCH)
+
+    h.searches.length = h.zlibrary.asked.length = 0
+    h.books.set('ol:dune', details({ ...larsson, titlesIn: { en: ['The Girl with the Dragon Tattoo'], fr: [FRENCH] } }))
+    await h.grab.auto(ask('fr'))
+    expect(h.zlibrary.asked[0]).toBe(`${FRENCH} Larsson`)
+    expect(h.zlibrary.asked).toContain('Män som hatar kvinnor')
+    expect([h.searches.length, h.zlibrary.asked.length]).toEqual([torrents, zlibrary])
+  })
+
+  it('makes a copy that states no language one in it, whatever its accents and case, and Auto still wants enough sharers', async () => {
+    solitude()
+    const names = ['Gabriel García Márquez - Cien años de soledad [audible]', 'Cien Años de Soledad.Audiolibro.2polopolo2', 'GABRIEL GARCIA MARQUEZ - CIEN ANOS DE SOLEDAD [audiobook]']
+    h.results = () => names.map((name) => raw(name, 4))
+    expect((await listed(ask('es', true))).sort()).toEqual([...names].sort())
+    expect((await h.grab.auto(ask('es', true))).status).not.toBe('queued')
+    expect(h.enqueued).toEqual([])
+
+    h.results = () => [raw(names[0]!, 5)]
+    expect((await h.grab.auto(ask('es', true))).status).toBe('queued')
+  })
+
+  it('changes nothing for a name that states another language', async () => {
+    solitude()
+    h.results = () => [raw('Gabriel García Márquez - Cien años de soledad FRENCH epub', 50), raw('Gabriel García Márquez - Cien años de soledad PORTUGUESE epub', 50)]
+    expect(await listed(ask('es'))).toEqual([])
+  })
+
+  it.each([
+    ['is the English one', { en: ['Dune'], fr: ['Dune'] }, 'Frank Herbert - Dune epub', 'Dune'],
+    ['differs from the English one by its article', { en: ['The Hobbit'], fr: ['Le Hobbit'] }, 'Frank Herbert - Le Hobbit epub', 'The Hobbit'],
+    ['is in a language the catalog does not state', { en: ['The Stranger'] }, "Frank Herbert - L'Étranger epub", "L'Étranger"],
+    ['cannot be compared, the English one being unknown', { fr: ["L'Étranger"] }, "Frank Herbert - L'Étranger epub", "L'Étranger"]
+  ])('says nothing of the language when it %s', async (_, titlesIn, name, title) => {
+    h.books.set('ol:dune', details({ title, titlesIn }))
+    h.results = () => [raw(name, 50)]
+    expect(await listed(ask('fr'))).toEqual([])
+  })
+})
+
 describe('the editions found', () => {
   it('knows a publisher under the names of its branches, but not another house', () => {
     const editions = groupEditions(['HarperCollins', 'HarperCollins UK', 'HarperCollins Publishers Ltd', 'Harper'].map((publisher) => copy(publisher, { publisher, year: 2009 })), [])

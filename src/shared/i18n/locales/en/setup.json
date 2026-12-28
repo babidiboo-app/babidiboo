@@ -20,7 +20,7 @@
     },
     "debrid": {
       "title": "Connect your account",
-      "sub": "Follow these steps, paste the key at the end, and you never have to think about it again."
+      "sub": "Sign in once and babidiboo connects itself. There is no key to copy."
     },
     "languages": {
       "title": "Your languages",
@@ -28,22 +28,22 @@
     },
     "account": {
       "title": "Content in {{language}}",
-      "sub": "To get films and shows in {{language}}, babidiboo needs you to have an account with {{sites}}. No need to understand the details: follow the steps and paste what it asks for."
+      "sub": "To get films and shows in {{language}}, babidiboo needs you to have an account with {{sites}}. We guide you step by step."
     },
     "quality": {
       "title": "Quality",
-      "sub": "We chose settings that suit most people. Just press Next, or customize them."
+      "sub": "We chose settings that suit most people. Just press Done, or customize them."
     },
-    "start": {
-      "title": "Start",
-      "sub": "One last thing. Then you can start."
+    "debridConnected": {
+      "title": "Your account is connected",
+      "sub": "You never have to think about it again."
     }
   },
   "protection": {
     "recommended": "Recommended",
     "debrid": {
-      "name": "Use an AllDebrid account",
-      "about": "AllDebrid downloads for you, so other people never see your connection. No VPN needed. We show you how to set it up on the next page."
+      "name": "Use an AllDebrid or Real-Debrid account",
+      "about": "The service downloads for you, so other people never see your connection. No VPN needed. Next, you sign in, or we help you create an account."
     },
     "vpn": {
       "name": "I already have a VPN",
@@ -54,12 +54,19 @@
       "about": "It works, but your connection is visible to others while you download."
     },
     "noneWarning": "Depending on your country, you could receive a warning letter or a fine. You can add protection at any time in Settings.",
-    "cost": "AllDebrid and VPNs are paid services, run by other companies. They are very cheap, a few euros a month, and we strongly recommend having one."
+    "cost": "These accounts and VPNs are paid services, run by other companies. They cost a few euros a month, and we strongly recommend having one."
   },
   "debrid": {
-    "realdebrid": "I already have a Real-Debrid account",
-    "alldebrid": "Use AllDebrid instead"
+    "none": "I do not have an account yet",
+    "create": "Create an AllDebrid account",
+    "price": "A paid service, from €2.99 for 30 days, paid to AllDebrid. We guide you step by step.",
+    "have": "I already have an account",
+    "signin": {
+      "alldebrid": "Sign in with your usual email and password.",
+      "realdebrid": "Sign in with your usual username and password."
+    }
   },
+  "byKey": "I have a key and want to paste it myself",
   "languages": {
     "none": "No, the original version is fine"
   },
@@ -73,7 +80,7 @@
   },
   "skip": {
     "debrid": {
-      "help": "No account yet? You can go on without it and add it later in Settings. Until then, your downloads are not protected.",
+      "help": "You can go on without an account and add it later in Settings. Until then, your downloads are not protected.",
       "go": "I'll do this later"
     },
     "account": {

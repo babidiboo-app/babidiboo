@@ -68,6 +68,12 @@
     "remove": "Remove “{{query}}” from recent searches",
     "hint": "Recent searches show under the box. Up and down arrows pick one, Enter searches it, Delete removes it."
   },
+  "check": {
+    "title": "{{site}}: human check",
+    "help": "{{site}} wants to know you are a person. Tick its box below and the search goes on. If you close this, {{site}} is left out for 10 minutes.",
+    "close": "Close",
+    "loading": "Opening the page…"
+  },
   "marks": {
     "downloaded": "Downloaded",
     "partly": "Partly downloaded",
@@ -163,8 +169,9 @@
       "copy": "{{languages}}, in {{quality}}",
       "best": "Closest",
       "noVoices": "No {{language}} voices",
-      "more_one": "and 1 more copy for the other episodes",
-      "more_other": "and {{count}} more copies for the other episodes",
+      "planSpoken": "{{copies}} in {{languages}}",
+      "planNoVoices_one": "No {{language}} voices in 1 of them",
+      "planNoVoices_other": "No {{language}} voices in {{count}} of them",
       "change": "Change languages"
     },
     "subtitles": {
@@ -197,6 +204,33 @@
       "fewSharers": "Few people share it, so it may be slow.",
       "tooBig": "It takes more space than usual ({{size}}).",
       "extraAudio": "Also has {{languages}} audio; you can remove it once downloaded.",
+      "outsideIntro": "No copy fits your settings. This is the best of the others.",
+      "noResolution": "It does not say how sharp its picture is; your settings ask for {{wanted}}.",
+      "otherResolution": "Its picture is {{resolution}}; your settings ask for {{wanted}}.",
+      "episodeSize": "About {{size}} an episode.",
+      "tooBigEpisode": "About {{size}} an episode, more space than usual.",
+      "formatUnstated": "It does not say which video format it uses, so it may not play on every device.",
+      "planTitle": "Download these {{copies}} copies of “{{title}}”?",
+      "planIntro": "No copy fits your settings. These are the best of the others.",
+      "planPictures": "Picture quality: {{pictures}}; your settings ask for {{wanted}}.",
+      "planResolution": "{{copies}} in {{resolution}}",
+      "planUnstated": "{{copies}} not stated",
+      "planEpisodeSize": "From {{from}} to {{to}} an episode.",
+      "planTooBig_one": "1 of them takes more space than usual.",
+      "planTooBig_other": "{{count}} of them take more space than usual.",
+      "planAllTooBig": "They all take more space than usual.",
+      "planFormatUnstated_one": "1 of them does not say which video format it uses, so it may not play on every device.",
+      "planFormatUnstated_other": "{{count}} of them do not say which video format they use, so they may not play on every device.",
+      "planAllFormatUnstated": "None of them says which video format it uses, so they may not play on every device.",
+      "copyLeft_one": "1 episode is not in this copy.",
+      "copyLeft_other": "{{count}} episodes are not in this copy.",
+      "planLeft_one": "1 episode is in none of these copies.",
+      "planLeft_other": "{{count}} episodes are in none of these copies.",
+      "planSize": "{{copies}} copies · about {{size}} in all",
+      "planSizeAtLeast": "{{copies}} copies · at least {{size}} in all",
+      "planSizeUnknown": "{{copies}} copies · size not stated",
+      "waiting_one": "{{sites}} is still waiting for the human check; a better copy may be there.",
+      "waiting_other": "{{sites}} are still waiting for the human checks; a better copy may be there.",
       "download": "Download",
       "interactiveSub": "See every copy found and pick one yourself",
       "notNow": "Not now"
@@ -221,6 +255,17 @@
       "takeBest": "Take the best copy",
       "remember": "Remember my choice and don’t ask again",
       "rememberSub": "You can turn this back on in Settings."
+    },
+    "musicUnsure": {
+      "title": "{{title}}: take this copy?",
+      "text": "No good copy says which format it uses. This is the best one. We worked out its format from its size and length, so it is not confirmed.",
+      "format": "Probably {{format}}, not confirmed.",
+      "take": "Take this copy",
+      "formats": {
+        "mp3_320": "MP3 320",
+        "lossy": "MP3 or AAC",
+        "flac": "FLAC"
+      }
     },
     "units": {
       "episodes": "episodes",

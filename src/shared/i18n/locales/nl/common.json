@@ -68,6 +68,12 @@
     "remove": "“{{query}}” uit recente zoekopdrachten halen",
     "hint": "Recente zoekopdrachten staan onder het vak. Pijltje omhoog en omlaag kiest er een, Enter zoekt ernaar, Delete haalt hem weg."
   },
+  "check": {
+    "title": "{{site}}: controle “ik ben een mens”",
+    "help": "{{site}} wil weten of je een mens bent. Vink hieronder het vakje aan en het zoeken gaat verder. Als je dit sluit, wordt {{site}} 10 minuten overgeslagen.",
+    "close": "Sluiten",
+    "loading": "De pagina wordt geopend…"
+  },
   "marks": {
     "downloaded": "Gedownload",
     "partly": "Deels gedownload",
@@ -163,8 +169,9 @@
       "copy": "{{languages}}, in {{quality}}",
       "best": "Dichtstbij",
       "noVoices": "Geen {{language}} gesproken",
-      "more_one": "en nog 1 versie voor de andere afleveringen",
-      "more_other": "en nog {{count}} versies voor de andere afleveringen",
+      "planSpoken": "{{copies}} in {{languages}}",
+      "planNoVoices_one": "Geen {{language}} gesproken in 1 ervan",
+      "planNoVoices_other": "Geen {{language}} gesproken in {{count}} ervan",
       "change": "Talen wijzigen"
     },
     "subtitles": {
@@ -197,6 +204,33 @@
       "fewSharers": "Weinig mensen delen hem, dus het kan traag gaan.",
       "tooBig": "Hij neemt meer ruimte in dan gewoonlijk ({{size}}).",
       "extraAudio": "Heeft ook geluid in het {{languages}}; dat kun je na het downloaden weghalen.",
+      "outsideIntro": "Geen versie past bij je instellingen. Dit is de beste van de andere.",
+      "noResolution": "Hij zegt niet hoe scherp het beeld is; je instellingen vragen {{wanted}}.",
+      "otherResolution": "Het beeld is {{resolution}}; je instellingen vragen {{wanted}}.",
+      "episodeSize": "Ongeveer {{size}} per aflevering.",
+      "tooBigEpisode": "Ongeveer {{size}} per aflevering, meer ruimte dan gewoonlijk.",
+      "formatUnstated": "Hij zegt niet welk videoformaat hij gebruikt, dus hij speelt misschien niet op elk apparaat af.",
+      "planTitle": "Deze {{copies}} versies van “{{title}}” downloaden?",
+      "planIntro": "Geen versie past bij je instellingen. Dit zijn de beste van de andere.",
+      "planPictures": "Beeldkwaliteit: {{pictures}}; je instellingen vragen {{wanted}}.",
+      "planResolution": "{{copies}} in {{resolution}}",
+      "planUnstated": "{{copies}} niet vermeld",
+      "planEpisodeSize": "Van {{from}} tot {{to}} per aflevering.",
+      "planTooBig_one": "1 ervan neemt meer ruimte in dan gewoonlijk.",
+      "planTooBig_other": "{{count}} ervan nemen meer ruimte in dan gewoonlijk.",
+      "planAllTooBig": "Ze nemen allemaal meer ruimte in dan gewoonlijk.",
+      "planFormatUnstated_one": "1 ervan zegt niet welk videoformaat hij gebruikt, dus hij speelt misschien niet op elk apparaat af.",
+      "planFormatUnstated_other": "{{count}} ervan zeggen niet welk videoformaat ze gebruiken, dus ze spelen misschien niet op elk apparaat af.",
+      "planAllFormatUnstated": "Geen ervan zegt welk videoformaat hij gebruikt, dus ze spelen misschien niet op elk apparaat af.",
+      "copyLeft_one": "1 aflevering zit niet in deze versie.",
+      "copyLeft_other": "{{count}} afleveringen zitten niet in deze versie.",
+      "planLeft_one": "1 aflevering zit in geen van deze versies.",
+      "planLeft_other": "{{count}} afleveringen zitten in geen van deze versies.",
+      "planSize": "{{copies}} versies · samen ongeveer {{size}}",
+      "planSizeAtLeast": "{{copies}} versies · samen minstens {{size}}",
+      "planSizeUnknown": "{{copies}} versies · grootte niet vermeld",
+      "waiting_one": "{{sites}} wacht nog op de controle “ik ben een mens”; misschien staat daar een betere versie.",
+      "waiting_other": "{{sites}} wachten nog op de controles “ik ben een mens”; misschien staat daar een betere versie.",
       "download": "Downloaden",
       "interactiveSub": "Alle gevonden versies zien en zelf een kiezen",
       "notNow": "Niet nu"
@@ -221,6 +255,17 @@
       "takeBest": "De beste kopie nemen",
       "remember": "Mijn keuze onthouden en niet meer vragen",
       "rememberSub": "Je kunt dit weer aanzetten in de Instellingen."
+    },
+    "musicUnsure": {
+      "title": "{{title}}: deze kopie nemen?",
+      "text": "Geen enkele goede kopie zegt welk formaat ze gebruikt. Dit is de beste. We hebben het formaat afgeleid uit de grootte en de lengte, dus het is niet bevestigd.",
+      "format": "Waarschijnlijk {{format}}, niet bevestigd.",
+      "take": "Deze kopie nemen",
+      "formats": {
+        "mp3_320": "MP3 320",
+        "lossy": "MP3 of AAC",
+        "flac": "FLAC"
+      }
     },
     "units": {
       "episodes": "afleveringen",

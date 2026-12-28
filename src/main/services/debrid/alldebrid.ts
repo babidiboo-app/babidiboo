@@ -50,6 +50,9 @@ const KINDS: Record<string, FailureKind> = {
   LINK_NOT_SUPPORTED: 'noSource',
   MAGNET_INVALID_ID: 'notFound',
   DELAYED_INVALID_ID: 'notFound',
+  PIN_EXPIRED: 'notFound',
+  PIN_INVALID: 'notFound',
+  PIN_ALREADY_AUTHED: 'notFound',
   MAGNET_TOO_MANY_ACTIVE: 'busy',
   LINK_TOO_MANY_DOWNLOADS: 'busy',
   LINK_HOST_FULL: 'busy',
@@ -66,6 +69,20 @@ export function allDebridFailure(error: AdError | undefined, status: number): Ap
   if (/slow_down|rate limit/i.test(`${code} ${error?.message ?? ''}`)) return new ApiFailure('busy', text)
   if (status === 401) return new ApiFailure('badKey', text)
   return new ApiFailure('refused', text)
+}
+
+/** The data of an answer; throws the failure it describes. */
+export function readAllDebrid<T>(response: HttpResponse): T {
+  let envelope: AdEnvelope<T> | null = null
+  try {
+    envelope = JSON.parse(new TextDecoder().decode(response.body)) as AdEnvelope<T>
+  } catch {
+    // Not JSON: the docs say that counts as a failed request.
+  }
+  if (envelope?.status === 'error') throw allDebridFailure(envelope.error, response.status)
+  if (response.status < 200 || response.status >= 300 || envelope?.status !== 'success' || envelope.data === undefined)
+    throw allDebridFailure(undefined, response.status)
+  return envelope.data
 }
 
 /** Status codes 5–15 of magnet/status: what each means for the user. */
@@ -100,7 +117,7 @@ export function createAllDebrid(http: PoliteClient, apiKey: string, options: { s
   const form = { 'content-type': 'application/x-www-form-urlencoded' }
 
   async function call<T>(path: string, init: { method?: 'GET' | 'POST'; headers?: Record<string, string>; body?: string | Uint8Array } = {}): Promise<T> {
-    const response: HttpResponse = await http.request({
+    const response = await http.request({
       url: `${API_BASE.alldebrid}${path}`,
       method: init.method ?? 'GET',
       headers: { accept: 'application/json', ...auth, ...init.headers },
@@ -109,16 +126,7 @@ export function createAllDebrid(http: PoliteClient, apiKey: string, options: { s
       // gives back the same torrent, and the rest only reads, unlocks a link or deletes.
       idempotent: true
     })
-    let envelope: AdEnvelope<T> | null = null
-    try {
-      envelope = JSON.parse(new TextDecoder().decode(response.body)) as AdEnvelope<T>
-    } catch {
-      // Not JSON: the docs say that counts as a failed request.
-    }
-    if (envelope?.status === 'error') throw allDebridFailure(envelope.error, response.status)
-    if (response.status < 200 || response.status >= 300 || envelope?.status !== 'success' || envelope.data === undefined)
-      throw allDebridFailure(undefined, response.status)
-    return envelope.data
+    return readAllDebrid<T>(response)
   }
 
   const post = <T>(path: string, params: URLSearchParams) => call<T>(path, { method: 'POST', headers: form, body: params.toString() })

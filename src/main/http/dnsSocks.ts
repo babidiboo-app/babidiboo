@@ -9,8 +9,8 @@
 //   send to the same public DoH servers. A web page cannot speak SOCKS to it (an HTTP request
 //   fails the very first byte, the SOCKS version).
 import { randomBytes } from 'node:crypto'
-import { connect, createServer, isIP, type Server, type Socket } from 'node:net'
-import type { ResolvedAddress } from './privateDns'
+import { connect, createServer, type Server, type Socket } from 'node:net'
+import { connectLookup, type ResolvedAddress } from './privateDns'
 
 export interface DnsSocks {
   /** startDnsSocks: socks5h://user:password@127.0.0.1:port, for yt-dlp's --proxy. startChromiumSocks: socks5://127.0.0.1:port, a Chromium proxy rule. */
@@ -126,20 +126,9 @@ async function handle(client: Socket, login: Login | null, lookup: Lookup): Prom
       return
     }
     clearTimeout(timer)
-    // An IP address goes as it is; a name is looked up by the app, never the system, and the
-    // connection goes to the address it found.
-    let address = host
-    if (!isIP(host)) {
-      try {
-        const found = await lookup(host)
-        address = (found.find((a) => a.family === 4) ?? found[0])?.address ?? ''
-        if (!address) throw Object.assign(new Error(`no address for ${host}`), { code: 'ENOTFOUND' })
-      } catch (error) {
-        client.end(reply(replyCode(error as NodeJS.ErrnoException)))
-        return
-      }
-    }
-    const upstream = connect({ host: address, port })
+    // An IP address goes as it is; a name is looked up by the app, never the system. Node picks
+    // among the addresses exactly as it does for the app's own fetch (privateDns.ts, `lookup`).
+    const upstream = connect({ host, port, lookup: connectLookup(lookup) })
     upstream.once('error', (error: NodeJS.ErrnoException) => {
       if (!client.destroyed) client.end(reply(replyCode(error)))
     })

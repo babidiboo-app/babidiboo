@@ -163,7 +163,8 @@ describe('1337x (html, hand-trimmed page)', () => {
 })
 
 describe('EZTV (html, hand-trimmed page)', () => {
-  const eztv = site('eztv', 'https://eztvx.to/')
+  // Not shipped any more (the site was hacked); its definition stays as the sample of an old-style one.
+  const eztv: SiteConfig = { def: parseDefinition(fixture('indexers', 'eztv.yml')), link: 'https://eztvx.to/', values: {} }
   it('searches by slug, after dropping a bare season tag', () => {
     const [request] = buildRequests(eztv, { media: 'tv', text: 'The Bear S02', season: 2 })
     expect(request!.url).toBe('https://eztvx.to/search/The-Bear')

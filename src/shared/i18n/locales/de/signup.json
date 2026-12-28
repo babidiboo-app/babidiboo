@@ -1,0 +1,101 @@
+{
+  "sites": {
+    "alldebrid": "AllDebrid",
+    "realdebrid": "Real-Debrid",
+    "c411": "C411"
+  },
+  "title": {
+    "create": "Dein {{site}}-Konto erstellen",
+    "signin": "Bei {{site}} anmelden"
+  },
+  "close": "Schließen",
+  "next": "Nächster Schritt",
+  "showAgain": "Diese Seite wieder zeigen",
+  "inBrowser": "In meinem Browser öffnen",
+  "tryAgain": "Noch einmal versuchen",
+  "loading": "Die Seite wird geöffnet…",
+  "pageFailed": "Die Seite von {{site}} ließ sich nicht öffnen. Prüfe deine Verbindung und versuche es noch einmal.",
+  "blocked": "Dieses Fenster öffnet {{host}} nicht. Wenn du die Seite brauchst, öffne sie in deinem Browser.",
+  "choice": {
+    "create": {
+      "title": "Ich bin neu bei {{site}}",
+      "about": "Erstelle dein Konto hier. Wir führen dich durch.",
+      "c411": "Erstelle dein Konto hier. Du musst mindestens 18 sein, und manchmal brauchst du eine Einladung.",
+      "go": "Mein Konto erstellen"
+    },
+    "signin": {
+      "title": "Ich habe schon ein Konto",
+      "about": "Melde dich einmal an, und babidiboo verbindet sich von selbst.",
+      "c411": "Melde dich an und erstelle auf der Seite einen Schlüssel. babidiboo verbindet sich selbst.",
+      "go": "Anmelden"
+    }
+  },
+  "steps": {
+    "account": "Erstelle dein Konto",
+    "email": "Bestätige deine E-Mail",
+    "signin": "Melde dich an",
+    "plan": "Wähle ein Angebot",
+    "allow": "Erlaube babidiboo",
+    "connect": "Verbinde babidiboo"
+  },
+  "done": {
+    "account": "Konto erstellt",
+    "email": "E-Mail bestätigt",
+    "signin": "Angemeldet",
+    "plan": "Angebot gewählt",
+    "allow": "babidiboo erlaubt",
+    "connect": "babidiboo verbunden"
+  },
+  "help": {
+    "alldebrid": {
+      "account": "Gib deine E-Mail-Adresse ein und wähle ein Passwort. Setze das Häkchen bei den Bedingungen und, falls gefragt, auch bei der Prüfung, ob du ein Mensch bist. Drücke dann den grünen Knopf.",
+      "plan": "„One-time“ verlängert sich nicht von selbst. „Subscription“ kostet weniger und verlängert sich alle 30 Tage."
+    },
+    "c411": {
+      "account": "Die Seite ist auf Französisch. Von oben nach unten: ein Benutzername, deine E-Mail-Adresse, dann zweimal ein Passwort. Setze das Häkchen bei der Prüfung, ob du ein Mensch bist, falls die Seite fragt. Zum Schluss der gelbe Knopf. Du musst mindestens 18 sein, und jede Person darf nur ein Konto haben. Manchmal nimmt C411 nur Leute auf, die ein Mitglied eingeladen hat.",
+      "signin": "Nimm den Benutzernamen und das Passwort deines C411-Kontos. Setze, falls gefragt, das Häkchen bei der Prüfung, ob du ein Mensch bist."
+    },
+    "email": "Suche eine E-Mail von {{site}} und folge ihr. Nichts da? Schau im Spam-Ordner nach.",
+    "signin": "Gib deine E-Mail-Adresse und dein Passwort ein. Setze, falls gefragt, das Häkchen bei der Prüfung, ob du ein Mensch bist, und drücke dann den grünen Knopf.",
+    "plan": "Dein Konto braucht ein bezahltes Angebot, bevor babidiboo es nutzen kann.",
+    "connect": "Drück auf der Seite auf „Créer une clé“, lass das angekreuzte Recht so, wie es ist, und gib dein C411-Passwort noch einmal ein. babidiboo übernimmt den neuen Schlüssel von selbst. Schon 5 Schlüssel auf der Seite? Lösche zuerst einen. Falls nichts passiert, kopiere den Schlüssel aus dem grünen Kasten und füge ihn hier ein."
+  },
+  "link": {
+    "asking": "Ich frage {{site}} nach einem Code…",
+    "alldebrid": {
+      "code": "Prüfe, ob die Seite diesen Code zeigt, und drücke dann den grünen Knopf. Du musst keinen Schlüssel kopieren.",
+      "allow": "Drücke auf der Seite den grünen Knopf. Du musst keinen Schlüssel kopieren."
+    },
+    "realdebrid": {
+      "code": "Gib diesen Code auf der Seite ein, melde dich an und erlaube dann babidiboo. Du musst keinen Schlüssel kopieren.",
+      "allow": "Melde dich auf der Seite an und erlaube dann babidiboo. Du musst keinen Schlüssel kopieren."
+    },
+    "key": {
+      "checking": "Dein neuer Schlüssel ist da. Ich prüfe ihn bei {{site}}…",
+      "offline": "Ich kann deinen neuen Schlüssel gerade nicht prüfen. Ich versuche es weiter. Wenn ein Fenster von {{site}} eine Prüfung verlangt, mach sie dort.",
+      "refused": "{{site}} hat den neuen Schlüssel nicht angenommen. Kopiere ihn aus dem grünen Kasten und füge ihn hier ein, oder erstelle einen anderen.",
+      "unchecked": "Ich konnte den neuen Schlüssel nicht prüfen. Kopiere ihn aus dem grünen Kasten und füge ihn hier ein."
+    },
+    "waiting": "Ich warte auf deine Bestätigung…",
+    "offline": "Ich erreiche {{site}} gerade nicht. Ich versuche es weiter.",
+    "checking": "Ich lese dein Konto…",
+    "connected": "Dein Konto ist verbunden.",
+    "expired": "Dieser Code ist abgelaufen.",
+    "newCode": "Neuen Code holen",
+    "failed": {
+      "network": "Ich konnte {{site}} nicht erreichen. Prüfe deine Verbindung und versuche es noch einmal.",
+      "refused": "{{site}} hat die Verbindung nicht angenommen.",
+      "noPlan": "Du bist angemeldet, aber dieses Konto hat kein aktives Angebot."
+    }
+  },
+  "foot": {
+    "page": "Das ist die echte Seite von {{site}}. babidiboo sieht dein Passwort nicht.",
+    "pay": "Du bezahlst direkt bei {{site}}. babidiboo sieht deine Karte nicht."
+  },
+  "account": {
+    "until": "Verbunden. Premium bis {{date}}.",
+    "noEnd": "Verbunden.",
+    "another": "Anderes Konto nutzen",
+    "keep": "Mein jetziges Konto behalten"
+  }
+}

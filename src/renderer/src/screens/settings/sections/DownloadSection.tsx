@@ -8,6 +8,8 @@ import type { SectionProps } from './types'
 import type { DebridKey } from './useDebridKey'
 import { DebridKeyForm } from './DebridKeyForm'
 import { HowToButton } from './HowToWindow'
+import { KeepAccountLink } from '../../signup/DebridConnect'
+import { SignupChoices } from '../../signup/SignupChoices'
 import { WhyDebridWindow } from './WhyDebridWindow'
 
 interface Props extends SectionProps {
@@ -19,6 +21,7 @@ export function DownloadSection({ settings, onPatch, debrid }: Props) {
   const torrent = settings.downloadMethod === 'torrent'
   const service = settings.debrid.service
   const [why, setWhy] = useState(false)
+  const { t: tc } = useTranslation('signup')
 
   return (
     <Group title={t('download.title')}>
@@ -69,8 +72,23 @@ export function DownloadSection({ settings, onPatch, debrid }: Props) {
                 </label>
               ))}
             </div>
+            {/* By what main holds, not by the key box: the rows must not come and go while someone types. */}
+            {settings.debrid.account && !debrid.switching ? null : (
+              <>
+                {/* A window open for one service must not stay for the other. */}
+                <SignupChoices key={service} site={service} fresh={debrid.switching} />
+                <KeepAccountLink debrid={debrid} />
+              </>
+            )}
             <DebridKeyForm service={service} debrid={debrid} />
-            <HowToButton id={service} />
+            <div className="btns">
+              <HowToButton id={service} />
+              {debrid.connected && !debrid.switching ? (
+                <button type="button" className="link" onClick={() => debrid.setSwitching(true)}>
+                  {tc('account.another')}
+                </button>
+              ) : null}
+            </div>
           </div>
         )}
       </div>

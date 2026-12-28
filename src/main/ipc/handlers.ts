@@ -45,6 +45,14 @@ export function createHandlers(s: Services, platform: Platform): Handlers {
 
     'debrid.checkKey': ({ service, apiKey }) => s.debrid.checkKey(service, apiKey),
 
+    'check.place': ({ area }) => s.cloudflare.place(area),
+    'check.close': () => s.cloudflare.dismiss(),
+    'signup.open': (req) => s.signup.open(req),
+    'signup.show': ({ step }) => s.signup.show(step),
+    'signup.place': ({ area }) => s.signup.place(area),
+    'signup.close': () => s.signup.close(),
+    'signup.openInBrowser': () => platform.openExternal(s.signup.browserAddress()),
+
     'indexers.recommended': () => s.indexers.recommended(),
     'indexers.catalog': () => s.indexers.catalog(),
     'indexers.accounts': () => s.indexers.accounts(),

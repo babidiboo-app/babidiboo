@@ -49,6 +49,7 @@ function setup() {
     calls,
     dohFails: (message: string) => (doh = () => Promise.reject(new Error(message))),
     dohWorks: () => (doh = async () => DOH_ANSWER),
+    dohAnswers: (answer: ResolvedAddress[]) => (doh = async () => answer),
     /** The next DoH answers in order: an Error message fails that try, `ok` answers DOH_ANSWER; then DoH works. */
     dohSequence: (...answers: (string | 'ok')[]) => {
       doh = () => {
@@ -76,6 +77,14 @@ describe('private DNS', () => {
     await expect(s.dns.lookup('1337x.to')).resolves.toEqual(DOH_ANSWER)
     expect(s.calls.doh).toEqual(['1337x.to'])
     expect(s.calls.system).toEqual([])
+  })
+
+  it('gives IPv4 addresses first, whatever order DoH answers in', async () => {
+    const s = setup()
+    const v6 = (address: string): ResolvedAddress => ({ address, family: 6 })
+    const v4 = (address: string): ResolvedAddress => ({ address, family: 4 })
+    s.dohAnswers([v6('2001:db8::1'), v6('2001:db8::2'), v4('203.0.113.10'), v4('203.0.113.11')])
+    await expect(s.dns.lookup('1337x.to')).resolves.toEqual([v4('203.0.113.10'), v4('203.0.113.11'), v6('2001:db8::1'), v6('2001:db8::2')])
   })
 
   it('a name DoH says does not exist fails as not found, without asking the system', async () => {

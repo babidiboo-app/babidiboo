@@ -1,5 +1,5 @@
 // Internal shapes shared by the grab modules.
-import type { AudioLanguage, ConfirmCopy, GrabFormat, NearMiss, ReleaseRow, Settings, VersionFound } from '@shared/types'
+import type { AudioLanguage, ClosestPlan, ConfirmCopy, GrabFormat, NearMiss, OutsideLimits, OutsidePlan, ReleaseRow, Settings, VersionFound } from '@shared/types'
 import type { BooksService } from '../books/types'
 import type { DownloadsService } from '../downloads'
 import type { EnqueueRequest } from '../downloads/types'
@@ -46,7 +46,7 @@ export interface Candidate {
   request: EnqueueRequest
   /** The torrent behind the row; null for YouTube Music and Z-Library rows. */
   raw: RawRelease | null
-  /** Video: its name states no format (guessed or unknown); Auto takes it as the best only after the person agrees or has said to remember. */
+  /** Its name states no format (video: guessed or unknown; music: guessed); Auto takes it as the best only after the person agrees or (video) has said to remember. */
   askFirst: boolean
   /** Video: it passes every hard limit, so Auto may take it (asking first when `askFirst`). */
   ok: boolean
@@ -54,6 +54,10 @@ export interface Candidate {
   missing: string[]
   /** Video: the score it earned in its ranking (see releases/score.ts); higher is better. */
   score: number
+  /** TV: what one episode of it weighs; absent or null when it cannot be told. */
+  episodeBytes?: number | null
+  /** Video: it fails only the resolution and size limits; Auto may offer it when no copy passes (see Ranked.outside). */
+  outside?: { limits: OutsideLimits; score: number }
 }
 
 /** What Auto does with an unsure best copy, once answered (in the window) or remembered (Settings): see `unsure.ts`. */
@@ -76,6 +80,8 @@ export interface AutoResult {
   offer?: NearMissOffer
   /** Nothing queued because every copy that would do lacks a must-have spoken language: the closest ones, best first (attended runs only). */
   closest?: ClosestOffer[]
+  /** Nothing queued because every copy misses the resolution or size limits: the best of them (attended runs only). */
+  outside?: OutsideOffer
   /** Nothing queued: the copy Auto would take says it carries other subtitles than the ones wanted, and no comparable copy has them. */
   lacking?: SubtitlesOffer
   /** Video, when no version was chosen: the versions among the copies Auto may take (see versions.ts). Two or more = the person is asked first. */
@@ -89,14 +95,11 @@ export interface NearMissOffer {
   request: EnqueueRequest
 }
 
-/** A copy (for a season or a show, the first copy of a plan) that lacks must-have spoken languages, and what to queue if the person takes it. */
-export interface ClosestOffer {
-  copy: ConfirmCopy
-  missing: string[]
-  /** Season or show: the plan's other downloads. */
-  more: number
-  requests: EnqueueRequest[]
-}
+/** A copy (for a season or a show it may take several: a plan) that lacks must-have spoken languages, and what to queue if the person takes it. `left`: how many wanted episodes the copy does not hold. */
+export type ClosestOffer = { requests: EnqueueRequest[] } & ({ copy: ConfirmCopy; missing: string[]; left: number } | { plan: ClosestPlan })
+
+/** The best copy outside the resolution and size limits (for a season or a show it may take several: a plan), and what to queue on the person's yes. */
+export type OutsideOffer = { requests: EnqueueRequest[] } & ({ copy: ConfirmCopy; limits: OutsideLimits; left: number } | { plan: OutsidePlan })
 
 /** The copy Auto would take, the wanted subtitles it lacks, and what to queue if the person takes it anyway. */
 export interface SubtitlesOffer {

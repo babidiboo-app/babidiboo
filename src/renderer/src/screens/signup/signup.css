@@ -1,0 +1,36 @@
+/* The sign-up window: steps on the left, the site's real page on the right (main draws it over .su-page). */
+.su-scrim{position:fixed;inset:0;z-index:45;padding:16px;background:rgb(0 0 0 / .62)}
+.su-win{width:100%;height:100%;display:grid;grid-template:auto minmax(0,1fr) / 290px minmax(0,1fr);background:var(--panel)}
+.su-bar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:2px solid var(--line)}
+.su-bar .title{margin:0;font-size:18px}
+.su-side{display:flex;flex-direction:column;gap:12px;padding:18px;border-right:2px solid var(--line);overflow-y:auto}
+.su-side p{margin:6px 0 0;font-size:15px;line-height:1.4}
+.su-side ol{list-style:none;margin:0;padding:0}
+.su-side li{margin-bottom:6px;padding:9px 12px;border-left:4px solid var(--line);color:var(--mute)}
+.su-side li b{font-weight:600}
+.su-side li.done,.su-side li.now{border-color:var(--accent)}
+.su-side li.now{background:var(--panel2);color:var(--ink)}
+.su-side li.done button{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.su-side li.done button:hover{color:var(--ink);text-decoration:underline}
+.su-now .btns{margin-top:10px}
+.su-now>.btn{margin-top:10px}
+.su-now .siteform{margin-top:10px}
+.su-side .su-code{font-size:26px;font-weight:600;letter-spacing:.15em}
+.su-side .su-note{margin:0;padding:9px 12px;border-left:4px solid var(--accent);background:var(--panel2)}
+.su-side .su-note.bad{border-color:var(--warn)}
+.su-foot{margin-top:auto;color:var(--mute)}
+.su-foot .link{margin-top:6px}
+.su-main{display:flex;flex-direction:column;min-width:0}
+.su-addr{flex:none;height:36px;padding:7px 14px;background:var(--panel2);color:var(--mute);font-size:15px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.su-addr b{color:var(--ink);font-weight:600}
+.su-page{flex:1;min-height:0;display:grid;place-items:center;text-align:center}
+.su-choices{margin:0 0 12px}
+.seg+.su-choices{margin-top:12px}
+.su-choice{display:flex;align-items:center;gap:16px;margin-bottom:10px;padding:14px 16px;background:var(--panel2)}
+.su-choice>span{flex:1}
+.su-choice b{display:block;font-weight:600}
+.su-choice small{display:block;color:var(--mute);font-size:15px;line-height:1.35}
+.su-choice .btn{flex:none;min-width:190px}
+.su-choice b.ok{color:var(--accent)}
+/* Settings blocks already sit on the lighter stone. */
+.grp .su-choice{background:var(--panel)}

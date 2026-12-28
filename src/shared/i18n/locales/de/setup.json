@@ -20,7 +20,7 @@
     },
     "debrid": {
       "title": "Dein Konto verbinden",
-      "sub": "Folge diesen Schritten, füge am Ende den Schlüssel ein, und du musst nie wieder daran denken."
+      "sub": "Melde dich einmal an, und babidiboo verbindet sich von selbst. Du musst keinen Schlüssel kopieren."
     },
     "languages": {
       "title": "Deine Sprachen",
@@ -28,22 +28,22 @@
     },
     "account": {
       "title": "Filme und Serien auf {{language}}",
-      "sub": "Für Filme und Serien auf {{language}} brauchst du ein Konto bei {{sites}}. Du musst die Einzelheiten nicht verstehen: Folge den Schritten und füge ein, was verlangt wird."
+      "sub": "Für Filme und Serien auf {{language}} brauchst du ein Konto bei {{sites}}. Wir führen dich Schritt für Schritt."
     },
     "quality": {
       "title": "Qualität",
-      "sub": "Wir haben Einstellungen gewählt, die für die meisten passen. Drück einfach auf Weiter oder pass sie an."
+      "sub": "Wir haben Einstellungen gewählt, die für die meisten passen. Drück einfach auf Fertig oder pass sie an."
     },
-    "start": {
-      "title": "Start",
-      "sub": "Noch eine letzte Sache. Dann kann es losgehen."
+    "debridConnected": {
+      "title": "Dein Konto ist verbunden",
+      "sub": "Du musst nie wieder daran denken."
     }
   },
   "protection": {
     "recommended": "Empfohlen",
     "debrid": {
-      "name": "Ein AllDebrid-Konto nutzen",
-      "about": "AllDebrid lädt für dich herunter, andere sehen deine Verbindung also nie. Du brauchst kein VPN. Auf der nächsten Seite zeigen wir dir, wie es geht."
+      "name": "Ein AllDebrid- oder Real-Debrid-Konto nutzen",
+      "about": "Der Dienst lädt für dich herunter, andere sehen deine Verbindung also nie. Du brauchst kein VPN. Danach meldest du dich an, oder wir helfen dir, ein Konto zu erstellen."
     },
     "vpn": {
       "name": "Ich habe schon ein VPN",
@@ -54,12 +54,19 @@
       "about": "Das funktioniert, aber andere können deine Verbindung sehen, während du herunterlädst."
     },
     "noneWarning": "Je nach Land kannst du eine Abmahnung oder eine Geldstrafe bekommen. Du kannst jederzeit in den Einstellungen einen Schutz hinzufügen.",
-    "cost": "AllDebrid und VPNs sind kostenpflichtige Dienste anderer Firmen. Sie sind sehr günstig, ein paar Euro im Monat, und wir empfehlen dir dringend, einen davon zu haben."
+    "cost": "Diese Konten und VPNs sind kostenpflichtige Dienste anderer Firmen. Sie kosten ein paar Euro im Monat, und wir empfehlen dir dringend, einen davon zu haben."
   },
   "debrid": {
-    "realdebrid": "Ich habe schon ein Real-Debrid-Konto",
-    "alldebrid": "Stattdessen AllDebrid nutzen"
+    "none": "Ich habe noch kein Konto",
+    "create": "Ein AllDebrid-Konto erstellen",
+    "price": "Ein kostenpflichtiger Dienst, ab 2,99 € für 30 Tage, zahlbar an AllDebrid. Wir führen dich Schritt für Schritt.",
+    "have": "Ich habe schon ein Konto",
+    "signin": {
+      "alldebrid": "Melde dich mit deiner gewohnten E-Mail-Adresse und deinem Passwort an.",
+      "realdebrid": "Melde dich mit deinem gewohnten Benutzernamen und Passwort an."
+    }
   },
+  "byKey": "Ich habe einen Schlüssel und möchte ihn selbst einfügen",
   "languages": {
     "none": "Nein, die Originalfassung reicht mir"
   },
@@ -73,7 +80,7 @@
   },
   "skip": {
     "debrid": {
-      "help": "Noch kein Konto? Du kannst ohne weitermachen und es später in den Einstellungen hinzufügen. Bis dahin sind deine Downloads nicht geschützt.",
+      "help": "Du kannst ohne Konto weitermachen und es später in den Einstellungen hinzufügen. Bis dahin sind deine Downloads nicht geschützt.",
       "go": "Das mache ich später"
     },
     "account": {

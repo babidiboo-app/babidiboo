@@ -7,7 +7,7 @@
 // message bar and asks any question from there ("Answer now").
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BOOK_LANGUAGES, type AudioLanguage, type AutoLanguages, type BookLanguage, type ClosestCopy, type ConfirmCopy, type FilmVersion, type GrabChoice, type GrabFormat, type GrabOutcome, type GrabPrompt, type GrabTarget, type LanguageRequest, type LanguageWarning, type NearMiss, type VersionFound } from '@shared/types'
+import { BOOK_LANGUAGES, type AudioLanguage, type AutoLanguages, type BookLanguage, type ClosestCopy, type ConfirmCopy, type FilmVersion, type GrabChoice, type GrabFormat, type GrabOutcome, type GrabPrompt, type GrabTarget, type LanguageRequest, type LanguageWarning, type NearMiss, type OutsideLimits, type OutsidePlan, type VersionFound } from '@shared/types'
 import { useNav } from '../../app/nav'
 import { call } from '../../lib/babi'
 import { useDownloadActivity } from '../../lib/DownloadActivity'
@@ -21,6 +21,7 @@ import { VpnModal } from './VpnModal'
 import { errorText } from './errorText'
 import { formatDate, formatSize } from './format'
 import { interactiveParams } from './grabTarget'
+import { leftText, planEpisodeText, planSizeText } from './planText'
 import { sayLocally } from '../../lib/localNotes'
 
 interface NoteAction {
@@ -76,12 +77,21 @@ interface Confirm {
   answer(format: GrabFormat): void
 }
 
-/** Nothing fits every setting, but one copy with the wanted sound comes close: the person says yes or not now. */
+/** Why the offered copy is not taken without asking. */
+type Misses =
+  | { kind: 'near'; copy: ConfirmCopy; nearMiss: NearMiss }
+  /** `waiting`: sites whose check is still open. */
+  | { kind: 'outside'; copy: ConfirmCopy; limits: OutsideLimits; left: number; waiting: string[] }
+  /** Several copies, all taken by the same yes. */
+  | { kind: 'plan'; plan: OutsidePlan; waiting: string[] }
+
+/** Nothing fits every setting, but one copy comes close or some are the best of the others: the person says yes or not now. */
 interface Offer {
   title: string
-  copy: ConfirmCopy
-  nearMiss: NearMiss
+  misses: Misses
   take(): void
+  /** Not now. */
+  refuse(): void
   /** Interactive instead, for the languages this run searched for. */
   others(): void
 }
@@ -146,6 +156,12 @@ export function useLeftBehind(): LeftBehind | null {
 
 // The questions Auto asks before it adds anything; a picked copy is never asked about.
 const ASKS: GrabOutcome['status'][] = ['needsChoice', 'needsVersion', 'needsConfirm', 'needsNearMiss', 'needsClosest', 'needsSubtitles', 'unlikelyLanguages']
+
+/** Such a copy's quality label only says "Unknown", which the question already says in words. */
+const resolutionUnstated = (misses: Misses) => misses.kind === 'outside' && misses.limits.resolution === 'unstated'
+
+/** A resolution as the app writes it. */
+const shownResolution = (resolution: string) => (resolution === '2160p' ? '4K' : resolution)
 
 type BookTarget = Extract<GrabTarget, { kind: 'book' | 'bookVolume' | 'bookSeries' }>
 const isBook = (target: GrabTarget): target is BookTarget => target.kind === 'book' || target.kind === 'bookVolume' || target.kind === 'bookSeries'
@@ -258,9 +274,15 @@ export function GrabScope({ children, background = false }: { children: ReactNod
           setNote(null)
           setOffer({
             title: outcome.title,
-            copy: outcome.copy,
-            nearMiss: outcome.nearMiss,
+            misses:
+              'plan' in outcome
+                ? { kind: 'plan', plan: outcome.plan, waiting: outcome.waiting }
+                : 'outside' in outcome
+                  ? { kind: 'outside', copy: outcome.copy, limits: outcome.outside, left: outcome.left, waiting: outcome.waiting }
+                  : { kind: 'near', copy: outcome.copy, nearMiss: outcome.nearMiss },
             take: () => again({ take: outcome.id }),
+            // Without the copies outside the limits, the request ends as it would have with no copy at all.
+            refuse: () => ('nearMiss' in outcome ? say(t('grab.nothingAdded')) : say(noMatchText(outcome.title, []), [interactive(outcome.title)])),
             others: () => goInteractive(target, outcome.title, request)
           })
           break
@@ -497,15 +519,75 @@ export function GrabScope({ children, background = false }: { children: ReactNod
     answer(choice)
   }
 
+  const waitingText = (sites: string[]): string[] => (sites.length > 0 ? [t('grab.nearMiss.waiting', { count: sites.length, sites: sites.join(', ') })] : [])
+
+  /** The copy outside the resolution and size limits in plain words: what it is and each limit it misses. */
+  const outsideText = ({ copy, limits, left, waiting }: Extract<Misses, { kind: 'outside' }>): string => {
+    const size = limits.episodeBytes ?? copy.sizeBytes
+    const wanted = shownResolution(limits.wanted)
+    const missing = leftText(left, 'copy', t)
+    return [
+      t('grab.nearMiss.outsideIntro'),
+      ...(limits.resolution === 'unstated' ? [t('grab.nearMiss.noResolution', { wanted })] : []),
+      ...(limits.resolution === 'other' ? [t('grab.nearMiss.otherResolution', { resolution: copy.qualityLabel, wanted })] : []),
+      ...(size !== null && limits.episodeBytes !== null
+        ? [t(limits.tooBig ? 'grab.nearMiss.tooBigEpisode' : 'grab.nearMiss.episodeSize', { size: formatSize(size, language) })]
+        : size !== null && limits.tooBig
+          ? [t('grab.nearMiss.tooBig', { size: formatSize(size, language) })]
+          : []),
+      ...(limits.formatUnstated ? [t('grab.nearMiss.formatUnstated')] : []),
+      ...(missing ? [missing] : []),
+      ...waitingText(waiting)
+    ].join(' ')
+  }
+
+  /** Several copies outside the limits in plain words: only what is true of them all, or of how many. */
+  const planText = ({ plan, waiting }: Extract<Misses, { kind: 'plan' }>): string => {
+    const { copies, pictures, tooBig, formatUnstated, left } = plan
+    const perEpisode = planEpisodeText(plan, t, language)
+    const missing = leftText(left, 'plan', t)
+    return [
+      t('grab.nearMiss.planIntro'),
+      ...(pictures.some((p) => p.resolution !== plan.wanted)
+        ? [
+            t('grab.nearMiss.planPictures', {
+              pictures: pictures
+                .map((p) => (p.resolution === null ? t('grab.nearMiss.planUnstated', { copies: p.copies }) : t('grab.nearMiss.planResolution', { copies: p.copies, resolution: shownResolution(p.resolution) })))
+                .join(', '),
+              wanted: shownResolution(plan.wanted)
+            })
+          ]
+        : []),
+      ...(perEpisode ? [perEpisode] : []),
+      ...(tooBig === copies ? [t('grab.nearMiss.planAllTooBig')] : tooBig > 0 ? [t('grab.nearMiss.planTooBig', { count: tooBig })] : []),
+      ...(formatUnstated === copies ? [t('grab.nearMiss.planAllFormatUnstated')] : formatUnstated > 0 ? [t('grab.nearMiss.planFormatUnstated', { count: formatUnstated })] : []),
+      ...(missing ? [missing] : []),
+      ...waitingText(waiting)
+    ].join(' ')
+  }
+
+  /** What Download would take: every copy of a plan, or the one copy. */
+  const downloadSub = (misses: Misses): string => {
+    if (misses.kind === 'plan') return planSizeText(misses.plan, t, language)
+    const { copy } = misses
+    return [resolutionUnstated(misses) ? null : copy.qualityLabel || t('interactive:formatNotStated'), copy.sizeBytes === null ? null : formatSize(copy.sizeBytes, language), copy.site]
+      .filter((part): part is string => !!part)
+      .join(' · ')
+  }
+
   /** The offer in plain words: what it has, then each way it misses (SPEC › Quality for Auto › When nothing fits). */
-  const offerText = ({ copy, nearMiss }: Offer): string =>
-    [
+  const offerText = (misses: Misses): string => {
+    if (misses.kind === 'plan') return planText(misses)
+    if (misses.kind === 'outside') return outsideText(misses)
+    const { copy, nearMiss } = misses
+    return [
       t('grab.nearMiss.intro'),
       t('grab.nearMiss.hasAudio', { language: endonym(nearMiss.language) }),
       ...(nearMiss.fewSharers ? [t('grab.nearMiss.fewSharers')] : []),
       ...(nearMiss.tooBig && copy.sizeBytes !== null ? [t('grab.nearMiss.tooBig', { size: formatSize(copy.sizeBytes, language) })] : []),
       ...(nearMiss.extraLanguages.length > 0 ? [t('grab.nearMiss.extraAudio', { languages: nearMiss.extraLanguages.map(endonym).join(', ') })] : [])
     ].join(' ')
+  }
 
   const closeOffer = (then: () => void) => {
     setOffer(null)
@@ -587,20 +669,18 @@ export function GrabScope({ children, background = false }: { children: ReactNod
       ) : null}
       {offer ? (
         <ChoiceModal
-          title={t('grab.nearMiss.title', { title: offer.title })}
-          text={offerText(offer)}
+          title={offer.misses.kind === 'plan' ? t('grab.nearMiss.planTitle', { title: offer.title, copies: offer.misses.plan.copies }) : t('grab.nearMiss.title', { title: offer.title })}
+          text={offerText(offer.misses)}
           choices={[
             {
               label: t('grab.nearMiss.download'),
-              sub: [offer.copy.qualityLabel || t('interactive:formatNotStated'), offer.copy.sizeBytes === null ? null : formatSize(offer.copy.sizeBytes, language), offer.copy.site]
-                .filter((part): part is string => !!part)
-                .join(' · '),
+              sub: downloadSub(offer.misses),
               onPick: () => closeOffer(offer.take)
             },
             { label: t('actions.interactive'), sub: t('grab.nearMiss.interactiveSub'), onPick: () => closeOffer(offer.others) }
           ]}
           cancelLabel={t('grab.nearMiss.notNow')}
-          onCancel={() => closeOffer(() => say(t('grab.nothingAdded')))}
+          onCancel={() => closeOffer(offer.refuse)}
         />
       ) : null}
       {bookLanguage ? (

@@ -45,9 +45,13 @@ describe('assignFiles', () => {
     expect(assignFiles([numb], [file(0, 'track01.mp3', 9), file(1, 'cover.jpg', 1)]).get(1)?.[0]?.path).toBe('track01.mp3')
   })
 
-  it('falls back to any non-sample file for a lone movie when nothing looks like media', () => {
-    const movie: JobItem = { itemId: 1, kind: 'movie', title: 'Test', season: null, episode: null, fileIndex: null }
-    expect(assignFiles([movie], [file(0, 'a.bin', 10), file(1, 'b.bin', 30)]).get(1)?.[0]?.path).toBe('b.bin')
+  it.each<[string, JobItem]>([
+    ['movie', { itemId: 1, kind: 'movie', title: 'Show', season: null, episode: null, fileIndex: null }],
+    ['episode', episode(1, 2, 2)],
+    ['song', { itemId: 1, kind: 'song', title: 'Show', season: null, episode: null, fileIndex: null }]
+  ])('refuses a torrent that holds an archive or a program instead of the %s', (_kind, item) => {
+    for (const name of ['Show.S02E02.1080p.WEB.zip', 'Show.S02E02.1080p.WEB.exe', 'Show.S02E02.1080p.WEB.mkv.exe'])
+      expect(() => assignFiles([item], [file(0, name, 900), file(1, 'readme.txt', 1)])).toThrow(MethodFailure)
   })
 
   it('never gives a book the biggest file when no file is that volume', () => {

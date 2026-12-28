@@ -9,6 +9,18 @@ import type { EventBus } from '../../app/events'
 import { isAbsolutePath } from '../../app/paths'
 import type { SecretStore } from './secrets'
 
+/** What renews a Real-Debrid key that came from its sign-in page: credentials bound to the user. */
+export interface DebridRenewal {
+  clientId: string
+  clientSecret: string
+  refreshToken: string
+  /** Epoch ms the stored key ends at. */
+  expiresAt: number
+}
+
+/** Not a SecretName: the renderer cannot name it, not even to ask whether it is set. */
+const DEBRID_RENEWAL = 'debridRenewal'
+
 export interface SettingsService {
   get(): Settings
   /** Deep-merges the patch (arrays replace), saves, emits settings.changed, returns the result. */
@@ -16,7 +28,12 @@ export interface SettingsService {
   setupDone(): boolean
   /** Saves the wizard's answers and marks setup done in one transaction. */
   completeSetup(patch: SettingsPatch): Settings
+  /** A debridKey set here is one the user typed (or null, disconnected): what renewed the last one goes. */
   setSecret(name: SecretName, value: string | null): void
+  /** Main-only: stores a checked key with what renews it (null = nothing does). */
+  setDebridKey(key: string, renewal: DebridRenewal | null): void
+  /** Main-only: what renews the stored key, or null. */
+  debridRenewal(): DebridRenewal | null
   secretsSet(): Record<SecretName, boolean>
   /** Main-only: the stored key for an outside service. Never sent to the renderer. */
   secret(name: SecretName): string | null
@@ -106,12 +123,26 @@ export function createSettingsService({ db, events, secrets, defaults, pathApi =
 
   function save(patch: SettingsPatch): Settings {
     const clean = cleanFolders(patch, pathApi)
-    const next = check(merge(get(), clean))
+    const held = get()
+    const next = check(merge(held, clean))
+    // A key only opens the service it was checked with.
+    if (next.debrid.service !== held.debrid.service && !clean.debrid?.account) {
+      next.debrid.account = null
+      secrets.set('debridKey', null)
+      secrets.set(DEBRID_RENEWAL, null)
+    }
     for (const key of Object.keys(clean) as (keyof Settings)[]) {
       if (!(key in defaults)) throw new AppError('INVALID_REQUEST', `Unknown setting: ${key}`)
       write.run(key, JSON.stringify(next[key]))
     }
     return next
+  }
+
+  function setDebridKey(key: string | null, renewal: DebridRenewal | null): void {
+    transaction(db, () => {
+      secrets.set('debridKey', key)
+      secrets.set(DEBRID_RENEWAL, renewal && JSON.stringify(renewal))
+    })
   }
 
   return {
@@ -132,7 +163,12 @@ export function createSettingsService({ db, events, secrets, defaults, pathApi =
       events.emit('settings.changed', next)
       return next
     },
-    setSecret: (name, value) => secrets.set(name, value),
+    setSecret: (name, value) => (name === 'debridKey' ? setDebridKey(value, null) : secrets.set(name, value)),
+    setDebridKey,
+    debridRenewal() {
+      const stored = secrets.get(DEBRID_RENEWAL)
+      return stored ? (JSON.parse(stored) as DebridRenewal) : null
+    },
     secretsSet: () => Object.fromEntries(SECRET_NAMES.map((n) => [n, secrets.has(n)])) as Record<SecretName, boolean>,
     secret: (name) => secrets.get(name),
     siteSecret: (definitionId) => secrets.get(`site:${definitionId}`),

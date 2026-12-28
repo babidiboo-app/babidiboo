@@ -1,7 +1,7 @@
 // The catalog behind the Books tab: books and comics from Open Library, manga from AniList, as one list.
 import { dirname, join } from 'node:path'
 import { AppError } from '@shared/errors'
-import type { BookDetails, BookEditions, BookHit, BookVolume, Language } from '@shared/types'
+import { BOOK_LANGUAGES, LANGUAGES, type BookDetails, type BookEditions, type BookHit, type BookVolume, type Language, type TitlesIn } from '@shared/types'
 import { fold, sameName } from '@shared/fuzzy'
 import type { ServiceDeps } from '../deps'
 import { titleFit } from '../tmdb/rank'
@@ -15,7 +15,7 @@ import { fillVolumes, groupWorks, isKnockOff, labelOf, ownSubtitle, sharesAuthor
 import { createBookPictures, largeCover, openLibraryCover } from './images'
 import { collectedBase, isLatin, isStudyGuide } from './labels'
 import { bookMark, downloadedVolumes, loadHistory, type BookHistory } from './marks'
-import { matchBook, volumesOf } from './match'
+import { holdsTitle, matchBook, volumesOf } from './match'
 import { createOpenLibrary, EDITIONS_PAGE, personKey, usualTitles, type Work } from './openLibrary'
 import type { BookPictures, BooksService } from './types'
 
@@ -299,20 +299,29 @@ export function createBooksService(deps: ServiceDeps, options: BooksOptions): Bo
     return listed
   }
 
-  function detailsOf(card: Card, groups: readonly Group[], history: BookHistory, more: { titles: readonly string[]; description: string | null }): BookDetails {
+  function detailsOf(card: Card, groups: readonly Group[], history: BookHistory, more: { titles: readonly string[]; titlesIn: TitlesIn; description: string | null }): BookDetails {
     const got = downloadedVolumes(history, card.members)
     const titles = new Map<string, string>()
     const main = fold(card.hit.title)
+    // "Dune - Collector", "Dune #1": the name again, with what the publisher added.
+    const says = (key: string, title: string): boolean => key !== '' && !GARBLED.test(title) && !key.startsWith(`${main} `)
     for (const title of [...card.titles, ...more.titles]) {
       const key = fold(title)
-      // "Dune - Collector", "Dune #1": the name again, with what the publisher added.
-      if (key && !GARBLED.test(title) && key !== main && !key.startsWith(`${main} `) && !titles.has(key)) titles.set(key, title)
+      if (key !== main && says(key, title) && !titles.has(key)) titles.set(key, title)
+    }
+    const titlesIn: TitlesIn = {}
+    for (const language of BOOK_LANGUAGES) {
+      const known: string[] = []
+      // A longer form of a name already there finds nothing more.
+      for (const title of more.titlesIn[language] ?? []) if (says(fold(title), title) && !holdsTitle(title, known)) known.push(title)
+      if (known.length > 0) titlesIn[language] = known
     }
     return {
       ...card.hit,
       coverUrl: largeCover(card.hit.coverUrl),
       mark: bookMark(got, card.volumes),
       otherTitles: [...titles.values()],
+      ...(Object.keys(titlesIn).length > 0 ? { titlesIn } : {}),
       description: more.description,
       volumes: card.volumes && volumeList(card.volumes, groups, card.titles, card.hit.kind === 'manga', got)
     }
@@ -375,20 +384,23 @@ export function createBooksService(deps: ServiceDeps, options: BooksOptions): Bo
     }
     const found = group!
     const main = found.volumes ? found.volumes.get(Math.min(...found.volumes.keys()))![0]!.work : found.works[0]!
+    const none: TitlesIn = {}
     // The page is worth showing without them.
-    const [description, titles] = await Promise.all([
+    const [description, usual] = await Promise.all([
       cached(`description/${main.id}`, TTL.details, () => openLibrary.description(main.id)).catch(() => null),
       found.volumes
-        ? []
+        ? none
         : editionsOf(main.id, 0)
             .then(({ entries }) => usualTitles(entries))
-            .catch(() => [])
+            .catch(() => none)
     ])
     const card = groupCard(found, pickCover)
     // "Tintin" is on the cover of every album, "Batman" on that of every story.
-    const shared = found.volumes || main.kind === 'book' ? () => false : await sharedNames(main, [...card.titles, ...titles], language)
+    const shared = found.volumes || main.kind === 'book' ? () => false : await sharedNames(main, [...card.titles, ...Object.values(usual).flat()], language)
+    const titlesIn: TitlesIn = {}
+    for (const each of BOOK_LANGUAGES) titlesIn[each] = usual[each]?.filter((title) => !shared(title)) ?? []
     card.titles = card.titles.filter((title) => title === card.hit.title || !shared(title))
-    return detailsOf({ ...card, hit: { ...card.hit, id: `ol:${id}`, coverUrl: shownCovers.get(`${language}/${id}`) ?? card.hit.coverUrl } }, [found], loadHistory(deps.db), { titles: titles.filter((title) => !shared(title)), description })
+    return detailsOf({ ...card, hit: { ...card.hit, id: `ol:${id}`, coverUrl: shownCovers.get(`${language}/${id}`) ?? card.hit.coverUrl } }, [found], loadHistory(deps.db), { titles: LANGUAGES.flatMap((each) => titlesIn[each] ?? []), titlesIn, description })
   }
 
   /** Which names of a comic are also those of other albums, and so do not say which one it is. */
@@ -451,8 +463,15 @@ export function createBooksService(deps: ServiceDeps, options: BooksOptions): Bo
     const known = [...groups.flatMap((group) => [...(group.volumes?.keys() ?? [])]), ...(copies.status === 'fulfilled' ? copies.value : [])]
     const volumes = running ? fillVolumes(known) : card.volumes
     // First, so that copies are asked for under it before the many other names.
-    const titles = [...(local.status === 'fulfilled' ? local.value : []), ...card.titles]
-    const details = detailsOf({ ...card, titles, volumes }, groups, loadHistory(deps.db), { titles: [], description: manga.description })
+    const localNames = local.status === 'fulfilled' ? local.value : []
+    const titles = [...localNames, ...card.titles]
+    const { englishTitle, romajiTitle } = manga
+    const titlesIn: TitlesIn = {
+      // A series kept under its Japanese name says nothing of the language of a copy.
+      [language]: localNames.filter((name) => romajiTitle === null || !sameName(name, romajiTitle)),
+      ...(englishTitle === null ? {} : { en: [englishTitle] })
+    }
+    const details = detailsOf({ ...card, titles, volumes }, groups, loadHistory(deps.db), { titles: [], titlesIn, description: manga.description })
     const novelists = novelistsOf(manga).filter((name) => manga.authors.includes(name))
     return novelists.length > 0 ? { ...details, novelists } : details
   }

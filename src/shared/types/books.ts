@@ -10,6 +10,9 @@ export type BookKind = (typeof BOOK_KINDS)[number]
 export const BOOK_LANGUAGES = AUDIO_LANGUAGES
 export type BookLanguage = AudioLanguage
 
+/** A book's names by the language its catalog states for each, the usual one first. */
+export type TitlesIn = Partial<Record<BookLanguage, string[]>>
+
 /**
  * File formats Auto may take, best first (SPEC › Books): text books are read as EPUB, comics and manga as
  * CBZ/CBR; PDF only when there is nothing better.
@@ -67,6 +70,8 @@ export interface BookVolume {
 export interface BookDetails extends BookHit {
   /** Other names it goes by (original, romanised, translated), used to recognise copies. */
   otherTitles: string[]
+  /** Absent when the catalog states the language of none of its names. */
+  titlesIn?: TitlesIn
   /** Of a manga's authors, those who only wrote the novel it is drawn from; absent when there is none. */
   novelists?: string[]
   description: string | null

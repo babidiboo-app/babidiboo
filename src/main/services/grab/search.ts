@@ -219,6 +219,7 @@ export function rankCandidates(
     target: GrabTarget
     releases: RawRelease[]
     runtimeMinutes: number | null
+    musicSeconds?: (title: string) => number | null
     originalLanguage?: string | null
     seasonEpisodes?: Record<number, number>
     episodeMinutes?: Record<number, Record<number, number>>
@@ -240,6 +241,7 @@ export function rankCandidates(
     runtimeMinutes: input.runtimeMinutes,
     originalLanguage: input.originalLanguage ?? null,
     downloadedNames: kit.services.downloads.downloadedNames(),
+    ...(input.musicSeconds ? { musicSeconds: input.musicSeconds } : {}),
     ...(input.seasonEpisodes ? { seasonEpisodes: input.seasonEpisodes } : {}),
     ...(input.episodeMinutes ? { episodeMinutes: input.episodeMinutes } : {}),
     ...(input.years ? { years: input.years } : {}),
@@ -253,7 +255,7 @@ export function rankCandidates(
     const id = input.ids?.get(key) ?? kit.newId()
     input.ids?.set(key, id)
     const row: ReleaseRow = { ...r.row, id, best: r === best }
-    return { row, raw: r.release, request: toRequest(r.release), askFirst: r.askFirst, ok: r.ok, missing: r.missing, score: r.score }
+    return { row, raw: r.release, request: toRequest(r.release), askFirst: r.askFirst, ok: r.ok, missing: r.missing, score: r.score, episodeBytes: r.episodeBytes, ...(r.outside ? { outside: r.outside } : {}) }
   }
   const all = result.rows.map(make)
   const bestCandidate = best ? all[result.rows.indexOf(best)] : undefined
@@ -272,10 +274,11 @@ export function rankCandidates(
 
 /**
  * Asks the indexers group by group, ranking the relevant copies found so far after each. With
- * `lazy` it stops at the first group that yields a best match (Auto); otherwise it asks every
- * group so the list is complete (Interactive). The `second` spellings (a film's other names) are asked of the
- * sites that search by text once every group is through: by Auto only when nothing would do, by the Interactive
- * list always, so what the list holds never depends on the settings (its filters work on everything found).
+ * `lazy` it stops at the first group that yields a best match (Auto; for music one that states its format,
+ * since one we only guess is the last resort); otherwise it asks every group so the list is complete (Interactive).
+ * The `second` spellings (a film's other names) are asked of the sites that search by text once every group is
+ * through: by Auto only when nothing would do, by the Interactive list always, so what the list holds never depends
+ * on the settings (its filters work on everything found).
  */
 export async function searchAndRank(
   kit: Kit,
@@ -284,6 +287,7 @@ export async function searchAndRank(
     groups: readonly (readonly IndexerQuery[])[]
     keep: (raw: RawRelease) => boolean
     runtimeMinutes: number | null
+    musicSeconds?: (title: string) => number | null
     originalLanguage?: string | null
     seasonEpisodes?: Record<number, number>
     episodeMinutes?: Record<number, Record<number, number>>
@@ -327,6 +331,7 @@ export async function searchAndRank(
         ids: gather.ids,
         runtimeMinutes: input.runtimeMinutes,
         originalLanguage: input.originalLanguage ?? null,
+        ...(input.musicSeconds ? { musicSeconds: input.musicSeconds } : {}),
         ...(input.seasonEpisodes ? { seasonEpisodes: input.seasonEpisodes } : {}),
         ...(input.episodeMinutes ? { episodeMinutes: input.episodeMinutes } : {}),
         ...(input.years ? { years: input.years } : {}),
@@ -336,11 +341,12 @@ export async function searchAndRank(
       },
       toRequest
     )
+  const music = input.target.kind === 'song' || input.target.kind === 'album'
   for (const group of input.groups) {
     const found = await searchGroup(kit, group, { ...look, ...(input.bare ? { bare: input.bare } : {}) })
     gather.pool = mergeReleases(gather.pool, found)
     ranking = rankPool()
-    if (input.lazy && ranking.bestId) break
+    if (input.lazy && (music ? ranking.safeId : ranking.bestId)) break
   }
   if (input.second && input.second.length > 0 && (!input.lazy || !ranking.bestId)) {
     gather.pool = mergeReleases(gather.pool, await searchGroup(kit, input.second, { ...look, textSitesOnly: true }))

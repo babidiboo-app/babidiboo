@@ -68,6 +68,12 @@
     "remove": "„{{query}}“ aus den letzten Suchen entfernen",
     "hint": "Letzte Suchen erscheinen unter dem Feld. Pfeil hoch und runter wählt eine aus, Enter sucht sie, Entf entfernt sie."
   },
+  "check": {
+    "title": "{{site}}: Prüfung „Ich bin ein Mensch“",
+    "help": "{{site}} will wissen, ob du ein Mensch bist. Setze unten das Häkchen, dann geht die Suche weiter. Wenn du das Fenster schließt, wird {{site}} 10 Minuten lang ausgelassen.",
+    "close": "Schließen",
+    "loading": "Die Seite wird geöffnet…"
+  },
   "marks": {
     "downloaded": "Heruntergeladen",
     "partly": "Teilweise heruntergeladen",
@@ -163,8 +169,9 @@
       "copy": "{{languages}}, in {{quality}}",
       "best": "Am nächsten dran",
       "noVoices": "Ohne {{language}} als Sprache",
-      "more_one": "und 1 weitere Version für die anderen Folgen",
-      "more_other": "und {{count}} weitere Versionen für die anderen Folgen",
+      "planSpoken": "{{copies}} auf {{languages}}",
+      "planNoVoices_one": "1 davon ohne {{language}} als Sprache",
+      "planNoVoices_other": "{{count}} davon ohne {{language}} als Sprache",
       "change": "Sprachen ändern"
     },
     "subtitles": {
@@ -197,6 +204,33 @@
       "fewSharers": "Nur wenige teilen sie, daher kann es langsam gehen.",
       "tooBig": "Sie braucht mehr Platz als üblich ({{size}}).",
       "extraAudio": "Hat auch Ton auf {{languages}}; nach dem Download lässt er sich entfernen.",
+      "outsideIntro": "Keine Version passt zu deinen Einstellungen. Das ist die beste der anderen.",
+      "noResolution": "Sie verrät nicht, wie scharf ihr Bild ist; deine Einstellungen verlangen {{wanted}}.",
+      "otherResolution": "Ihr Bild hat {{resolution}}; deine Einstellungen verlangen {{wanted}}.",
+      "episodeSize": "Etwa {{size}} pro Folge.",
+      "tooBigEpisode": "Etwa {{size}} pro Folge, mehr Platz als üblich.",
+      "formatUnstated": "Sie verrät nicht, welches Videoformat sie nutzt, und läuft deshalb vielleicht nicht auf jedem Gerät.",
+      "planTitle": "Diese {{copies}} Versionen von „{{title}}“ herunterladen?",
+      "planIntro": "Keine Version passt zu deinen Einstellungen. Das sind die besten der anderen.",
+      "planPictures": "Bildqualität: {{pictures}}; deine Einstellungen verlangen {{wanted}}.",
+      "planResolution": "{{copies}} mit {{resolution}}",
+      "planUnstated": "{{copies}} ohne Angabe",
+      "planEpisodeSize": "Von {{from}} bis {{to}} pro Folge.",
+      "planTooBig_one": "1 davon braucht mehr Platz als üblich.",
+      "planTooBig_other": "{{count}} davon brauchen mehr Platz als üblich.",
+      "planAllTooBig": "Alle brauchen mehr Platz als üblich.",
+      "planFormatUnstated_one": "1 davon verrät nicht, welches Videoformat sie nutzt, und läuft deshalb vielleicht nicht auf jedem Gerät.",
+      "planFormatUnstated_other": "{{count}} davon verraten nicht, welches Videoformat sie nutzen, und laufen deshalb vielleicht nicht auf jedem Gerät.",
+      "planAllFormatUnstated": "Keine verrät, welches Videoformat sie nutzt; vielleicht laufen sie nicht auf jedem Gerät.",
+      "copyLeft_one": "1 Folge ist nicht in dieser Version.",
+      "copyLeft_other": "{{count}} Folgen sind nicht in dieser Version.",
+      "planLeft_one": "1 Folge ist in keiner dieser Versionen.",
+      "planLeft_other": "{{count}} Folgen sind in keiner dieser Versionen.",
+      "planSize": "{{copies}} Versionen · insgesamt etwa {{size}}",
+      "planSizeAtLeast": "{{copies}} Versionen · insgesamt mindestens {{size}}",
+      "planSizeUnknown": "{{copies}} Versionen · Größe nicht angegeben",
+      "waiting_one": "{{sites}} wartet noch auf den Check „Ich bin ein Mensch“; vielleicht gibt es dort eine bessere Version.",
+      "waiting_other": "{{sites}} warten noch auf die Checks „Ich bin ein Mensch“; vielleicht gibt es dort eine bessere Version.",
       "download": "Herunterladen",
       "interactiveSub": "Alle gefundenen Versionen sehen und selbst eine wählen",
       "notNow": "Nicht jetzt"
@@ -221,6 +255,17 @@
       "takeBest": "Die beste Kopie nehmen",
       "remember": "Meine Wahl merken und nicht mehr fragen",
       "rememberSub": "Du kannst das in den Einstellungen wieder einschalten."
+    },
+    "musicUnsure": {
+      "title": "{{title}}: Diese Kopie nehmen?",
+      "text": "Keine gute Kopie verrät, welches Format sie nutzt. Das hier ist die beste. Wir haben ihr Format aus Größe und Länge berechnet, es ist also nicht bestätigt.",
+      "format": "Wahrscheinlich {{format}}, nicht bestätigt.",
+      "take": "Diese Kopie nehmen",
+      "formats": {
+        "mp3_320": "MP3 320",
+        "lossy": "MP3 oder AAC",
+        "flac": "FLAC"
+      }
     },
     "units": {
       "episodes": "Folgen",

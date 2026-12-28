@@ -156,6 +156,25 @@ describe('Import from another service', () => {
     await waitFor(() => expect(main.payloads('lists.answer')).toEqual([{ id: 1, key: NUMB.key, skip: true }]))
   })
 
+  it('asks in the line before taking a copy whose format is only guessed', async () => {
+    const list = spotifyList([HT])
+    const main = fakeMain({
+      'import.read': () => ({ source: 'spotify', items: [HT] }),
+      'lists.start': () => list,
+      'lists.get': () => list,
+      'lists.answer': () => undefined
+    })
+    renderScreens('import')
+    await toFileStep()
+    dropFile()
+    await screen.findByRole('button', { name: 'Download 1' })
+    const unsure = { qualityLabel: '', sizeBytes: 97e6, trust: 'popular', trustPips: 2, codec: null, guessedCodec: null, guessedMusic: 'mp3_320', languages: null, languageGuess: null, site: 'S' } as const
+    emitLines(main, { [HT.key]: listLine(check(HT), { outcome: 'needsYou', ask: { status: 'needsConfirm', title: 'Hybrid Theory', unsure, confirmed: null, more: 0 } }) })
+    expect(screen.getByText('Probably MP3 320, not confirmed.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Take this copy' }))
+    await waitFor(() => expect(main.payloads('lists.answer')).toEqual([{ id: 1, key: HT.key, format: 'best' }]))
+  })
+
   it('offers to try again a line main could not check, and every missing line at once', async () => {
     const list = spotifyList([HT, LP], ({ title }) => (title === 'Hybrid Theory' ? { status: 'failed' } : { status: 'notFound' }))
     const main = fakeMain({

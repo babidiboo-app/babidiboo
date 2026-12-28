@@ -68,8 +68,9 @@
       "intro": "C411 ist eine private französische Seite: Nur Mitglieder können dort suchen und herunterladen, deshalb nutzt babidiboo dein eigenes Konto. Kein Konto? Lass sie weg, die anderen Seiten funktionieren trotzdem.",
       "s1": "Öffne c411.org. Wenn du noch kein Konto hast, registriere dich dort. Wenn die Registrierung geschlossen ist, brauchst du eine Einladung von einem Mitglied.",
       "s2": "Melde dich an und öffne die API-Seite deines Kontos, die „Intégrations API“ heißt.",
-      "s3": "Kopiere dort deinen API-Schlüssel oder erstelle einen neuen.",
-      "s4": "Füge ihn in babidiboo ins Feld für den API-Schlüssel ein und drück auf „Prüfen und speichern“.",
+      "s3": "Drück auf „Créer une clé“ (Schlüssel erstellen). Lass das angekreuzte Recht so, wie es ist, und gib dein C411-Passwort noch einmal ein. Wenn du schon 5 Schlüssel hast, lösche zuerst einen.",
+      "s4": "Kopiere den Schlüssel im grünen Kasten sofort: Er wird nur einmal angezeigt. Ein früher erstellter Schlüssel lässt sich nicht mehr kopieren.",
+      "s5": "Füge ihn in babidiboo ins Feld für den API-Schlüssel ein und drück auf „Prüfen und speichern“.",
       "note": "Private Seiten erwarten, dass du weitergibst, was du herunterlädst. Lass „Teilen“ in den Einstellungen von babidiboo eingeschaltet, damit dein Konto einen guten Stand behält.",
       "links": {
         "site": "c411.org öffnen",

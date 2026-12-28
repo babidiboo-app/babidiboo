@@ -11,6 +11,7 @@ import { isAbsolute, join, parse } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { DebridCheck, DebridServiceId, DownloadStage } from '@shared/types'
 import type { ServiceDeps } from '../deps'
+import type { DebridRenewal } from '../settings'
 import {
   CopyQuestion,
   MethodFailure,
@@ -29,11 +30,12 @@ import { assignFiles, safeRelativePath } from './files'
 import { createLedger } from './ledger'
 import type { DebridProvider, ReadyFile } from './provider'
 import { createRealDebrid } from './realdebrid'
+import { createKeyRenewer, fixedKey } from './realdebridToken'
 
 export interface DebridService extends DownloadMethod {
   kind: 'debrid'
-  /** On success also stores the key (debridKey secret) and the account in settings. */
-  checkKey(service: DebridServiceId, apiKey: string): Promise<DebridCheck>
+  /** On success also stores the key (debridKey secret), with what renews it if anything does, and the account in settings. */
+  checkKey(service: DebridServiceId, apiKey: string, renewal?: DebridRenewal): Promise<DebridCheck>
   /** Removes torrents older than about a month from the account. */
   cleanup(): Promise<void>
 }
@@ -100,10 +102,12 @@ export function createDebridService(deps: ServiceDeps, options: DebridOptions = 
   const delayedPollMs = options.delayedPollMs ?? 5000
   const peekBytes = options.peekBytes ?? PEEK_BYTES
   const ledger = createLedger(db, () => new Date(now()))
+  const renewable = createKeyRenewer(http, settings, now)
 
-  function provider(service: DebridServiceId, apiKey: string, signal?: AbortSignal): DebridProvider {
+  /** `keys`: renews the stored key; a key being checked stays as it is. */
+  function provider(service: DebridServiceId, apiKey: string, signal?: AbortSignal, keys = fixedKey(apiKey)): DebridProvider {
     return service === 'realdebrid'
-      ? createRealDebrid(http, apiKey)
+      ? createRealDebrid(http, keys)
       : createAllDebrid(http, apiKey, { sleep: (ms) => sleep(ms, signal), delayedPollMs, signal })
   }
 
@@ -115,7 +119,7 @@ export function createDebridService(deps: ServiceDeps, options: DebridOptions = 
 
   async function run(job: DownloadJob, report: (p: MethodProgress) => void, signal: AbortSignal): Promise<FetchedFile[]> {
     const { service, key } = stored()
-    const api = provider(service, key, signal)
+    const api = provider(service, key, signal, renewable(key))
     const parts = ledger.parts(job.downloadId)
     let state = readState(job.methodState, service)
     let restarted = false
@@ -298,7 +302,7 @@ export function createDebridService(deps: ServiceDeps, options: DebridOptions = 
   return {
     kind: 'debrid',
 
-    async checkKey(service, apiKey): Promise<DebridCheck> {
+    async checkKey(service, apiKey, renewal): Promise<DebridCheck> {
       const key = apiKey.trim()
       let account
       try {
@@ -307,7 +311,7 @@ export function createDebridService(deps: ServiceDeps, options: DebridOptions = 
         return { ok: false, reason: checkReason(error) }
       }
       if (!account.premium) return { ok: false, reason: 'expired' }
-      settings.setSecret('debridKey', key)
+      settings.setDebridKey(key, renewal ?? null)
       settings.update({
         debrid: { service, account: { username: account.username, premiumUntil: account.premiumUntil, checkedAt: new Date(now()).toISOString() } }
       })
@@ -337,7 +341,7 @@ export function createDebridService(deps: ServiceDeps, options: DebridOptions = 
       const state = readState(job.methodState, service)
       if (!state || !key) return
       try {
-        await provider(service, key).remove(state.remoteId)
+        await provider(service, key, undefined, renewable(key)).remove(state.remoteId)
         ledger.markRemoved(service, state.remoteId)
       } catch {
         // Left on the account; the monthly cleanup removes it.
@@ -348,7 +352,7 @@ export function createDebridService(deps: ServiceDeps, options: DebridOptions = 
       const key = settings.secret('debridKey')
       if (!key) return
       const { service } = settings.get().debrid
-      const api = provider(service, key)
+      const api = provider(service, key, undefined, renewable(key))
       for (const old of ledger.addedBefore(service, new Date(now() - KEEP_MS).toISOString())) {
         try {
           await api.remove(old.remoteId)

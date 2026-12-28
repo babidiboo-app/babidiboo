@@ -213,6 +213,8 @@ describe('sender with the real solver: the person is never sent round in circles
           cookies: async () => [{ name: 'cf_clearance', value: 'tok', expires: 4_000_000_000 }],
           userAgent: () => 'Mozilla/5.0 Window',
           show: () => {},
+          place: () => {},
+          dismiss: () => {},
           closedByUser: () => false,
           close: () => {}
         }

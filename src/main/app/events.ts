@@ -1,5 +1,5 @@
-// Typed main→renderer event bus. Services emit; src/main/index.ts forwards every event to all
-// windows over IPC_EVENT. Tests subscribe directly.
+// Typed main→renderer event bus. Services emit; src/main/index.ts forwards every event to the
+// app's own window over IPC_EVENT. Tests subscribe directly.
 import type { EventMap, EventName } from '@shared/ipc/events'
 
 export type EventListener = <E extends EventName>(event: E, payload: EventMap[E]) => void

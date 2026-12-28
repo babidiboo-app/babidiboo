@@ -14,7 +14,8 @@ import type { ParsedTitle } from './types'
  *   another language mostly lists dubs for its own public, and its uploaders often drop the tag when the whole site
  *   speaks one language (South Park on C411 → probably French).
  * - SITE_ONLY 0.6: the title's language is unknown, the site's is all there is.
- * - MULTi without names: MULTI_ORIGINAL 0.97 (a MULTi nearly always keeps the original), MULTI_DUB 0.83 for the
+ * - MULTi without names: MULTI_ORIGINAL 0.97 (a MULTi nearly always keeps the original, also when
+ *   it names only its French dub: score.ts), MULTI_DUB 0.83 for the
  *   dub: the site's language on a foreign site, else French (MULTi is the French scene's word). These keep the old
  *   order for a French request: FRENCH > MULTi > silent.
  */
@@ -22,7 +23,7 @@ const ORIGINAL_ALONE = 0.93
 const ON_FOREIGN_SITE = 0.65
 const ORIGINAL_ON_FOREIGN_SITE = 0.4
 const SITE_ONLY = 0.6
-const MULTI_ORIGINAL = 0.97
+export const MULTI_ORIGINAL = 0.97
 const MULTI_DUB = 0.83
 
 export interface GuessInput {

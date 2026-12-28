@@ -68,8 +68,9 @@
       "intro": "C411 is een besloten Franse site: alleen leden kunnen er zoeken en downloaden, dus babidiboo gebruikt je eigen account. Geen account? Laat hem weg, de andere sites werken gewoon.",
       "s1": "Open c411.org. Heb je nog geen account, meld je daar dan aan. Als aanmelden gesloten is, heb je een uitnodiging van een lid nodig.",
       "s2": "Log in en open de API-pagina van je account, die “Intégrations API” heet.",
-      "s3": "Kopieer daar je API-sleutel, of maak een nieuwe aan.",
-      "s4": "Plak hem in babidiboo in het vak voor de API-sleutel en druk op “Controleren en opslaan”.",
+      "s3": "Druk op “Créer une clé” (sleutel maken). Laat het aangevinkte recht zo staan en typ je C411-wachtwoord opnieuw. Heb je al 5 sleutels, verwijder er dan eerst een.",
+      "s4": "Kopieer de sleutel in het groene vak meteen: hij wordt maar één keer getoond. Een sleutel die je eerder hebt gemaakt, kun je niet meer kopiëren.",
+      "s5": "Plak hem in babidiboo in het vak voor de API-sleutel en druk op “Controleren en opslaan”.",
       "note": "Besloten sites verwachten dat je terug deelt wat je downloadt. Laat Delen aan staan in de instellingen van babidiboo, zodat je account goed aangeschreven blijft.",
       "links": {
         "site": "c411.org openen",

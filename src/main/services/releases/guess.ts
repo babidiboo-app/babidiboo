@@ -3,7 +3,8 @@
 // picture takes: the same picture needs about a third of the space in HEVC. A guess is never a
 // fact: it only helps order the list, and Auto never takes a guessed copy for an "only" profile
 // without asking (rank.ts, grab).
-import type { Resolution } from '@shared/types'
+// SPEC › Music — Auto setup › Working out the format does the same for music, from the size and the length.
+import type { MusicGuess, Resolution } from '@shared/types'
 import type { ParsedTitle } from './types'
 
 export type GuessConfidence = 'high' | 'medium'
@@ -72,4 +73,25 @@ export function guessCodec({ parsed, rawName, resolution, perEpisodeBytes, runti
   }
   // In between, only a hint can tell.
   return hint && perMinute <= AT_1080.hintMax * k ? { codec: 'hevc', confidence: 'medium' } : null
+}
+
+/**
+ * Average kbps each music format takes, `from` included and `to` not. The gaps are on purpose: under 190 is below the
+ * 192 floor, 360 to 500 is a rate no usual copy has, and above 1200 it is WAV, better than CD sound, or more music than we thought.
+ */
+const MUSIC_BANDS: readonly { guess: MusicGuess; from: number; to: number }[] = [
+  // MP3 192 and 256, V0 (about 245), AAC 256.
+  { guess: 'lossy', from: 190, to: 300 },
+  // MP3 320 is constant; tags and a cover add a little on top.
+  { guess: 'mp3_320', from: 300, to: 360 },
+  // CD sound is 1411 before FLAC packs it to between 40% and 80% of that.
+  { guess: 'flac', from: 500, to: 1200 }
+]
+
+/** null = cannot tell: the name states a format or a picture, the size or the length is unknown, or no usual format has that rate. */
+export function guessMusic({ parsed, sizeBytes, seconds }: { parsed: ParsedTitle; sizeBytes: number | null; seconds: number | null }): MusicGuess | null {
+  if (parsed.audioFormat || parsed.resolution || parsed.codec) return null
+  if (!sizeBytes || !seconds) return null
+  const kbps = (sizeBytes * 8) / 1000 / seconds
+  return MUSIC_BANDS.find((b) => kbps >= b.from && kbps < b.to)?.guess ?? null
 }

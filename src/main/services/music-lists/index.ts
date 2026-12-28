@@ -345,7 +345,7 @@ export function createMusicLists(options: MusicListsOptions): MusicListsService 
     patch(h, key, { outcome: 'sending' })
     let outcome: GrabOutcome
     try {
-      outcome = await grab.auto(check.target, line.reply?.choice, line.reply?.vpnAccepted)
+      outcome = await grab.auto(check.target, line.reply?.choice, line.reply?.vpnAccepted, line.reply?.format)
     } catch (error) {
       const t = now()
       if (transient(error)) {

@@ -14,14 +14,14 @@ const MEDIA = new Set([
 const SAMPLE = /(^|[\\/._ -])sample([\\/._ -]|$)/i
 
 /**
- * The lone file a release of exactly one thing holds. A song takes it only when the copy holds a single media
- * file: in an album or a discography, the biggest file is some other song.
+ * The lone media file a release of exactly one thing holds, never anything else: hacked sites list films that are
+ * an archive with a program inside. A song takes it only when the copy holds a single media file: in an album or a
+ * discography, the biggest file is some other song.
  */
 function biggest<F extends RemoteFile>(files: readonly F[], kind: JobItem['kind']): F | undefined {
   const real = files.filter((f) => MEDIA.has(extname(f.path).toLowerCase()) && !SAMPLE.test(f.path))
   if (kind === 'song' && real.length !== 1) return undefined
-  const pool = real.length ? real : files.filter((f) => !SAMPLE.test(f.path))
-  return pool.reduce<F | undefined>((best, f) => (best === undefined || f.bytes > best.bytes ? f : best), undefined)
+  return real.reduce<F | undefined>((best, f) => (best === undefined || f.bytes > best.bytes ? f : best), undefined)
 }
 
 /**

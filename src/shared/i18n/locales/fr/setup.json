@@ -20,7 +20,7 @@
     },
     "debrid": {
       "title": "Connecter votre compte",
-      "sub": "Suivez ces étapes, collez la clé à la fin, et vous n’aurez plus jamais à y penser."
+      "sub": "Connectez-vous une fois et babidiboo fait le reste. Aucune clé à copier."
     },
     "languages": {
       "title": "Vos langues",
@@ -28,22 +28,22 @@
     },
     "account": {
       "title": "Contenus en {{language}}",
-      "sub": "Pour avoir des films et des séries en {{language}}, babidiboo a besoin que vous ayez un compte {{sites}}. Pas besoin de comprendre les détails : suivez les étapes et collez ce qui est demandé."
+      "sub": "Pour avoir des films et des séries en {{language}}, babidiboo a besoin que vous ayez un compte {{sites}}. Nous vous guidons étape par étape."
     },
     "quality": {
       "title": "Qualité",
-      "sub": "Nous avons choisi des réglages qui conviennent à la plupart des gens. Appuyez simplement sur Suivant, ou personnalisez-les."
+      "sub": "Nous avons choisi des réglages qui conviennent à la plupart des gens. Appuyez simplement sur Terminer, ou personnalisez-les."
     },
-    "start": {
-      "title": "Démarrage",
-      "sub": "Une dernière chose. Ensuite vous pourrez commencer."
+    "debridConnected": {
+      "title": "Votre compte est connecté",
+      "sub": "Vous n’aurez plus jamais à y penser."
     }
   },
   "protection": {
     "recommended": "Recommandé",
     "debrid": {
-      "name": "Utiliser un compte AllDebrid",
-      "about": "AllDebrid télécharge à votre place : les autres ne voient jamais votre connexion. Pas besoin de VPN. La page suivante vous montre comment faire."
+      "name": "Utiliser un compte AllDebrid ou Real-Debrid",
+      "about": "Le service télécharge à votre place : les autres ne voient jamais votre connexion. Pas besoin de VPN. Ensuite, vous vous connectez, ou nous vous aidons à créer un compte."
     },
     "vpn": {
       "name": "J’ai déjà un VPN",
@@ -54,12 +54,19 @@
       "about": "Cela fonctionne, mais votre connexion est visible par d’autres pendant que vous téléchargez."
     },
     "noneWarning": "Selon votre pays, vous pourriez recevoir un avertissement ou une amende. En France, c’est l’Arcom (anciennement Hadopi) qui envoie ces avertissements. Vous pouvez ajouter une protection à tout moment dans les Réglages.",
-    "cost": "AllDebrid et les VPN sont des services payants, gérés par d’autres entreprises. Ils sont très bon marché, quelques euros par mois, et nous vous recommandons fortement d’en avoir un."
+    "cost": "Ces comptes et les VPN sont des services payants, gérés par d’autres entreprises. Ils coûtent quelques euros par mois, et nous vous recommandons fortement d’en avoir un."
   },
   "debrid": {
-    "realdebrid": "J’ai déjà un compte Real-Debrid",
-    "alldebrid": "Utiliser plutôt AllDebrid"
+    "none": "Je n’ai pas encore de compte",
+    "create": "Créer un compte AllDebrid",
+    "price": "Un service payant, à partir de 2,99 € pour 30 jours, à payer à AllDebrid. Nous vous guidons étape par étape.",
+    "have": "J’ai déjà un compte",
+    "signin": {
+      "alldebrid": "Connectez-vous avec votre e-mail et votre mot de passe habituels.",
+      "realdebrid": "Connectez-vous avec votre nom d’utilisateur et votre mot de passe habituels."
+    }
   },
+  "byKey": "J’ai une clé et je veux la coller moi-même",
   "languages": {
     "none": "Non, la version originale me suffit"
   },
@@ -73,7 +80,7 @@
   },
   "skip": {
     "debrid": {
-      "help": "Pas encore de compte ? Vous pouvez continuer sans et l’ajouter plus tard dans les Réglages. D’ici là, vos téléchargements ne sont pas protégés.",
+      "help": "Vous pouvez continuer sans compte et l’ajouter plus tard dans les Réglages. D’ici là, vos téléchargements ne sont pas protégés.",
       "go": "Je le ferai plus tard"
     },
     "account": {

@@ -3,6 +3,7 @@
 // torrents/info until downloaded → unrestrict each link → download.
 import type { HttpResponse, PoliteClient } from '../../http/polite'
 import { ApiFailure } from './failure'
+import type { KeySource } from './realdebridToken'
 import { API_BASE, isoDay, type Account, type Added, type DebridProvider, type ReadyFile, type RemoteFile, type RemoteStatus, type Unrestricted } from './provider'
 
 interface RdError {
@@ -29,7 +30,8 @@ interface RdUnrestricted {
   filesize?: number
 }
 
-function parse<T>(response: HttpResponse): T | null {
+/** The JSON of an answer; null when it is empty or not JSON. */
+export function parseRealDebrid<T>(response: HttpResponse): T | null {
   if (response.body.length === 0) return null
   try {
     return JSON.parse(new TextDecoder().decode(response.body)) as T
@@ -40,7 +42,7 @@ function parse<T>(response: HttpResponse): T | null {
 
 /** Turns a non-2xx answer into an ApiFailure. Codes are the "list of numeric error codes" in the docs. */
 export function realDebridFailure(response: HttpResponse): ApiFailure {
-  const body = parse<RdError>(response)
+  const body = parseRealDebrid<RdError>(response)
   const code = body?.error_code
   const text = `Real-Debrid: ${body?.error ?? `HTTP ${response.status}`}`
   if (response.status === 401 || code === 8) return new ApiFailure('badKey', text)
@@ -64,19 +66,30 @@ export function realDebridFailure(response: HttpResponse): ApiFailure {
 
 const WORKING = new Set(['magnet_conversion', 'queued', 'downloading', 'compressing', 'uploading'])
 
-export function createRealDebrid(http: PoliteClient, apiKey: string): DebridProvider {
-  const auth = { authorization: `Bearer ${apiKey}` }
+export function createRealDebrid(http: PoliteClient, keys: KeySource): DebridProvider {
   const form = { 'content-type': 'application/x-www-form-urlencoded' }
   const url = (path: string) => `${API_BASE.realdebrid}${path}`
 
   async function call(path: string, init: { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; headers?: Record<string, string>; body?: string | Uint8Array } = {}): Promise<HttpResponse> {
-    const response = await http.request({ url: url(path), method: init.method ?? 'GET', headers: { accept: 'application/json', ...auth, ...init.headers }, body: init.body })
-    if (response.status < 200 || response.status >= 300) throw realDebridFailure(response)
+    const send = (key: string) =>
+      http.request({ url: url(path), method: init.method ?? 'GET', headers: { accept: 'application/json', authorization: `Bearer ${key}`, ...init.headers }, body: init.body })
+    const refused = (response: HttpResponse) => (response.status < 200 || response.status >= 300 ? realDebridFailure(response) : null)
+    const key = await keys.key()
+    let response = await send(key)
+    let failure = refused(response)
+    if (failure?.kind === 'badKey') {
+      const renewed = await keys.renew(key)
+      if (renewed !== null) {
+        response = await send(renewed)
+        failure = refused(response)
+      }
+    }
+    if (failure) throw failure
     return response
   }
 
   async function added(response: HttpResponse): Promise<Added> {
-    const body = parse<{ id?: string }>(response)
+    const body = parseRealDebrid<{ id?: string }>(response)
     if (!body?.id) throw new ApiFailure('refused', 'Real-Debrid did not return a torrent id')
     return { remoteId: body.id, ready: false }
   }
@@ -88,7 +101,7 @@ export function createRealDebrid(http: PoliteClient, apiKey: string): DebridProv
   return {
     id: 'realdebrid',
     async account(): Promise<Account> {
-      const user = parse<RdUser>(await call('/user'))
+      const user = parseRealDebrid<RdUser>(await call('/user'))
       if (!user?.username) throw new ApiFailure('badKey', 'Real-Debrid did not describe the account')
       const until = user.expiration ? new Date(user.expiration) : null
       const valid = until !== null && !Number.isNaN(until.getTime())
@@ -105,7 +118,7 @@ export function createRealDebrid(http: PoliteClient, apiKey: string): DebridProv
       return added(await call('/torrents/addTorrent', { method: 'PUT', headers: { 'content-type': 'application/x-bittorrent' }, body: bytes }))
     },
     async status(remoteId): Promise<RemoteStatus> {
-      const info = parse<RdInfo>(await call(`/torrents/info/${encodeURIComponent(remoteId)}`))
+      const info = parseRealDebrid<RdInfo>(await call(`/torrents/info/${encodeURIComponent(remoteId)}`))
       if (!info) throw new ApiFailure('refused', 'Real-Debrid sent an unreadable torrent description')
       const progress = Math.min(1, Math.max(0, (info.progress ?? 0) / 100))
       switch (info.status) {
@@ -138,7 +151,7 @@ export function createRealDebrid(http: PoliteClient, apiKey: string): DebridProv
       })
     },
     async unrestrict(link): Promise<Unrestricted> {
-      const result = parse<RdUnrestricted>(await call('/unrestrict/link', { method: 'POST', headers: form, body: new URLSearchParams({ link }).toString() }))
+      const result = parseRealDebrid<RdUnrestricted>(await call('/unrestrict/link', { method: 'POST', headers: form, body: new URLSearchParams({ link }).toString() }))
       if (!result?.download) throw new ApiFailure('noSource', 'Real-Debrid gave no download link')
       return { url: result.download, bytes: result.filesize && result.filesize > 0 ? result.filesize : null }
     },

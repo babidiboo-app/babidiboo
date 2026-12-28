@@ -6,10 +6,11 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { resolveLanguageRequest } from '@shared/tracks'
-import { languageRequestProblem, type AudioLanguage, type AutoLanguages, type ClosestCopy, type ConfirmCopy, type LanguageRequest, type LanguageWarning } from '@shared/types'
+import { languageRequestProblem, type AudioLanguage, type AutoLanguages, type ClosestCopy, type ClosestPlan, type ConfirmCopy, type LanguageRequest, type LanguageWarning } from '@shared/types'
 import { endonym, orderLanguages } from '../LanguageLabel'
 import { SpokenLegend, SpokenTable, SubtitleTable } from '../LanguageTables'
 import { formatSize } from './format'
+import { leftText, planEpisodeText, planSizeText } from './planText'
 
 /** "English and Français", in the one language order; 'original' (the title's own language, not known) by that name. */
 function spokenList(codes: readonly string[], t: TFunction, language: string): string {
@@ -214,6 +215,52 @@ function spokenLine(copy: ConfirmCopy, film: boolean, t: TFunction, language: st
   return { said: t('interactive:lang.notStated'), guess: [t('interactive:lang.probably', { language: endonym(guess.lang) }), ...why].join(' · ') }
 }
 
+/** One choice among the closest copies, in lines. */
+interface ClosestText {
+  name: string
+  /** The likely language, sizes and site. */
+  facts: string[]
+  /** What it lacks. */
+  lacks: string[]
+}
+
+function closestCopyText({ copy, missing, left }: Extract<ClosestCopy, { copy: ConfirmCopy }>, film: boolean, t: TFunction, language: string): ClosestText {
+  const { said, guess } = spokenLine(copy, film, t, language)
+  const size = copy.sizeBytes === null ? null : formatSize(copy.sizeBytes, language)
+  const without = leftText(left, 'copy', t)
+  return {
+    name: t('grab.closest.copy', { languages: said, quality: copy.qualityLabel }),
+    facts: [...(guess ? [guess] : []), [size, copy.site].filter((f) => !!f).join(' · ')],
+    lacks: [...orderLanguages(missing).map((code) => t('grab.closest.noVoices', { language: endonym(code) })), ...(without ? [without] : [])]
+  }
+}
+
+/** Several copies taken together: only what is true of them all, or of how many. */
+function closestPlanText(plan: ClosestPlan, t: TFunction, language: string): ClosestText {
+  const quality = new Intl.ListFormat(language, { type: 'conjunction' }).format(plan.qualities)
+  const [first] = plan.spoken
+  const name =
+    plan.spoken.length === 1
+      ? t('grab.closest.copy', { languages: first?.languages ? spokenList(first.languages, t, language) : t('interactive:lang.notStated'), quality })
+      : `${plan.spoken
+          .map(({ languages, copies }) => (languages ? t('grab.closest.planSpoken', { copies, languages: spokenList(languages, t, language) }) : t('grab.nearMiss.planUnstated', { copies })))
+          .join(', ')} · ${quality}`
+  const perEpisode = planEpisodeText(plan, t, language)
+  const without = leftText(plan.left, 'plan', t)
+  const lacking = new Map(plan.missing.map((m) => [m.language, m.copies]))
+  return {
+    name,
+    facts: [...(plan.guess ? [t('interactive:lang.probably', { language: endonym(plan.guess) })] : []), planSizeText(plan, t, language), ...(perEpisode ? [perEpisode] : [])],
+    lacks: [
+      ...orderLanguages([...lacking.keys()]).map((code) => {
+        const count = lacking.get(code)!
+        return count === plan.copies ? t('grab.closest.noVoices', { language: endonym(code) }) : t('grab.closest.planNoVoices', { count, language: endonym(code) })
+      }),
+      ...(without ? [without] : [])
+    ]
+  }
+}
+
 /** No copy has every must-have spoken language: the closest ones found, best first, each saying what it lacks. */
 export function ClosestModal({ title, musts, copies, film, onTake, onChangeLanguages, onCancel }: ClosestProps) {
   const { t, i18n } = useTranslation()
@@ -222,18 +269,20 @@ export function ClosestModal({ title, musts, copies, film, onTake, onChangeLangu
       <p className="mute">{t('grab.closest.lede', { title, languages: spokenList(musts, t, i18n.language) })}</p>
       <h3 className="lq-h">{t('grab.closest.heading')}</h3>
       <div className="sug">
-        {copies.map(({ id, copy, missing, more }, i) => {
-          const { said, guess } = spokenLine(copy, film, t, i18n.language)
-          const facts = [copy.sizeBytes === null ? null : formatSize(copy.sizeBytes, i18n.language), copy.site, more > 0 ? t('grab.closest.more', { count: more }) : null]
+        {copies.map((choice, i) => {
+          const { name, facts, lacks } = 'plan' in choice ? closestPlanText(choice.plan, t, i18n.language) : closestCopyText(choice, film, t, i18n.language)
           return (
-            <button key={id} type="button" className="ch" data-first={i === 0 ? '' : undefined} onClick={() => onTake(id)}>
+            <button key={choice.id} type="button" className="ch" data-first={i === 0 ? '' : undefined} onClick={() => onTake(choice.id)}>
               <span className="t">
-                <span className="nm">{t('grab.closest.copy', { languages: said, quality: copy.qualityLabel })}</span>
-                {guess ? <span className="sub mute">{guess}</span> : null}
-                <span className="sub mute">{facts.filter((f): f is string => !!f).join(' · ')}</span>
-                {orderLanguages(missing).map((code) => (
-                  <span key={code} className="miss2">
-                    {t('grab.closest.noVoices', { language: endonym(code) })}
+                <span className="nm">{name}</span>
+                {facts.map((line) => (
+                  <span key={line} className="sub mute">
+                    {line}
+                  </span>
+                ))}
+                {lacks.map((line) => (
+                  <span key={line} className="miss2">
+                    {line}
                   </span>
                 ))}
               </span>

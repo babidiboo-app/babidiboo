@@ -655,6 +655,33 @@ describe('music', () => {
   const mp3 = rel('Linkin Park - Meteora (2003) [MP3 320]', 90 * MB, 30)
   const flac = rel('Linkin Park - Meteora (2003) [FLAC]', 300 * MB, 200)
 
+  describe('a name that states no format', () => {
+    const plain = (mb: number, seeders = 200) => rel('Linkin Park - Meteora (2003)', mb * MB, seeders)
+    const guessed = (releases: RawRelease[], s: Settings = settings()) =>
+      rank({ target: album, releases, settings: s, runtimeMinutes: null, musicSeconds: () => 2400, downloadedNames: new Set() })
+
+    it('comes after every copy that states one, and needs the person’s say', () => {
+      const r = guessed([plain(96), mp3])
+      expect(r.best?.release.title).toBe(mp3.title)
+      expect(guessed([plain(96)]).rows[0]).toMatchObject({ askFirst: true, row: { qualityLabel: '', guessedMusic: 'mp3_320' } })
+    })
+
+    it('a risky copy is not offered', () => {
+      expect(guessed([plain(96, 1)]).rows[0]?.askFirst).toBe(false)
+    })
+
+    it('follows the formats the settings accept, and keeps the guess on the row either way', () => {
+      const flacOnly = customMusic({ allowLossless: true, rank: ['flac'] })
+      const mp3Only = customMusic({ allowLossless: true, rank: ['mp3_320'] })
+      const asks = (mb: number, s?: Settings) => guessed([plain(mb)], s).rows[0]
+      expect(asks(96, flacOnly)).toMatchObject({ askFirst: false, row: { guessedMusic: 'mp3_320' } })
+      expect(asks(280, flacOnly)).toMatchObject({ askFirst: true, row: { guessedMusic: 'flac' } })
+      expect(asks(280, mp3Only)).toMatchObject({ askFirst: false, row: { guessedMusic: 'flac' } })
+      // Without lossless it becomes MP3.
+      expect(asks(280)).toMatchObject({ askFirst: true, row: { guessedMusic: 'flac' } })
+    })
+  })
+
   it('prefers MP3 320 over FLAC even with far fewer seeders', () => {
     expect(music([flac, mp3]).best?.release.title).toBe(mp3.title)
   })
@@ -1090,5 +1117,35 @@ describe('1080p above 60 MB/min: allowed up to 80, taken only when nothing small
   it('a 65 MB/min copy still beats one that fails a hard limit', () => {
     const risky = rel(M1080('x264-RISKY'), 3 * GB, 1)
     expect(run([risky, big]).best?.release.title).toBe(big.title)
+  })
+})
+
+// Gomorrah season 1, original (Italian) a must, French nice to have (weekly Auto audit 2026-12-25).
+describe('MULTi with a French dub tag, the original wanted', () => {
+  const season: GrabTarget = { kind: 'season', tmdbId: 1, season: 1 }
+  const pick = (pool: RawRelease[]) => {
+    const s = settings()
+    s.languages = { ...s.languages, audio: [{ lang: 'original', need: 'must' }, { lang: 'fr', need: 'nice' }], playsFirst: 'original' }
+    return run(pool, { target: season, settings: s, originalLanguage: 'it', runtimeMinutes: 50, seasonEpisodes: { 1: 12 } })
+  }
+  // Example sharer counts, not the audit's: it kept only bands (100+ and 20 to 99). With more than about 36 sharers
+  // on the Italian copy, its smaller size makes it win.
+  const multi = rel('Gomorra.S01.2014.MULTi.VFF.1080p.BluRay.HDLight.AC3.x265-H4S5S', 11.77 * GB, 150)
+  const italian = rel('Gomorra.S01.VOSTFR.1080p.BluRay.HDLight.AC3.5.1.x265-exPM5', 7.69 * GB, 30)
+
+  it('counts as holding the original too, so it beats a smaller Italian-only copy that far fewer people share', () => {
+    expect(pick([italian, multi]).best?.release).toBe(multi)
+  })
+
+  it.each(['MULTi.VFF', 'MULTi.VF2', 'MULTi.VFQ'])('%s weighs the original like a bare MULTi', (tag) => {
+    const named = rel(`Gomorra.S01.${tag}.1080p.BluRay.x265-A`, 9 * GB, 60)
+    const silent = rel('Gomorra.S01.VOSTFR.1080p.BluRay.x265-B', 9 * GB, 10)
+    expect(pick([silent, named]).best?.release).toBe(named)
+  })
+
+  it.each(['VFF', 'FRENCH', 'VF2'])('%s without MULTi still lacks the original', (tag) => {
+    const r = pick([rel(`Gomorra.S01.${tag}.1080p.BluRay.x265-A`, 9 * GB, 300)])
+    expect(r.best).toBeNull()
+    expect(r.rows[0]?.missing).toEqual(['it'])
   })
 })

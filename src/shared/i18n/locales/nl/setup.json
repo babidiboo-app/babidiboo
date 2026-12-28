@@ -20,7 +20,7 @@
     },
     "debrid": {
       "title": "Je account koppelen",
-      "sub": "Volg deze stappen, plak aan het eind de sleutel, en je hoeft er nooit meer aan te denken."
+      "sub": "Log één keer in en babidiboo koppelt zichzelf. Je hoeft geen sleutel te kopiëren."
     },
     "languages": {
       "title": "Je talen",
@@ -28,22 +28,22 @@
     },
     "account": {
       "title": "Films en series in het {{language}}",
-      "sub": "Voor films en series in het {{language}} heb je een account bij {{sites}} nodig. Je hoeft de details niet te begrijpen: volg de stappen en plak wat er gevraagd wordt."
+      "sub": "Voor films en series in het {{language}} heb je een account bij {{sites}} nodig. We helpen je stap voor stap."
     },
     "quality": {
       "title": "Kwaliteit",
-      "sub": "We hebben instellingen gekozen die voor de meeste mensen goed zijn. Druk gewoon op Volgende, of pas ze aan."
+      "sub": "We hebben instellingen gekozen die voor de meeste mensen goed zijn. Druk gewoon op Klaar, of pas ze aan."
     },
-    "start": {
-      "title": "Starten",
-      "sub": "Nog één ding. Daarna kun je beginnen."
+    "debridConnected": {
+      "title": "Je account is gekoppeld",
+      "sub": "Je hoeft er nooit meer aan te denken."
     }
   },
   "protection": {
     "recommended": "Aanbevolen",
     "debrid": {
-      "name": "Een AllDebrid-account gebruiken",
-      "about": "AllDebrid downloadt voor je, dus anderen zien je verbinding nooit. Je hebt geen VPN nodig. Op de volgende pagina laten we zien hoe het werkt."
+      "name": "Een AllDebrid- of Real-Debrid-account gebruiken",
+      "about": "De dienst downloadt voor je, dus anderen zien je verbinding nooit. Je hebt geen VPN nodig. Daarna log je in, of we helpen je een account te maken."
     },
     "vpn": {
       "name": "Ik heb al een VPN",
@@ -54,12 +54,19 @@
       "about": "Het werkt, maar anderen kunnen je verbinding zien terwijl je downloadt."
     },
     "noneWarning": "Afhankelijk van je land kun je een waarschuwing of een boete krijgen. Je kunt altijd bescherming toevoegen in Instellingen.",
-    "cost": "AllDebrid en VPN's zijn betaalde diensten van andere bedrijven. Ze zijn heel goedkoop, een paar euro per maand, en we raden je sterk aan er een te hebben."
+    "cost": "Deze accounts en VPN's zijn betaalde diensten van andere bedrijven. Ze kosten een paar euro per maand, en we raden je sterk aan er een te hebben."
   },
   "debrid": {
-    "realdebrid": "Ik heb al een Real-Debrid-account",
-    "alldebrid": "Toch AllDebrid gebruiken"
+    "none": "Ik heb nog geen account",
+    "create": "Een AllDebrid-account maken",
+    "price": "Een betaalde dienst, vanaf € 2,99 voor 30 dagen, te betalen aan AllDebrid. We helpen je stap voor stap.",
+    "have": "Ik heb al een account",
+    "signin": {
+      "alldebrid": "Log in met je gewone e-mailadres en wachtwoord.",
+      "realdebrid": "Log in met je gewone gebruikersnaam en wachtwoord."
+    }
   },
+  "byKey": "Ik heb een sleutel en wil die zelf plakken",
   "languages": {
     "none": "Nee, de originele versie is prima"
   },
@@ -73,7 +80,7 @@
   },
   "skip": {
     "debrid": {
-      "help": "Nog geen account? Je kunt zonder verdergaan en het later toevoegen in Instellingen. Tot die tijd zijn je downloads niet beschermd.",
+      "help": "Je kunt zonder account verdergaan en het later toevoegen in Instellingen. Tot die tijd zijn je downloads niet beschermd.",
       "go": "Ik doe dit later"
     },
     "account": {

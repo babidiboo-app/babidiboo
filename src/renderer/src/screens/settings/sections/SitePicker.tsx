@@ -6,9 +6,10 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isAppError } from '@shared/errors'
 import type { CatalogEntry, IndexerAccount, SiteMedia } from '@shared/types'
-import { call } from '../../../lib/babi'
+import { call, on } from '../../../lib/babi'
 import { useErrorText, useReport } from '../report'
 import { FieldInputs } from './FieldInputs'
+import { SignupChoices } from '../../signup/SignupChoices'
 import { HowToButton, type HowToId } from './HowToWindow'
 import type { SitesData } from './useSites'
 
@@ -109,7 +110,17 @@ interface FormProps {
   howTo?: HowToId
 }
 
-/** Details for a site that needs an account, then Check and save. */
+/** The site whose own pages babidiboo can open to sign up or in. */
+export const SIGNUP_SITE = 'c411'
+
+/** The ways into that site's own pages, where babidiboo picks up the new key; the box for it is there too. */
+export function SiteSignup({ entry, onSaved }: Pick<FormProps, 'entry' | 'onSaved'>) {
+  // Also when the window was closed before the key was checked.
+  useEffect(() => on('indexers.accountSaved', (account) => (account.definitionId === SIGNUP_SITE ? onSaved(account) : undefined)), [onSaved])
+  return <SignupChoices site={SIGNUP_SITE} keyForm={<AccountForm entry={entry} idPrefix="signup" onSaved={onSaved} />} />
+}
+
+/** The boxes to fill, then Check and save. */
 export function AccountForm({ entry, idPrefix, onSaved, onCancel, howTo = 'site' }: FormProps) {
   const { t } = useTranslation('settings')
   const errorText = useErrorText()
@@ -241,7 +252,12 @@ export function SiteRow({ entry, idPrefix, isOn, recommended, disabled, asking, 
         </span>
       </label>
       {extra ? <div className="sextra">{extra}</div> : null}
-      {asking && !isOn ? <AccountForm entry={entry} idPrefix={idPrefix} onCancel={onCancel} onSaved={onSaved} howTo={howTo} /> : null}
+      {asking && !isOn ? (
+        <>
+          {entry.id === SIGNUP_SITE ? <SiteSignup entry={entry} onSaved={onSaved} /> : null}
+          <AccountForm entry={entry} idPrefix={idPrefix} onCancel={onCancel} onSaved={onSaved} howTo={howTo} />
+        </>
+      ) : null}
     </li>
   )
 }

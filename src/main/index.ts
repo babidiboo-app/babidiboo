@@ -5,6 +5,7 @@ import { access } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, nativeTheme, powerMonitor, protocol, safeStorage, shell, Tray } from 'electron'
+import { autoUpdater } from 'electron-updater'
 import { AppError, isAppError } from '@shared/errors'
 import { IPC_CALL, IPC_EVENT, type IpcEventMessage } from '@shared/ipc/channels'
 import { openDatabase } from './db/database'
@@ -14,6 +15,7 @@ import { ensureDesktopEntry, parseDataDirs } from './app/desktopEntry'
 import { createEventBus } from './app/events'
 import { createMainTranslator } from './app/i18n'
 import { createLogFile, createRedactor, describeError, teeConsole } from './app/logFile'
+import { keepLoginItem, LOGIN_FLAG } from './app/loginItem'
 import type { AppPaths } from './app/paths'
 import type { Platform } from './app/platform'
 import { createImageHandler, IMAGE_SCHEME } from './app/protocol'
@@ -21,9 +23,11 @@ import { buildsRefusal, webDoorRefusal } from './app/web-door'
 import { bootstrapChromiumDns, electronDnsHost, routeChromiumThrough, routeFetchThrough } from './http/electronDns'
 import { createPoliteClient, fetchTransport } from './http/polite'
 import { createPrivateDns } from './http/privateDns'
+import { createElectronDriver } from './services/cloudflare/electron-driver'
 import { createHandlers } from './ipc/handlers'
 import { createDispatch } from './ipc/registry'
 import { createServices } from './services'
+import { createElectronSignupBrowser } from './services/signup/electron-view'
 import { createSettingsService, platformDefaults } from './services/settings'
 import { createTmdbImageSource } from './services/tmdb'
 import { createSecretStore, type SecretStore } from './services/settings/secrets'
@@ -36,7 +40,6 @@ bootstrapChromiumDns()
 let window: BrowserWindow | null = null
 let tray: Tray | null = null
 let quitting = false
-const LOGIN_FLAG = '--started-at-login'
 // Packaged: inside app.asar (out/main -> ../../resources). Dev: the checkout's resources/.
 const RESOURCES = join(__dirname, '../../resources')
 const ICONS = join(RESOURCES, 'icons')
@@ -193,7 +196,10 @@ async function start(): Promise<void> {
   const buildsRefused = buildsRefusal()
   if (buildsRefused) console.info(`[builds] builds service refused for this run, every route (${buildsRefused})`)
   else if (webRefused) console.info(`[builds] web address refused for this run (${webRefused})`)
-  const services = createServices({ db, http, events, paths, settings, dns }, { webRefused, buildsRefused })
+  const services = createServices(
+    { db, http, events, paths, settings, dns },
+    { webRefused, buildsRefused, signupBrowser: createElectronSignupBrowser(() => window), checkDriver: createElectronDriver(() => window) }
+  )
 
   const platform: Platform = {
     appInfo: () => ({
@@ -230,10 +236,14 @@ async function start(): Promise<void> {
     if (isAppError(error)) console.warn(`[ipc] ${method} failed: ${describeError(error)}`)
     else console.error(`[ipc] ${method} failed`, error)
   })
-  ipcMain.handle(IPC_CALL, (_event, message) => dispatch(message))
+  // Only the app's own page: windows showing a site's page have no way in, and get no events.
+  ipcMain.handle(IPC_CALL, (event, message) => {
+    if (event.sender !== window?.webContents) throw new Error('Refused')
+    return dispatch(message)
+  })
   events.subscribe((event, payload) => {
     const message: IpcEventMessage = { event, payload }
-    for (const win of BrowserWindow.getAllWindows()) if (!win.isDestroyed()) win.webContents.send(IPC_EVENT, message)
+    if (window && !window.isDestroyed()) window.webContents.send(IPC_EVENT, message)
   })
   protocol.handle(
     IMAGE_SCHEME,
@@ -244,8 +254,17 @@ async function start(): Promise<void> {
     })
   )
 
-  const current = settings.get()
-  app.setLoginItemSettings({ openAtLogin: current.startAtLogin, args: [LOGIN_FLAG] })
+  const loginItem = keepLoginItem({
+    platform: process.platform,
+    packaged: app.isPackaged,
+    program: process.env.APPIMAGE || process.execPath,
+    configHome: process.env.XDG_CONFIG_HOME || join(homedir(), '.config'),
+    setLoginItemSettings: (item) => app.setLoginItemSettings(item),
+    settings,
+    events
+  })
+  // An update installed as the app quits can rename the AppImage; nothing of the new version runs before the next login.
+  if (process.env.APPIMAGE) autoUpdater.on('appimage-filename-updated', (path) => loginItem.programMoved(path))
   services.downloads.start()
   services.lists.run()
   await services.torrent.start()
@@ -256,13 +275,14 @@ async function start(): Promise<void> {
   services.searchRecipe.start()
   services.musicFetch.keepToolsFresh()
 
-  tray = createTray(current.language)
+  tray = createTray(settings.get().language)
   window = createWindow()
 
   app.on('before-quit', () => {
     quitting = true
     void services.torrent.stop()
     services.lists.close()
+    services.signup.close()
     db.close()
   })
 }

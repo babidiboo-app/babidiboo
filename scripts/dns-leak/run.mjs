@@ -298,6 +298,91 @@ await step('yt-dlp (one short song)', async () => {
   evidence('yt-dlp (one short song)', row.state === 'done', `"${song.title}" by ${song.artist}: ${row.state}${row.failure ? ` (${row.failure})` : ''} → ${row.destPath}`)
 })
 
+// Last, because the debrid rows only show once the download method is debrid. The pages are only
+// looked at: nothing is typed or pressed on them, and Real-Debrid's code is left to expire.
+const SIGNUP_WINDOWS = [
+  { name: 'AllDebrid', host: 'alldebrid.com', tab: 'download', choose: () => chooseDebrid('alldebrid') },
+  { name: 'Real-Debrid', host: 'real-debrid.com', tab: 'download', choose: () => chooseDebrid('realdebrid') },
+  {
+    name: 'C411',
+    host: 'c411.org',
+    tab: 'sites',
+    choose: async (panel) => {
+      await panel.getByRole('searchbox', { name: 'Search sites' }).fill('c411')
+      await panel.locator('label:has(input[aria-labelledby="site-name-c411"])').click()
+    }
+  }
+]
+async function chooseDebrid(service) {
+  await win.locator('label:has(input[name="method"][value="debrid"])').click()
+  await win.locator(`label:has(input[name="debrid-service"][value="${service}"])`).click()
+}
+// The window still shows the setup wizard: it reads that setup is done only when it loads.
+await win.reload()
+for (const { name, host, tab, choose } of SIGNUP_WINDOWS) {
+  const activity = `sign-up window (${name})`
+  await step(activity, async () => {
+    // What the page's own load answered, as main sees it: the window itself only says "did not open".
+    await app.evaluate(({ app: main }) => {
+      if (globalThis.signupLoads) return void (globalThis.signupLoads.length = 0)
+      globalThis.signupLoads = []
+      main.on('web-contents-created', (_event, contents) => {
+        contents.on('did-navigate', (_e, url, code) => globalThis.signupLoads.push({ url, code }))
+        contents.on('did-fail-load', (_e, _code, error, url, isMainFrame) => {
+          if (isMainFrame && error !== 'ERR_ABORTED') globalThis.signupLoads.push({ url, error })
+        })
+      })
+    })
+    await win.getByText('Settings', { exact: true }).first().click()
+    await win.locator(`#settings-tab-${tab}`).click()
+    const panel = win.locator(`#settings-panel-${tab}`)
+    await choose(panel)
+    await panel.getByRole('button', { name: 'Sign in', exact: true }).click()
+    const dialog = win.locator('.su-win')
+    let shown = false
+    try {
+      shown = await until(
+        `${name}'s page`,
+        async () => {
+          const problem = await dialog.locator('[role="alert"]').allInnerTexts()
+          if (problem.length) throw new Error(`the window says "${problem.join(' ').replace(/\s+/g, ' ')}"`)
+          // The box under the page is empty only while the page lies over it.
+          return (await dialog.locator('.su-addr b').count()) > 0 && (await dialog.locator('.su-page > *').count()) === 0
+        },
+        90_000
+      )
+    } catch (error) {
+      shown = error.message
+    }
+    const address = await dialog.locator('.su-addr').innerText()
+    const { loads, page } = await app.evaluate(
+      ({ webContents }, site) => ({
+        loads: globalThis.signupLoads.map((l) => ({ ...l, url: l.url.replace(/[?#].*$/, '') })),
+        page: webContents.getAllWebContents().filter((w) => URL.parse(w.getURL())?.hostname.endsWith(site)).map((w) => w.getTitle())[0] ?? null
+      }),
+      host
+    )
+    await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+    await dialog.waitFor({ state: 'detached' })
+    await until(
+      `${name}'s page closing`,
+      () => app.evaluate(({ webContents }, site) => !webContents.getAllWebContents().some((w) => URL.parse(w.getURL())?.hostname.endsWith(site)), host),
+      15_000,
+      500
+    )
+    // A site that is down shows its own error page, or none: the answer tells it from a name that
+    // did not resolve (ERR_NAME_NOT_RESOLVED). Cloudflare's check is the site's page, whatever its code.
+    const answer = loads.at(-1)
+    const cloudflare = /just a moment|attention required/i.test(page ?? '')
+    const down = !cloudflare && (answer?.code === 429 || answer?.code >= 500)
+    evidence(
+      activity,
+      shown === true && page !== null && !down,
+      `${shown === true ? 'page shown' : shown}, then closed; address "${address}", title ${JSON.stringify(page)}${cloudflare ? " (Cloudflare's check)" : ''}${down ? '; THE SITE ITSELF IS DOWN OR BUSY' : ''}; loads ${JSON.stringify(loads)}`
+    )
+  })
+}
+
 await app.close().catch(() => {})
 writeFileSync(join(opts.work, 'app.log'), `${appLog.join('\n')}\n`)
 const buildsLines = logLines(/\[builds\]/)

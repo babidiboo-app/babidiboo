@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { PageArea } from '@shared/types'
 import { createEventBus } from '../../app/events'
 import { CheckNeededError, createCloudflareSolver, type BrowserCookie, type BrowserDriver, type BrowserWindowHandle } from '.'
 
@@ -11,6 +12,10 @@ interface Script {
   html?: string
   closeAfterPolls?: number
   neverPasses?: boolean
+  /** After show(), html() has no finished page for this many polls. */
+  loadingAfterShow?: number
+  /** A cookie of an earlier pass is there from the start. */
+  oldCookie?: boolean
 }
 
 /**
@@ -18,11 +23,13 @@ interface Script {
  * `scripts` may be a function of the loaded url, so each host can behave differently.
  */
 function fakeDriver(scripts: Script | ((url: string) => Script)) {
-  const log = { opened: 0, shown: 0, closed: 0, loads: [] as string[], onScreen: new Set<number>(), mostOnScreen: 0 }
+  const log = { opened: 0, shown: 0, closed: 0, loads: [] as string[], onScreen: new Set<number>(), mostOnScreen: 0, placed: [] as [number, PageArea][] }
   const driver: BrowserDriver = {
     open() {
       const id = log.opened++
       let polls = 0
+      let loading = 0
+      let dismissed = false
       let options: Script = typeof scripts === 'function' ? {} : scripts
       const passed = () => !options.neverPasses && polls > (options.passAfterPolls ?? 0)
       const cookies: BrowserCookie[] = [{ name: 'cf_clearance', value: 'tok', expires: 4_000_000_000 }]
@@ -33,18 +40,25 @@ function fakeDriver(scripts: Script | ((url: string) => Script)) {
         },
         async html() {
           polls++
+          if (loading > 0) {
+            loading--
+            return null
+          }
           return passed() ? PAGE : (options.html ?? CHALLENGE)
         },
         async cookies() {
-          return passed() ? cookies : []
+          return passed() || options.oldCookie ? cookies : []
         },
         userAgent: () => 'Mozilla/5.0 Test',
         show() {
           log.shown++
+          loading = options.loadingAfterShow ?? 0
           log.onScreen.add(id)
           log.mostOnScreen = Math.max(log.mostOnScreen, log.onScreen.size)
         },
-        closedByUser: () => options.closeAfterPolls !== undefined && polls >= options.closeAfterPolls,
+        place: (area) => void log.placed.push([id, area]),
+        dismiss: () => void (dismissed = true),
+        closedByUser: () => dismissed || (options.closeAfterPolls !== undefined && polls >= options.closeAfterPolls),
         close() {
           log.closed++
           log.onScreen.delete(id)
@@ -168,12 +182,46 @@ describe('cloudflare solver', () => {
         cookies: async () => [],
         userAgent: () => 'x',
         show() {},
+        place() {},
+        dismiss() {},
         closedByUser: () => false,
         close() {}
       })
     }
     const solver = createCloudflareSolver({ events: createEventBus() }, { driver })
     await expect(solver.clearance('https://nowhere.test/', 'Nowhere')).rejects.toMatchObject({ code: 'NETWORK' })
+  })
+})
+
+describe('cloudflare solver: the box in the app', () => {
+  const INTERACTIVE = "<title>Just a moment...</title><script>cType: 'interactive'</script>"
+  const AREA = { x: 10, y: 20, width: 300, height: 400 }
+
+  it('places the check on screen, and only while it is there', async () => {
+    const { solver, log } = setup((url) => (url.includes('first.test') ? { passAfterPolls: 20, html: INTERACTIVE } : { neverPasses: true, html: INTERACTIVE }))
+    solver.place(AREA)
+    await Promise.allSettled([solver.clearance('https://first.test/', 'First'), solver.clearance('https://second.test/', 'Second')])
+    solver.place(AREA)
+    await settle()
+    solver.place(AREA)
+    expect(log.placed).toEqual([[0, AREA]])
+  })
+
+  it('closing the box ends the check and leaves the site out for a while', async () => {
+    const { solver, seen, lines } = setup({ neverPasses: true, html: INTERACTIVE })
+    await expect(solver.clearance('https://site.test/', 'Site')).rejects.toMatchObject({ reason: 'shown' })
+    solver.dismiss()
+    await settle()
+    expect(seen.map((s) => s.state)).toEqual(['shown', 'failed'])
+    expect(lines.at(-1)).toBe('Site closed site.test (not asked again for 10 min)')
+    await expect(solver.clearance('https://site.test/', 'Site')).rejects.toMatchObject({ reason: 'declined' })
+  })
+
+  it('an old pass in the cookies does not count while the page is still loading for the person', async () => {
+    const { solver, seen } = setup({ neverPasses: true, oldCookie: true, html: INTERACTIVE, loadingAfterShow: 3 }, { humanMs: 5_000 })
+    await expect(solver.clearance('https://site.test/', 'Site')).rejects.toMatchObject({ reason: 'shown' })
+    await settle()
+    expect(seen.map((s) => s.state)).toEqual(['shown', 'failed'])
   })
 })
 

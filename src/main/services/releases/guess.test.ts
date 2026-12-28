@@ -1,13 +1,37 @@
 import { describe, expect, it } from 'vitest'
 import type { Resolution } from '@shared/types'
 import { parseTitle } from './parse'
-import { guessCodec } from './guess'
+import { guessCodec, guessMusic } from './guess'
 
 const GB = 1_000_000_000
 
 function guess(name: string, gb: number | null, minutes: number | null, resolution: Resolution | undefined = '1080p') {
   return guessCodec({ parsed: parseTitle(name), rawName: name, resolution, perEpisodeBytes: gb === null ? null : gb * GB, runtimeMinutes: minutes })
 }
+
+describe('guessing the format of music from its size and length', () => {
+  const at = (kbps: number, name = 'Linkin Park - Meteora (2003)') => guessMusic({ parsed: parseTitle(name), sizeBytes: (kbps * 1000 * 2400) / 8, seconds: 2400 })
+
+  it.each([
+    [128, null],
+    [192, 'lossy'],
+    [245, 'lossy'],
+    [256, 'lossy'],
+    [320, 'mp3_320'],
+    [345, 'mp3_320'],
+    [400, null],
+    [600, 'flac'],
+    [1000, 'flac'],
+    [1411, null]
+  ])('%i kbps: %s', (kbps, format) => {
+    expect(at(kbps)).toBe(format)
+  })
+
+  it('says nothing when the name states a format or a picture', () => {
+    expect(at(320, 'Linkin Park - Meteora (2003) [FLAC]')).toBeNull()
+    expect(at(320, 'Linkin Park - Numb 1080p')).toBeNull()
+  })
+})
 
 describe('guessing the format of a copy whose name states none', () => {
   it('2 h film at 1080p, 1.5 GB: HEVC, sure', () => {

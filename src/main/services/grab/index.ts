@@ -6,7 +6,7 @@ import type { EventMap } from '@shared/ipc/events'
 import { targetKey, ytmAlbumId } from '@shared/downloadTargets'
 import { AppError } from '@shared/errors'
 import { normalLanguage, resolveLanguageRequest } from '@shared/tracks'
-import type { AlbumAlternatives, AlbumView, AudioLanguage, AutoLanguages, DecidedCopy, FilmVersion, FoundEdition, GrabChoice, GrabDecision, GrabFormat, GrabOutcome, GrabPrompt, GrabTarget, LanguageRequest, ListWants, NearMiss, ReleaseJoin, ReleaseList } from '@shared/types'
+import type { AlbumAlternatives, AlbumView, AudioLanguage, AutoLanguages, CopiesPlan, DecidedCopy, FilmVersion, FoundEdition, GrabChoice, GrabDecision, GrabFormat, GrabOutcome, GrabPrompt, GrabTarget, LanguageRequest, ListWants, NearMiss, OutsideLimits, OutsidePlan, ReleaseJoin, ReleaseList } from '@shared/types'
 import type { ServiceDeps } from '../deps'
 import type { EnqueueRequest, MusicFallbackAnswer, MusicFallbackRequest } from '../downloads/types'
 import { parseTitle, rank } from '../releases'
@@ -139,6 +139,33 @@ function describeNearMiss(n: NearMiss): string {
   if (n.fewSharers) parts.push('few sharers')
   if (n.tooBig) parts.push('above the size window')
   if (n.extraLanguages.length > 0) parts.push(`also ${n.extraLanguages.join(', ')}`)
+  return parts.join(', ')
+}
+
+/** Which limits an offered copy misses, for the log. */
+function describeOutside(o: OutsideLimits): string {
+  const parts: string[] = []
+  if (o.resolution === 'other') parts.push(`not ${o.wanted}`)
+  if (o.resolution === 'unstated') parts.push('no resolution stated')
+  if (o.tooBig) parts.push('above the size window')
+  if (o.formatUnstated) parts.push('no format stated')
+  return parts.join(', ')
+}
+
+/** How many wanted episodes an offer leaves out, for the log. */
+const describeLeft = (left: number): string[] => (left > 0 ? [`${left} episodes left with no copy`] : [])
+
+/** What several offered copies come to, for the log. */
+const describeCopies = (p: CopiesPlan): string[] => [`${p.copies} copies`, `${p.unsized > 0 ? 'at least' : 'about'} ${gb(p.bytes)}`, ...describeLeft(p.left)]
+
+/** What several offered copies come to and which limits they miss, for the log. */
+function describePlan(p: OutsidePlan): string {
+  const parts = [
+    ...describeCopies(p),
+    `${p.pictures.map((x) => `${x.copies} ${x.resolution ?? 'with no resolution stated'}`).join(', ')} for ${p.wanted}`
+  ]
+  if (p.tooBig > 0) parts.push(`${p.tooBig} above the size window`)
+  if (p.formatUnstated > 0) parts.push(`${p.formatUnstated} with no format stated`)
   return parts.join(', ')
 }
 
@@ -442,7 +469,8 @@ export function createGrabService(deps: ServiceDeps, services: GrabDeps, options
     if (ctx.tracks.length === 0) return { found: false, reason: 'noCopy' }
     const gather = newGather()
     const ranking = await torrentRanking(kit, ctx, true, gather)
-    const [request] = singleResult(ranking, answerFor(deps.settings.get().quality.unsure, undefined), false).requests
+    // Nobody is there to ask: only a copy that states its format.
+    const [request] = singleResult(ranking, undefined, false).requests
     const what = `YouTube Music fallback, ${ctx.tracks.length} ${ctx.tracks.length === 1 ? 'song' : 'songs'} of ${title}`
     if (!request) {
       logAuto(what, kit.now() - started, gather, 'no good match')
@@ -535,8 +563,8 @@ export function createGrabService(deps: ServiceDeps, services: GrabDeps, options
   ): Promise<R | AutoAnswer> {
     const keep = end.keeps ? keepAsked : (): void => {}
     const p = await plan(target)
-    // What to do with a best copy whose format is unsure: the answer just given, else the one the person asked us to remember (video only; music never has one).
-    const format = answerFor(deps.settings.get().quality.unsure, given)
+    // What to do with a best copy whose format is unsure: the answer just given, else the one the person asked us to remember. That one is about video: music asks every time.
+    const format = target.kind === 'song' || target.kind === 'album' ? given : answerFor(deps.settings.get().quality.unsure, given)
     if (p.notOut !== null) return { status: 'notOut', title: p.title, releaseDate: p.notOut }
     if (services.downloads.isQueued(target)) return { status: 'alreadyQueued', title: p.title }
     if (choice === undefined) {
@@ -610,7 +638,7 @@ export function createGrabService(deps: ServiceDeps, services: GrabDeps, options
           wake = null
         }
       }
-      const { requests, ask, offer, closest, lacking, versions } = result
+      const { requests, ask, offer, closest, outside, lacking, versions } = result
       // The copies Auto may take come in several versions (Extended, Director's Cut, …) and none was chosen: ask which one first.
       if (gather.version === undefined && versions && versions.length > 1) {
         logAuto(p.title, kit.now() - started, gather, `asks which version: ${versions.map((v) => `${v.version} (${v.copies})`).join(', ')}`)
@@ -644,15 +672,24 @@ export function createGrabService(deps: ServiceDeps, services: GrabDeps, options
           // 'original' named as the title's own language when TMDB says it, even one the settings cannot list (Japanese).
           const original = normalLanguage(p.originalLanguage) ?? 'original'
           const musts = [...new Set(askedLanguages(kit, gather).audio.filter((a) => a.need === 'must').map((a) => (a.lang === 'original' ? original : a.lang)))]
-          logAuto(p.title, kit.now() - started, gather, `no copy with every must-have language; offers ${closest.length} without ${[...new Set(closest.flatMap((c) => c.missing))].join(', ')}`)
+          logAuto(p.title, kit.now() - started, gather, `no copy with every must-have language; offers ${closest.map((c) => ('plan' in c ? [...describeCopies(c.plan), ...c.plan.missing.map((m) => `${m.copies} without ${m.language}`)] : [`1 copy without ${c.missing.join(' and ')}`, ...describeLeft(c.left)]).join(', ')).join('; ')}`)
           keep(target, mode, gather, new Map(closest.map((c, i) => [ids[i]!, c.requests])))
           return {
             status: 'needsClosest',
             title: p.title,
             musts,
-            copies: closest.map((c, i) => ({ id: ids[i]!, copy: c.copy, missing: c.missing, more: c.more }))
+            copies: closest.map(({ requests: _, ...told }, i) => ({ id: ids[i]!, ...told }))
           }
         }
+      }
+      // Every copy found misses the resolution or size limits: the best of them, asked once for the whole request. Not
+      // held back by a site still waiting for its check: the person is told a better copy may be there.
+      if (requests.length === 0 && outside && !offer && !closest) {
+        const id = kit.newId()
+        logAuto(p.title, kit.now() - started, gather, `offers ${describePicks(outside.requests)}, outside the limits (${'plan' in outside ? describePlan(outside.plan) : [describeOutside(outside.limits), ...describeLeft(outside.left)].join(', ')})`)
+        keep(target, mode, gather, new Map([[id, outside.requests]]))
+        const told = 'plan' in outside ? { plan: outside.plan } : { copy: outside.copy, outside: outside.limits, left: outside.left }
+        return { status: 'needsNearMiss', title: p.title, id, ...told, waiting: [...gather.waiting] }
       }
       if (requests.length === 0) {
         logAuto(p.title, kit.now() - started, gather, 'no good match')
@@ -722,7 +759,7 @@ export function createGrabService(deps: ServiceDeps, services: GrabDeps, options
       candidates,
       {
         open: (candidate) => services.music.album(candidate.albumId),
-        torrent: async (view) => (await torrentRanking(kit, ctxOf(view), true)).bestId !== null,
+        torrent: async (view) => (await torrentRanking(kit, ctxOf(view), true)).safeId !== null,
         youtube: async (view) => (await youtubeCandidate(kit, ctxOf(view))) !== null,
         show: (candidate, view, source) => ({
           albumId: view.id,

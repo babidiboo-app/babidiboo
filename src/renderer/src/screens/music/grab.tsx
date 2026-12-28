@@ -1,11 +1,13 @@
-// Auto and Interactive for songs and albums: one hook per screen, one status line, and the two
-// questions Auto may ask ("get it again?" and "only the missing N / all N again", SPEC L151-152).
+// Auto and Interactive for songs and albums: one hook per screen, one status line, and the questions
+// Auto may ask: "get it again?", "only the missing N / all N again", and "take this copy?" when no
+// copy states its format.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { GrabChoice, GrabOutcome, GrabPrompt, GrabTarget } from '@shared/types'
+import type { GrabChoice, GrabFormat, GrabOutcome, GrabPrompt, GrabTarget } from '@shared/types'
 import { useNav, type Screen } from '../../app/nav'
 import { call } from '../../lib/babi'
 import { useDownloadActivity } from '../../lib/DownloadActivity'
+import { UnsureModal } from '../../components/media/UnsureModal'
 import { VpnModal } from '../../components/media/VpnModal'
 import { useLeftBehind, type Rerun } from '../../components/media'
 import { checkClock, useChecks } from '../../lib/useChecks'
@@ -15,6 +17,13 @@ import { AlbumAlternatives } from './Alternatives'
 interface Status {
   tone: 'ok' | 'warn'
   text: string
+}
+
+/** What the person already answered for one press of Auto; each later question's call carries it on. */
+interface Answers {
+  choice?: GrabChoice
+  format?: GrabFormat
+  vpnAccepted?: boolean
 }
 
 interface Pending {
@@ -38,7 +47,9 @@ export function useGrab(from: Screen): Grab {
   const [status, setStatus] = useState<Status | null>(null)
   const [pending, setPending] = useState<Pending | null>(null)
   // A direct torrent and no VPN seen: nothing is added until the person says to go on.
-  const [vpn, setVpn] = useState<{ target: GrabTarget; choice: GrabChoice | undefined } | null>(null)
+  const [vpn, setVpn] = useState<{ target: GrabTarget; answers: Answers } | null>(null)
+  // No good copy states its format: the best one waits for the person's yes.
+  const [unsure, setUnsure] = useState<{ target: GrabTarget; answers: Answers; outcome: Extract<GrabOutcome, { status: 'needsConfirm' }> } | null>(null)
   // The album Auto last found no whole copy of: its section of other albums with the same songs shows below the status.
   const [alternativesFor, setAlternativesFor] = useState<string | null>(null)
   const { begin, end } = useDownloadActivity()
@@ -60,7 +71,7 @@ export function useGrab(from: Screen): Grab {
     }
   }, [])
 
-  const report = (outcome: GrabOutcome, target: GrabTarget, choice?: GrabChoice) => {
+  const report = (outcome: GrabOutcome, target: GrabTarget, answers: Answers) => {
     switch (outcome.status) {
       case 'queued':
         setStatus({ tone: 'ok', text: t('grab.queued', { title: outcome.title }) })
@@ -84,14 +95,20 @@ export function useGrab(from: Screen): Grab {
         break
       case 'needsVpnConfirm':
         setStatus(null)
-        setVpn({ target, choice })
+        setVpn({ target, answers })
+        break
+      case 'needsConfirm':
+        setStatus(null)
+        setUnsure({ target, answers, outcome })
         break
     }
   }
 
-  const run = async (target: GrabTarget, choice?: GrabChoice, vpnAccepted?: boolean) => {
+  const run = async (target: GrabTarget, answers: Answers = {}) => {
     // The question is answered: it closes at once, whatever happens next.
     setPending(null)
+    setUnsure(null)
+    setVpn(null)
     // The button is already busy for this target: a second press does nothing.
     if (!begin(target)) return
     // Trying the same album again: what was offered instead may change.
@@ -102,14 +119,13 @@ export function useGrab(from: Screen): Grab {
     const since = checkClock()
     let waiting: Rerun | null = null
     let queued = false
-    const options = { ...(choice ? { choice } : {}), ...(vpnAccepted ? { vpnAccepted } : {}) }
     try {
-      const outcome = await call('grab.auto', { target, ...options })
+      const outcome = await call('grab.auto', { target, ...answers })
       queued = outcome.status === 'queued'
-      if (!open.current) leftBehind.current?.answered(target, outcome, options, since)
+      if (!open.current) leftBehind.current?.answered(target, outcome, answers, since)
       else {
-        report(outcome, target, choice)
-        if (outcome.status === 'noMatch' && outcome.waiting.length > 0) waiting = { target, title: outcome.title, options: choice ? { choice } : {}, sites: outcome.waiting, since }
+        report(outcome, target, answers)
+        if (outcome.status === 'noMatch' && outcome.waiting.length > 0) waiting = { target, title: outcome.title, options: answers.choice ? { choice: answers.choice } : {}, sites: outcome.waiting, since }
       }
     } catch (error) {
       if (!open.current) leftBehind.current?.failed(errorText(error, t))
@@ -124,7 +140,7 @@ export function useGrab(from: Screen): Grab {
   // Auto left sites out while their check waited for the person: when one passes, Auto runs once more.
   useEffect(() => {
     if (!rerun) return
-    if (rerun.sites.some((site) => states[site] === 'passed')) void run(rerun.target, rerun.options.choice)
+    if (rerun.sites.some((site) => states[site] === 'passed')) void run(rerun.target, rerun.options.choice ? { choice: rerun.options.choice } : {})
     else if (rerun.sites.every((site) => states[site] === 'failed')) {
       setRerun(null)
       setStatus({ tone: 'warn', text: t('grab.noMatch') })
@@ -135,6 +151,8 @@ export function useGrab(from: Screen): Grab {
 
   const decline = () => {
     setPending(null)
+    setUnsure(null)
+    setVpn(null)
     setStatus({ tone: 'ok', text: t('grab.nothingAdded') })
   }
 
@@ -154,17 +172,21 @@ export function useGrab(from: Screen): Grab {
       ) : null}
       {vpn ? (
         <VpnModal
-          onContinue={() => {
-            setVpn(null)
-            void run(vpn.target, vpn.choice, true)
-          }}
-          onCancel={() => {
-            setVpn(null)
-            setStatus({ tone: 'ok', text: t('grab.nothingAdded') })
-          }}
+          onContinue={() => void run(vpn.target, { ...vpn.answers, vpnAccepted: true })}
+          onCancel={decline}
         />
       ) : null}
-      {pending ? <Question pending={pending} onPick={(choice) => void run(pending.target, choice)} onClose={decline} /> : null}
+      {unsure ? (
+        <UnsureModal
+          title={unsure.outcome.title}
+          unsure={unsure.outcome.unsure}
+          confirmed={unsure.outcome.confirmed}
+          more={unsure.outcome.more}
+          onAnswer={(format) => void run(unsure.target, { ...unsure.answers, format })}
+          onCancel={decline}
+        />
+      ) : null}
+      {pending ? <Question pending={pending} onPick={(choice) => void run(pending.target, { choice })} onClose={decline} /> : null}
     </>
   )
 

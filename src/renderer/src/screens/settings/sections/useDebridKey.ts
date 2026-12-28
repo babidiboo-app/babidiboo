@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { isAppError } from '@shared/errors'
 import type { DebridServiceId, Settings } from '@shared/types'
-import { call } from '../../../lib/babi'
+import { call, on } from '../../../lib/babi'
 
 export type KeyView =
   | { kind: 'idle' }
@@ -19,15 +19,19 @@ export interface DebridKey {
   view: KeyView
   /** The key for the chosen service has been checked and works. */
   connected: boolean
+  /** The user is choosing another account; the connected one stays until the new one works. */
+  switching: boolean
+  setSwitching(on: boolean): void
   check(): Promise<void>
 }
 
 /**
  * The debrid key box: type, check at once, show who we are connected as. Editing the key or
  * switching service takes the green tick away again; a key checked for the other service never
- * counts for this one.
+ * counts for this one. An account connected in the sign-up window shows up here too, and
+ * `onConnected` names its service, which a draft may not hold yet.
  */
-export function useDebridKey(settings: Settings): DebridKey {
+export function useDebridKey(settings: Settings, onConnected?: (service: DebridServiceId) => void): DebridKey {
   const service = settings.debrid.service
   const [value, setValueState] = useState('')
   const [stored, setStored] = useState<Stored>(() => {
@@ -36,7 +40,25 @@ export function useDebridKey(settings: Settings): DebridKey {
       ? { kind: 'ok', service, username: account.username, premiumUntil: account.premiumUntil }
       : { kind: 'idle' }
   })
+  const [switching, setSwitching] = useState(false)
   const latest = useRef(0)
+  const seen = useRef(settings.debrid.account?.checkedAt)
+  const connected = useRef(onConnected)
+  connected.current = onConnected
+
+  useEffect(
+    () =>
+      on('settings.changed', ({ debrid: { service: connectedTo, account } }) => {
+        if (account?.checkedAt === seen.current) return
+        seen.current = account?.checkedAt
+        if (!account) return setStored((s) => (s.kind === 'ok' ? { kind: 'idle' } : s))
+        latest.current++
+        setSwitching(false)
+        connected.current?.(connectedTo)
+        setStored({ kind: 'ok', service: connectedTo, username: account.username, premiumUntil: account.premiumUntil })
+      }),
+    []
+  )
 
   const view: KeyView = stored.kind !== 'idle' && stored.service === service ? stored : { kind: 'idle' }
 
@@ -44,6 +66,8 @@ export function useDebridKey(settings: Settings): DebridKey {
     value,
     view,
     connected: view.kind === 'ok',
+    switching,
+    setSwitching,
     setValue(next) {
       latest.current++
       setValueState(next)
@@ -57,6 +81,7 @@ export function useDebridKey(settings: Settings): DebridKey {
       try {
         const res = await call('debrid.checkKey', { service, apiKey })
         if (run !== latest.current) return
+        if (res.ok) setSwitching(false)
         setStored(
           res.ok
             ? { kind: 'ok', service, username: res.username ?? '', premiumUntil: res.premiumUntil ?? null }

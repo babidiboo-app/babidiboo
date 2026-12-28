@@ -24,8 +24,10 @@ beforeEach(async () => {
 
 async function fakeDns(hostname: string): Promise<ResolvedAddress[]> {
   asked.push(hostname)
-  if (hostname === 'site.test') return [{ address: '127.0.0.1', family: 4 }]
-  if (hostname === 'blocked.test') throw Object.assign(new Error('unreachable'), { code: 'EPRIVATEDNS' })
+  if (hostname === 'site.localhost') return [{ address: '127.0.0.1', family: 4 }]
+  // Nothing listens on ::1 at the echo server's port: only the second address connects.
+  if (hostname === 'second.localhost') return [{ address: '::1', family: 6 }, { address: '127.0.0.1', family: 4 }]
+  if (hostname === 'blocked.localhost') throw Object.assign(new Error('unreachable'), { code: 'EPRIVATEDNS' })
   throw Object.assign(new Error(`getaddrinfo ENOTFOUND ${hostname}`), { code: 'ENOTFOUND' })
 }
 
@@ -86,24 +88,24 @@ describe('the local private-DNS proxy', () => {
     const url = new URL(socks.url)
     const { socket, read } = await open(url.username, url.password)
     expect([...(await read(2))]).toEqual([1, 0])
-    socket.write(connectByName('site.test', echoPort))
+    socket.write(connectByName('site.localhost', echoPort))
     expect((await read(10))[1]).toBe(0)
     socket.write('hello')
     expect((await read(5)).toString()).toBe('hello')
-    expect(asked).toEqual(['site.test'])
+    expect(asked).toEqual(['site.localhost'])
     socket.destroy()
   })
 
   it('answers "host unreachable" when the name does not exist or private DNS cannot be reached', async () => {
     const url = new URL(socks.url)
-    for (const name of ['nowhere.test', 'blocked.test']) {
+    for (const name of ['nowhere.localhost', 'blocked.localhost']) {
       const { socket, read } = await open(url.username, url.password)
       await read(2)
       socket.write(connectByName(name, echoPort))
       expect((await read(10))[1]).toBe(4)
       socket.destroy()
     }
-    expect(asked).toEqual(['nowhere.test', 'blocked.test'])
+    expect(asked).toEqual(['nowhere.localhost', 'blocked.localhost'])
   })
 
   it('refuses a wrong login before anything is looked up', async () => {
@@ -146,19 +148,28 @@ describe("Chromium's private-DNS proxy", () => {
   it('takes a client without a login, looks the name up with private DNS and carries the bytes', async () => {
     const { socket, read, answer } = await greet([0])
     expect(answer).toEqual([5, 0])
-    socket.write(connectByName('site.test', echoPort))
+    socket.write(connectByName('site.localhost', echoPort))
     expect((await read(10))[1]).toBe(0)
     socket.write('hello')
     expect((await read(5)).toString()).toBe('hello')
-    expect(asked).toEqual(['site.test'])
+    expect(asked).toEqual(['site.localhost'])
+    socket.destroy()
+  })
+
+  it('tries the next address when the first does not connect', async () => {
+    const { socket, read } = await greet([0])
+    socket.write(connectByName('second.localhost', echoPort))
+    expect((await read(10))[1]).toBe(0)
+    socket.write('hello')
+    expect((await read(5)).toString()).toBe('hello')
     socket.destroy()
   })
 
   it('answers "host unreachable" when private DNS has no answer, without asking anything else', async () => {
     const { socket, read } = await greet([0])
-    socket.write(connectByName('blocked.test', echoPort))
+    socket.write(connectByName('blocked.localhost', echoPort))
     expect((await read(10))[1]).toBe(4)
-    expect(asked).toEqual(['blocked.test'])
+    expect(asked).toEqual(['blocked.localhost'])
     socket.destroy()
   })
 

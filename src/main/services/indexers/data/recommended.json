@@ -27,13 +27,6 @@
       "music": false,
       "video": true,
       "books": false
-    },
-    {
-      "id": "eztv",
-      "name": "EZTV",
-      "music": false,
-      "video": true,
-      "books": false
     }
   ],
   "languages": [

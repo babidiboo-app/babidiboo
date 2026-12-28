@@ -5,7 +5,7 @@ import { PixelIcon } from '../../../components/PixelIcon'
 import type { DebridKey } from './useDebridKey'
 
 /** "Premium until 3 March" (the year only when it is not this one). */
-function formatDate(iso: string, language: string): string {
+export function formatDate(iso: string, language: string): string {
   const date = new Date(`${iso.slice(0, 10)}T00:00:00Z`)
   const sameYear = date.getUTCFullYear() === new Date().getUTCFullYear()
   return new Intl.DateTimeFormat(language, {

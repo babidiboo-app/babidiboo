@@ -5,7 +5,7 @@ import { ytmAlbumId } from '@shared/downloadTargets'
 import { musicRankInEffect, type AlbumTrackRow, type AlbumView, type GrabTarget, type MusicSource, type ReleaseRow, type SongView } from '@shared/types'
 import type { ChosenRelease, EnqueueItem, EnqueueRequest } from '../downloads/types'
 import type { IndexerQuery, RawRelease } from '../indexers'
-import { isArtistCollection, isMusicCopy } from './match'
+import { isArtistCollection, isMusicCopy, normalize } from './match'
 import { bestPlan, downloadsOf, type Option, type Plan } from './plans'
 import { chosenTorrent, mergeReleases, rankCandidates, releaseKey, searchAndRank, searchGroup, type Gather } from './search'
 import type { AutoFormat, AutoResult, Candidate, Kit, Ranking } from './types'
@@ -41,9 +41,45 @@ export interface MusicCtx {
   queries: IndexerQuery[][]
   /** The YouTube Music row shows the Downloaded mark. */
   downloaded: boolean
+  /** The whole album's length, songs not wanted included; null when one of them has no known length. */
+  albumSeconds: number | null
+  /** How many songs the album has. */
+  albumSongs: number
 }
 
 const seconds = (ms: number | null): number | null => (ms === null ? null : Math.round(ms / 1000))
+
+/** The whole album, for a copy that holds it. */
+function wholeAlbum(album: AlbumView): Pick<MusicCtx, 'albumSeconds' | 'albumSongs'> {
+  let total: number | null = 0
+  for (const t of album.tracks) total = total === null || t.lengthMs === null ? null : total + t.lengthMs
+  return { albumSeconds: seconds(total), albumSongs: album.tracks.length }
+}
+
+/** In a copy's normalized name, the titles we look for taken out: it holds more than the record, only part of it, or something else than plain sound. */
+const OTHER_EXTENT =
+  /\b(?:deluxe|expanded|bonus|extras|anniversary|box ?set|albums|singles|compilation|trilogy|(?:[2-9]|[1-9]\d) ?x? ?(?:cds?|discs?|lps?)|(?:cd|disc) ?[2-9]|(?:19|20)\d\d (?:19|20)\d\d|video(?:s|clips?)?|clips?|dvd\w*|blu ?ray|bd(?:rip|25|50)?|sacd|dsd\w*|dts|atmos|5 1)\b/
+
+/**
+ * How long the music in a copy of this name lasts (SPEC › Music — Auto setup › Working out the format), or null when
+ * the name leaves room for doubt: an artist's collection, an extended edition, a name that fits both the song and
+ * its album. `song`: the one song wanted; null when the album is.
+ */
+function copySeconds(name: string, ctx: MusicCtx, song: Track | null): number | null {
+  if (isArtistCollection(name, ctx.artist) || name.includes('+')) return null
+  const titles = [ctx.album, ...(song ? [song.item.title] : [])].map(normalize).sort((a, b) => b.length - a.length)
+  let rest = ` ${normalize(name)} `
+  for (const title of titles) if (title) rest = rest.replace(` ${title} `, ' ')
+  if (OTHER_EXTENT.test(rest)) return null
+  const single = /\bsingle\b/.test(rest)
+  const holds = (title: string): boolean => isMusicCopy(name, ctx.artist, [title])
+  if (!song) return single && ctx.albumSongs > 1 ? null : ctx.albumSeconds
+  if (!holds(song.item.title)) return single || !holds(ctx.album) ? null : ctx.albumSeconds
+  if (/\b(?:ep|lp|album)\b/.test(rest)) return null
+  // The song names its album too ("Thriller"): only "single", or an album of that one song, tells which it is.
+  if (holds(ctx.album) && ctx.albumSongs > 1 && !single) return null
+  return song.durationSeconds
+}
 
 function songItem(input: {
   title: string
@@ -106,7 +142,8 @@ export function songCtx(target: Extract<GrabTarget, { kind: 'song' }>, info: Son
       [{ media: 'music', text: `${artist} ${album.title}`, artist, album: album.title }],
       [{ media: 'music', text: `${artist} ${song.title}`, artist }]
     ],
-    downloaded
+    downloaded,
+    ...wholeAlbum(album)
   }
 }
 
@@ -128,7 +165,9 @@ export function ytmSongCtx(target: Extract<GrabTarget, { kind: 'ytmSong' }>, dow
     ],
     names: [target.title],
     queries: [],
-    downloaded
+    downloaded,
+    albumSeconds: null,
+    albumSongs: 1
   }
 }
 
@@ -160,7 +199,8 @@ export function albumCtx(
     })),
     names: [album.title],
     queries: [[{ media: 'music', text: `${artist} ${album.title}`, artist, album: album.title }]],
-    downloaded
+    downloaded,
+    ...wholeAlbum(album)
   }
 }
 
@@ -266,6 +306,7 @@ export async function youtubeCandidate(kit: Kit, ctx: MusicCtx): Promise<Candida
  * download keeps only the wanted files (torrent/select.ts). Smaller copies rank first, so an album copy beats a discography.
  */
 export function torrentRanking(kit: Kit, ctx: MusicCtx, lazy: boolean, gather?: Gather, only?: string): Promise<Ranking> {
+  const song = ctx.target.kind === 'song' ? (ctx.tracks[0] ?? null) : null
   return searchAndRank(
     kit,
     {
@@ -273,6 +314,7 @@ export function torrentRanking(kit: Kit, ctx: MusicCtx, lazy: boolean, gather?: 
       groups: [...ctx.queries, [{ media: 'music', text: `${ctx.artist} discography`, artist: ctx.artist }]],
       keep: (raw) => isMusicCopy(raw.title, ctx.artist, ctx.names) || isArtistCollection(raw.title, ctx.artist),
       runtimeMinutes: null,
+      musicSeconds: (title) => copySeconds(title, ctx, song),
       lazy,
       ...(gather ? { gather } : {}),
       ...(only === undefined ? {} : { only })
@@ -309,7 +351,7 @@ async function askTrack(kit: Kit, queries: readonly IndexerQuery[], holds: (titl
   return only === undefined && !gather.settled ? found : gather.pool
 }
 
-/** The usable copies (best first) that hold each wanted song of an album, keyed by recording id, and every row found. */
+/** The usable copies (best first) that hold each wanted song of an album and state their format, keyed by recording id, and every row found. */
 interface TrackOptions {
   ok: Map<string, Option<Candidate>[]>
   rows: Candidate[]
@@ -335,13 +377,13 @@ async function trackOptions(kit: Kit, ctx: MusicCtx, gather: Gather | undefined,
     const target: GrabTarget = { kind: 'song', recordingId, albumId }
     const ranking = rankCandidates(
       kit,
-      { target, releases, runtimeMinutes: null, ...(gather ? { ids: gather.ids } : {}) },
+      { target, releases, runtimeMinutes: null, musicSeconds: (title) => copySeconds(title, ctx, t), ...(gather ? { ids: gather.ids } : {}) },
       (raw) => ({ title: `${ctx.artist} — ${t.item.title}`, media: 'music', target, method, release: chosenTorrent(raw), items: [t.item] })
     )
     out.rows.push(...ranking.candidates)
     out.ok.set(
       recordingId,
-      ranking.candidates.flatMap((c) => (c.ok && c.raw ? [{ key: releaseKey(c.raw), score: c.score, askFirst: c.askFirst, copy: c }] : []))
+      ranking.candidates.flatMap((c) => (c.ok && !c.askFirst && c.raw ? [{ key: releaseKey(c.raw), score: c.score, askFirst: false, copy: c }] : []))
     )
   }
   return out
@@ -375,11 +417,13 @@ function mixRequests(kit: Kit, ctx: MusicCtx, options: Map<string, Option<Candid
 
 /**
  * Auto for an album (SPEC Music — where it comes from): each way in the user's order. Torrents: an album copy or a
- * discography first; failing those, the album gathered from single-song copies. A gathering that misses songs is
- * queued only when no way brings the whole album.
+ * discography first; failing those, the album gathered from single-song copies. When no way brings the whole album
+ * from copies that state their format, a whole copy whose format we work out is asked about; a gathering that misses
+ * songs is queued only when there is none.
  */
 export async function autoAlbum(kit: Kit, ctx: MusicCtx, gather?: Gather, format?: AutoFormat, only?: string): Promise<AutoResult> {
   let partial: EnqueueRequest[] = []
+  let guessed: Ranking | null = null
   for (const stage of stageOrder(musicRankInEffect(kit.settings().quality.music))) {
     if (stage === 'youtube') {
       const c = gather?.youtube !== undefined ? gather.youtube : await youtubeCandidate(kit, ctx)
@@ -387,22 +431,29 @@ export async function autoAlbum(kit: Kit, ctx: MusicCtx, gather?: Gather, format
       if (c) return { requests: [c.request], ask: null }
       continue
     }
-    const whole = singleResult(await torrentRanking(kit, ctx, true, gather, only), format)
-    if (whole.requests.length > 0 || whole.ask) return whole
+    const ranking = await torrentRanking(kit, ctx, true, gather, only)
+    if (ranking.safeId) return singleResult(ranking, undefined)
     const mix = mixRequests(kit, ctx, (await trackOptions(kit, ctx, gather, only)).ok)
     if (mix.complete) return { requests: mix.requests, ask: null }
     partial = mix.requests
+    if (ranking.bestId) guessed = ranking
+  }
+  if (guessed) {
+    const whole = singleResult(guessed, format)
+    if (whole.requests.length > 0 || whole.ask) return whole
   }
   return { requests: partial, ask: null }
 }
 
 /**
- * Rows of every way of getting this music. The best match is the best row of the first way
- * (in the user's order) that has one. `lazy` (Auto) stops asking once it is found. The full list
+ * Rows of every way of getting this music. The best match is the best row that states its format, of the first way
+ * (in the user's order) that has one; failing that, the best copy whose format we work out, unless the album can be
+ * gathered whole from its songs. `lazy` (Auto) stops asking once a stated one is found. The full list
  * (Interactive) of an album no whole copy brings also shows the single-song copies of its songs.
  */
 export async function musicRanking(kit: Kit, ctx: MusicCtx, lazy: boolean, gather?: Gather, only?: string): Promise<Ranking> {
   const parts: Ranking[] = []
+  let gathered = false
   for (const stage of stageOrder(musicRankInEffect(kit.settings().quality.music))) {
     let part: Ranking
     if (stage === 'youtube') {
@@ -414,18 +465,21 @@ export async function musicRanking(kit: Kit, ctx: MusicCtx, lazy: boolean, gathe
         : { candidates: [], bestId: null, safeId: null, nearMiss: null }
     } else {
       part = await torrentRanking(kit, ctx, lazy, gather, only)
-      if (!lazy && !part.bestId && ctx.target.kind === 'album') {
+      if (!lazy && !part.safeId && ctx.target.kind === 'album') {
         const seen = new Set(part.candidates.map((c) => c.row.id))
-        const extra = (await trackOptions(kit, ctx, gather, only)).rows.filter((c) => !seen.has(c.row.id) && seen.add(c.row.id))
+        const options = await trackOptions(kit, ctx, gather, only)
+        gathered = mixRequests(kit, ctx, options.ok).complete
+        const extra = options.rows.filter((c) => !seen.has(c.row.id) && seen.add(c.row.id))
         part = { ...part, candidates: [...part.candidates, ...extra] }
       }
     }
     parts.push(part)
-    if (lazy && part.bestId) break
+    if (lazy && part.safeId) break
   }
-  const bestId = parts.find((p) => p.bestId)?.bestId ?? null
+  const safeId = parts.find((p) => p.safeId)?.safeId ?? null
+  const bestId = safeId ?? (gathered ? null : (parts.find((p) => p.bestId)?.bestId ?? null))
   const all = parts.flatMap((p) => p.candidates).map((c): Candidate => ({ ...c, row: { ...c.row, best: c.row.id === bestId } }))
   const best = all.find((c) => c.row.id === bestId)
   // Music is never judged on its language.
-  return { candidates: best ? [best, ...all.filter((c) => c !== best)] : all, bestId, safeId: bestId, nearMiss: null }
+  return { candidates: best ? [best, ...all.filter((c) => c !== best)] : all, bestId, safeId, nearMiss: null }
 }

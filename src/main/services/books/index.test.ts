@@ -346,6 +346,32 @@ describe('details', () => {
   })
 })
 
+describe('the names of a book by language', () => {
+  it('go by the language its editions state, and by no guess when they state none', async () => {
+    const edition = (title: string, language?: string) => ({ title, ...(language ? { languages: [{ key: `/languages/${language}` }] } : {}) })
+    const { service } = books({
+      'key:/works/OL1W': { docs: [work(1, 'Män som hatar kvinnor')] },
+      '/works/OL1W/editions.json': {
+        entries: [
+          edition('Millénium', 'fre'),
+          edition("Les hommes qui n'aimaient pas les femmes", 'fre'),
+          edition("Les hommes qui n'aimaient pas les femmes", 'fre'),
+          edition('The Girl with the Dragon Tattoo', 'eng'),
+          edition('Los hombres que no amaban a las mujeres', 'spa'),
+          edition('Verblendung')
+        ]
+      }
+    })
+    const { titlesIn, otherTitles } = await service.details('ol:OL1W')
+    expect(titlesIn).toEqual({
+      en: ['The Girl with the Dragon Tattoo'],
+      fr: ["Les hommes qui n'aimaient pas les femmes", 'Millénium'],
+      es: ['Los hombres que no amaban a las mujeres']
+    })
+    expect(otherTitles).not.toContain('Los hombres que no amaban a las mujeres')
+  })
+})
+
 describe('the title of a volume', () => {
   it.each([
     ['Blacksad', 'Arctic Nation/Blacksad vol. 2', 'Arctic Nation'],

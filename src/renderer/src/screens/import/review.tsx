@@ -165,6 +165,16 @@ export function useListReview(listId: number | null, { from, searchByHand }: Rev
           {skip}
         </>
       )
+    if (ask?.status === 'needsConfirm' && ask.unsure.guessedMusic)
+      return (
+        <>
+          <span className="mute">{tc('grab.musicUnsure.format', { format: tc(`grab.musicUnsure.formats.${ask.unsure.guessedMusic}`) })}</span>
+          <button type="button" className="link" onClick={() => answer(key, { format: 'best' })}>
+            {tc('grab.musicUnsure.take')}
+          </button>
+          {skip}
+        </>
+      )
     return skip
   }
 

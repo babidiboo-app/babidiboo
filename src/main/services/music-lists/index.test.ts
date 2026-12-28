@@ -264,8 +264,25 @@ describe('music lists', () => {
     auto.mockResolvedValue({ status: 'queued', title: 't', downloadIds: [10] })
     lists.answer(id, 's:One', { choice: 'again' })
     await settle()
-    expect(auto).toHaveBeenLastCalledWith(expect.anything(), 'again', undefined)
+    expect(auto).toHaveBeenLastCalledWith(expect.anything(), 'again', undefined, undefined)
     expect(line(id, 'One')).toMatchObject({ outcome: 'added', ask: null, reply: null })
+  })
+
+  it('leaves a line whose copy has a guessed format waiting, and takes that copy once the person says so', async () => {
+    answers = { One: found(1) }
+    const unsure = { qualityLabel: '', sizeBytes: 9.5e6, trust: 'popular', trustPips: 2, codec: null, guessedCodec: null, guessedMusic: 'mp3_320', languages: null, languageGuess: null, site: 'S' } as const
+    auto.mockResolvedValue({ status: 'needsConfirm', title: 't', unsure, confirmed: null, more: 0 })
+    const { id } = lists.start(playlist('One'))
+    await settle()
+    lists.download(id)
+    await settle()
+    expect(line(id, 'One')).toMatchObject({ outcome: 'needsYou', ask: { status: 'needsConfirm' } })
+
+    auto.mockResolvedValue({ status: 'queued', title: 't', downloadIds: [10] })
+    lists.answer(id, 's:One', { format: 'best' })
+    await settle()
+    expect(auto).toHaveBeenLastCalledWith(expect.anything(), undefined, undefined, 'best')
+    expect(line(id, 'One').outcome).toBe('added')
   })
 
   it('picks up after a restart: a match cut short is asked again, a download gone while closed failed', async () => {

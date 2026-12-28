@@ -1,8 +1,9 @@
 // First-run setup: one question per page, every page already holds a good answer, so Next is enough.
 // The answers live in a draft until Done, which saves them in one go.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react'
 import { I18nextProvider, useTranslation } from 'react-i18next'
 import type { RecommendedSites, Settings, SettingsPatch } from '@shared/types'
+import { CheckDialog } from '../../components/CheckDialog'
 import { call } from '../../lib/babi'
 import { createI18n } from '../../lib/i18n'
 import '../settings/settings.css'
@@ -13,13 +14,12 @@ import { ErrorScope, useReport } from '../settings/report'
 import { FoldersSection } from '../settings/sections/FoldersSection'
 import { LanguageSection } from '../settings/sections/LanguageSection'
 import { languageName } from '../settings/sections/SitePicker'
-import { SwitchRow } from '../settings/sections/SwitchRow'
 import { useDebridKey } from '../settings/sections/useDebridKey'
 import { useSites } from '../settings/sections/useSites'
 import { AccountPage, ContentLanguagesPage, DebridPage, ProtectionPage, QualityPage, type Protection } from './pages'
 
 type AccountStep = `account:${string}`
-export type StepId = 'language' | 'folders' | 'protection' | 'debrid' | 'languages' | AccountStep | 'quality' | 'start'
+export type StepId = 'language' | 'folders' | 'protection' | 'debrid' | 'languages' | AccountStep | 'quality'
 
 /** SPEC "First-run setup": the pages in order. Two of them depend on earlier answers. */
 export function stepsFor(draft: Settings, recommended: RecommendedSites | null): StepId[] {
@@ -32,8 +32,7 @@ export function stepsFor(draft: Settings, recommended: RecommendedSites | null):
     ...(draft.downloadMethod === 'debrid' ? (['debrid'] as const) : []),
     'languages',
     ...accounts.map((l): AccountStep => `account:${l.language}`),
-    'quality',
-    'start'
+    'quality'
   ]
 }
 
@@ -47,8 +46,7 @@ export function wizardPatch(draft: Settings): SettingsPatch {
     torrent: draft.torrent,
     sites: draft.sites,
     quality: draft.quality,
-    languages: draft.languages,
-    startAtLogin: draft.startAtLogin
+    languages: draft.languages
   }
 }
 
@@ -60,7 +58,7 @@ interface Props {
 
 interface WizardProps {
   draft: Settings
-  setDraft(next: Settings): void
+  setDraft: Dispatch<SetStateAction<Settings>>
   onDone(settings: Settings): void
   /** A plain sentence for the last failure, null when there is none. */
   error: string | null
@@ -69,7 +67,6 @@ interface WizardProps {
 
 function Wizard({ draft, setDraft, onDone, error, clearError }: WizardProps) {
   const { t, i18n } = useTranslation('setup')
-  const { t: ts } = useTranslation('settings')
   const report = useReport()
   const [step, setStep] = useState<StepId>('language')
   const [working, setWorking] = useState(false)
@@ -78,7 +75,8 @@ function Wizard({ draft, setDraft, onDone, error, clearError }: WizardProps) {
   const [customQuality, setCustomQuality] = useState(false)
 
   const sites = useSites()
-  const debrid = useDebridKey(draft)
+  // Signing in picks the service: the draft follows the one main connected.
+  const debrid = useDebridKey(draft, (service) => setDraft((d) => applyPatch(d, { debrid: { service } })))
 
   const steps = stepsFor(draft, sites.recommended)
   const index = steps.indexOf(step)
@@ -120,6 +118,7 @@ function Wizard({ draft, setDraft, onDone, error, clearError }: WizardProps) {
   }
 
   const text = account ? 'account' : step
+  const heading = step === 'debrid' && debrid.connected && !debrid.switching ? 'debridConnected' : text
   const vars = account
     ? { language: languageName(account.language, i18n.language), sites: account.trackers.map((tr) => tr.name).join(', ') }
     : {}
@@ -142,8 +141,8 @@ function Wizard({ draft, setDraft, onDone, error, clearError }: WizardProps) {
                 <li key={id} className={i < index ? 'done' : i === index ? 'now' : ''} aria-current={i === index ? 'step' : undefined} />
               ))}
             </ol>
-            <h2 className="title step-title">{t(`steps.${text}.title`, vars)}</h2>
-            <p className="step-sub">{t(`steps.${text}.sub`, vars)}</p>
+            <h2 className="title step-title">{t(`steps.${heading}.title`, vars)}</h2>
+            <p className="step-sub">{t(`steps.${heading}.sub`, vars)}</p>
 
             {error ? (
               <div className="note" role="alert">
@@ -159,9 +158,6 @@ function Wizard({ draft, setDraft, onDone, error, clearError }: WizardProps) {
               {step === 'languages' ? <ContentLanguagesPage {...page} /> : null}
               {account ? <AccountPage key={account.language} language={account.language} trackers={account.trackers} sites={sites} /> : null}
               {step === 'quality' ? <QualityPage {...page} open={customQuality} onOpen={() => setCustomQuality(true)} /> : null}
-              {step === 'start' ? (
-                <SwitchRow label={ts('start.label')} tip={ts('tips.start')} checked={draft.startAtLogin} onChange={(startAtLogin) => patch({ startAtLogin })} />
-              ) : null}
             </div>
 
             {missing ? (
@@ -204,6 +200,7 @@ export function SetupWizard({ initial, onDone }: Props) {
   return (
     <I18nextProvider i18n={i18n}>
       <ErrorScope>{(error, clearError) => <Wizard draft={draft} setDraft={setDraft} onDone={onDone} error={error} clearError={clearError} />}</ErrorScope>
+      <CheckDialog />
     </I18nextProvider>
   )
 }

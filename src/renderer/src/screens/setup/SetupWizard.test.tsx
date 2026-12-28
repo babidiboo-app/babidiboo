@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Settings } from '@shared/types'
 import { FakeMain, FRENCH_TRACKER, tr } from '../settings/testkit'
@@ -49,6 +49,7 @@ async function withoutDebrid(choice: 'vpn' | 'none' = 'none') {
 }
 
 async function checkDebridKey(key: string) {
+  if (!document.getElementById('debrid-key')) fireEvent.click(screen.getByRole('button', { name: tr('setup', 'byKey') }))
   fireEvent.change(document.getElementById('debrid-key')!, { target: { value: key } })
   fireEvent.click(screen.getByRole('button', { name: tr('settings', 'download.check') }))
 }
@@ -57,7 +58,7 @@ describe('order and navigation', () => {
   it.each(['vpn', 'none'] as const)('with "%s" asks for no account at all', async (choice) => {
     start()
     await withoutDebrid(choice)
-    expect(await goTo('start')).toEqual(['protection', 'languages', 'quality', 'start'].map(stepTitle))
+    expect(await goTo('quality')).toEqual(['protection', 'languages', 'quality'].map(stepTitle))
     expect(screen.queryByRole('button', { name: tr('setup', 'next') })).toBeNull()
     done()
     await waitFor(() => expect(onDone).toHaveBeenCalled())
@@ -134,16 +135,16 @@ describe('the debrid key', () => {
     expect(screen.queryByRole('button', { name: tr('setup', 'skip.debrid.go') })).toBeNull()
   })
 
-  it('blocks again when the checked key is edited, or the service changes', async () => {
+  it('blocks again when another key is typed, or the service changes', async () => {
     start()
     await goTo('debrid')
     await checkDebridKey('good')
     await waitFor(() => expect(nextButton()).toHaveProperty('disabled', false))
+    fireEvent.click(screen.getByRole('button', { name: tr('signup', 'account.another') }))
+    if (!document.getElementById('debrid-key')) fireEvent.click(screen.getByRole('button', { name: tr('setup', 'byKey') }))
     fireEvent.change(document.getElementById('debrid-key')!, { target: { value: 'good ' } })
     expect(nextButton()).toHaveProperty('disabled', true)
-    await checkDebridKey('good')
-    await waitFor(() => expect(nextButton()).toHaveProperty('disabled', false))
-    fireEvent.click(screen.getByRole('button', { name: tr('setup', 'debrid.realdebrid') }))
+    fireEvent.click(input('debrid-service', 'realdebrid'))
     expect(nextButton()).toHaveProperty('disabled', true)
     await checkDebridKey('good')
     await waitFor(() => expect(nextButton()).toHaveProperty('disabled', false))
@@ -152,8 +153,23 @@ describe('the debrid key', () => {
 
   it('does not ask again for an account that is already connected', async () => {
     start(CONNECTED)
-    await goTo('debrid')
+    await goTo('debridConnected')
     expect(nextButton()).toHaveProperty('disabled', false)
+  })
+
+  it('signing in to the other service in its own window connects that one', async () => {
+    start()
+    await goTo('debrid')
+    fireEvent.click(within(screen.getByRole('group', { name: 'Real-Debrid' })).getByRole('button'))
+    const { debrid } = CONNECTED
+    main.emit('settings.changed', { ...main.settings, debrid: debrid! })
+    main.emit('signup.changed', { site: 'realdebrid', step: 'allow', page: { url: '', status: 'ready', blocked: null }, link: { state: 'connected' } })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(title()).toBe(stepTitle('debridConnected'))
+    await goTo('quality')
+    done()
+    await waitFor(() => expect(onDone).toHaveBeenCalled())
+    expect(saved().patch.debrid).toEqual({ service: 'realdebrid' })
   })
 
   it('can be left for later: downloads go direct and the page is gone', async () => {
@@ -164,7 +180,7 @@ describe('the debrid key', () => {
     fireEvent.click(backButton())
     expect(title()).toBe(stepTitle('protection'))
     expect(input('protection', 'none').checked).toBe(true)
-    await goTo('start')
+    await goTo('quality')
     done()
     await waitFor(() => expect(onDone).toHaveBeenCalled())
     expect(saved().patch.downloadMethod).toBe('torrent')
@@ -193,7 +209,7 @@ describe('content languages', () => {
     fireEvent.click(input('content-language', 'none'))
     expect(input('content-language', 'fr').checked).toBe(false)
     expect(input('content-language', 'de').checked).toBe(false)
-    expect(await goTo('start')).toEqual(['languages', 'quality', 'start'].map(stepTitle))
+    expect(await goTo('quality')).toEqual(['languages', 'quality'].map(stepTitle))
     done()
     await waitFor(() => expect(onDone).toHaveBeenCalled())
     expect(saved().patch.languages).toEqual(main.settings.languages)
@@ -202,7 +218,7 @@ describe('content languages', () => {
   it('a language with no site of its own asks for nothing, and is saved', async () => {
     await openLanguages()
     fireEvent.click(input('content-language', 'de'))
-    expect(await goTo('start')).toEqual(['languages', 'quality', 'start'].map(stepTitle))
+    expect(await goTo('quality')).toEqual(['languages', 'quality'].map(stepTitle))
     done()
     await waitFor(() => expect(onDone).toHaveBeenCalled())
     expect(saved().patch.languages).toMatchObject({
@@ -219,6 +235,7 @@ describe('content languages', () => {
     fireEvent.click(input('content-language', 'fr'))
     await goTo('account')
     expect(nextButton()).toHaveProperty('disabled', true)
+    fireEvent.click(screen.getByRole('button', { name: tr('setup', 'byKey') }))
     main.refusing.add('c411')
     fill('wrong')
     check()
@@ -230,7 +247,32 @@ describe('content languages', () => {
     check()
     await screen.findByText(tr('setup', 'account.saved', { name: 'C411' }))
     expect(main.callsTo('indexers.saveAccount').at(-1)).toEqual({ definitionId: 'c411', credentials: { username: 'ada', password: 'secret' }, enabled: true })
-    expect(await goTo('start')).toEqual(['account', 'quality', 'start'].map(stepTitle))
+    expect(await goTo('quality')).toEqual(['account', 'quality'].map(stepTitle))
+  })
+
+  it('the key copied in the sign-up window connects C411 and closes it', async () => {
+    await openLanguages()
+    fireEvent.click(input('content-language', 'fr'))
+    await goTo('account')
+    fireEvent.click(screen.getByRole('button', { name: tr('signup', 'choice.signin.go') }))
+    main.emit('signup.changed', { site: 'c411', step: 'connect', page: { url: '', status: 'ready', blocked: null }, link: null })
+    const overlay = within(screen.getByRole('dialog'))
+    for (const name of ['username', 'password']) {
+      fireEvent.change(document.getElementById(`signup-c411-${name}`)!, { target: { value: 'ada' } })
+    }
+    fireEvent.click(overlay.getByRole('button', { name: tr('settings', 'sites.checkSave') }))
+    await screen.findByText(tr('setup', 'account.saved', { name: 'C411' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(nextButton()).toHaveProperty('disabled', false)
+  })
+
+  it('an account babidiboo saved itself counts, even once the sign-up window is closed', async () => {
+    await openLanguages()
+    fireEvent.click(input('content-language', 'fr'))
+    await goTo('account')
+    main.emit('indexers.accountSaved', { id: 7, definitionId: 'c411', name: 'C411', enabled: true, private: true })
+    await screen.findByText(tr('setup', 'account.saved', { name: 'C411' }))
+    expect(nextButton()).toHaveProperty('disabled', false)
   })
 
   it('the account can be left for later, and French is still wanted', async () => {
@@ -238,7 +280,7 @@ describe('content languages', () => {
     fireEvent.click(input('content-language', 'fr'))
     await goTo('account')
     fireEvent.click(screen.getByRole('button', { name: tr('setup', 'skip.account.go') }))
-    await goTo('start')
+    await goTo('quality')
     done()
     await waitFor(() => expect(onDone).toHaveBeenCalled())
     expect(main.accounts).toEqual([])
@@ -255,10 +297,9 @@ describe('quality', () => {
     fireEvent.click(screen.getByRole('button', { name: tr('settings', 'quality.customize') }))
     expect(input('res-movies', '1080p').checked).toBe(true)
     fireEvent.click(input('res-tv', '720p'))
-    next()
     fireEvent.click(backButton())
-    expect(input('res-tv', '720p').checked).toBe(true)
     next()
+    expect(input('res-tv', '720p').checked).toBe(true)
     done()
     await waitFor(() => expect(onDone).toHaveBeenCalled())
     expect(saved().patch.quality).toMatchObject({ video: { resolution: { movies: '1080p', tv: '720p' } } })
@@ -269,7 +310,7 @@ describe('finishing', () => {
   async function toLastPage() {
     start()
     await withoutDebrid()
-    await goTo('start')
+    await goTo('quality')
   }
 
   it('saves everything once, in one call, and opens the app', async () => {
@@ -282,11 +323,10 @@ describe('finishing', () => {
 
   it('never sends the debrid account, which main already holds', async () => {
     start(CONNECTED)
-    await goTo('start')
-    fireEvent.click(screen.getByRole('switch'))
+    await goTo('quality')
     done()
     await waitFor(() => expect(onDone).toHaveBeenCalled())
-    expect(saved().patch).toMatchObject({ downloadMethod: 'debrid', startAtLogin: true })
+    expect(saved().patch.downloadMethod).toBe('debrid')
     expect(saved().patch.debrid).toEqual({ service: 'realdebrid' })
   })
 

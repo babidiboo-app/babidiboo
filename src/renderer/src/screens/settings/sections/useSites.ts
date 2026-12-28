@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { IndexerAccount, RecommendedSites, TrackerInfo } from '@shared/types'
-import { call } from '../../../lib/babi'
+import { call, on } from '../../../lib/babi'
 import { useReport } from '../report'
 
 export interface SitesData {
@@ -16,13 +16,18 @@ export function useSites(): SitesData {
   const report = useReport()
   const [recommended, setRecommended] = useState<RecommendedSites | null>(null)
   const [accounts, setAccounts] = useState<IndexerAccount[]>([])
+  const accountSaved = (account: IndexerAccount) =>
+    setAccounts((all) => [...all.filter((a) => a.id !== account.id && a.definitionId !== account.definitionId), account])
 
   useEffect(() => {
     let live = true
+    // The sign-up window saves an account from main.
+    const off = on('indexers.accountSaved', accountSaved)
     call('indexers.recommended').then((r) => live && setRecommended(r), report)
     call('indexers.accounts').then((a) => live && setAccounts(a), report)
     return () => {
       live = false
+      off()
     }
     // report only changes identity with the owner's render; one load per mount is the point
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -31,8 +36,7 @@ export function useSites(): SitesData {
   return {
     recommended,
     accounts,
-    accountSaved: (account) =>
-      setAccounts((all) => [...all.filter((a) => a.id !== account.id && a.definitionId !== account.definitionId), account]),
+    accountSaved,
     accountRemoved: (id) => setAccounts((all) => all.filter((a) => a.id !== id))
   }
 }

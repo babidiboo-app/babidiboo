@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { AUDIO_LANGUAGES, AUDIO_PREFERENCES, CODEC_PROFILES, EXTRA_LANGUAGE_CHOICES, LANGUAGE_NEEDS, LANGUAGES, languageRequestProblem, UNSURE_CHOICES } from '../types/settings'
 import { SEARCH_KINDS } from '../types/search'
 import { FILM_VERSIONS } from '../types/releases'
+import { SIGNUP_SITES, SIGNUP_STEPS } from '../types/signup'
 import { BOOK_LANGUAGES, ZLIBRARY_LIMIT_ANSWERS } from '../types/books'
 import type {
   AlbumsLike,
@@ -73,6 +74,9 @@ const songKind = z.enum(['Original', 'Live', 'Remix', 'Demo', 'Other version'])
 const albumKind = z.enum(['Studio', 'Live', 'Remix', 'DJ-mix', 'Demo', 'Mixtape', 'Soundtrack', 'Compilation', 'Other'])
 const browseSort = z.enum(['popular', 'newest', 'oldest', 'az'])
 const folderPath = z.string().min(1).max(4096)
+const signupStep = z.enum(SIGNUP_STEPS)
+/** Where the site's page goes in the window, in the page's own pixels. */
+const pageArea = z.object({ x: z.number(), y: z.number(), width: z.number().nonnegative(), height: z.number().nonnegative() }).strict()
 const searchKind = z.enum(SEARCH_KINDS)
 const bookId = z.string().regex(/^(ol:OL\d{1,12}W|al:\d{1,9})$/, 'not a book id')
 const bookLanguage = z.enum(BOOK_LANGUAGES).optional()
@@ -286,6 +290,22 @@ export const contract = {
     z.object({ service: z.enum(['realdebrid', 'alldebrid']), apiKey: z.string().trim().min(1).max(512) }).strict()
   ),
 
+  // ── "I am human" check (indexers slice) ─────────────────────────────────
+  /** Where the box for the check on screen has room for the site's page. The box opens and closes on cloudflare.check. */
+  'check.place': method<void>()(z.object({ area: pageArea }).strict()),
+  /** The user closed the box: the site is left out for a while. */
+  'check.close': method<void>()(empty),
+
+  // ── signup (signup slice) ───────────────────────────────────────────────
+  /** Opens a site's real page over `area`. `fresh`: nobody is signed in on it any more. State comes in signup.changed. */
+  'signup.open': method<void>()(z.object({ site: z.enum(SIGNUP_SITES), step: signupStep, area: pageArea, fresh: z.boolean() }).strict()),
+  /** Goes to a step's page; on the step already open, its page again, or a new code when the last one is over. */
+  'signup.show': method<void>()(z.object({ step: signupStep }).strict()),
+  'signup.place': method<void>()(z.object({ area: pageArea }).strict()),
+  'signup.close': method<void>()(empty),
+  /** Opens the current step in the user's own browser; babidiboo keeps waiting for the answer. */
+  'signup.openInBrowser': method<void>()(empty),
+
   // ── indexers (indexers slice) ───────────────────────────────────────────
   'indexers.recommended': method<RecommendedSites>()(empty),
   'indexers.catalog': method<CatalogEntry[]>()(empty),
@@ -418,7 +438,7 @@ export const contract = {
   /** Answers Auto's question for a line (it goes to Auto again with the answer); `skip` drops it from the download. */
   'lists.answer': method<void>()(
     z
-      .object({ id: listId.shape.id, key: itemKey, choice: z.enum(['again', 'missing', 'all']).optional(), vpnAccepted: z.boolean().optional(), skip: z.boolean().optional() })
+      .object({ id: listId.shape.id, key: itemKey, choice: z.enum(['again', 'missing', 'all']).optional(), vpnAccepted: z.boolean().optional(), format: z.enum(['confirmed', 'best']).optional(), skip: z.boolean().optional() })
       .strict()
   ),
   /** Asks the catalog again, sends the line to Auto again, or retries its failed downloads. */

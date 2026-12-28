@@ -68,8 +68,9 @@
       "intro": "C411 is a private French site: only its members can search and download there, so babidiboo uses your own account. No account? Leave it out, the other sites still work.",
       "s1": "Open c411.org. If you have no account yet, sign up there. When sign-ups are closed, you need an invitation from a member.",
       "s2": "Log in and open the API page of your account, called “Intégrations API”.",
-      "s3": "Copy your API key there, or create a new one.",
-      "s4": "Paste it in the API key box in babidiboo and press Check and save.",
+      "s3": "Press “Créer une clé” (create a key). Leave the ticked right as it is and type your C411 password again. If you already have 5 keys, delete one first.",
+      "s4": "Copy the key shown in the green box straight away: it is shown only once. A key you made earlier cannot be copied again.",
+      "s5": "Paste it in the API key box in babidiboo and press Check and save.",
       "note": "Private sites expect you to share back what you download. Keep Seeding on in babidiboo’s settings so your account stays in good standing.",
       "links": {
         "site": "Open c411.org",

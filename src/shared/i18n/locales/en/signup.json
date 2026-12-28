@@ -1,0 +1,101 @@
+{
+  "sites": {
+    "alldebrid": "AllDebrid",
+    "realdebrid": "Real-Debrid",
+    "c411": "C411"
+  },
+  "title": {
+    "create": "Create your {{site}} account",
+    "signin": "Sign in to {{site}}"
+  },
+  "close": "Close",
+  "next": "Next step",
+  "showAgain": "Show this page again",
+  "inBrowser": "Open in my browser",
+  "tryAgain": "Try again",
+  "loading": "Opening the page…",
+  "pageFailed": "The page of {{site}} did not open. Check your connection and try again.",
+  "blocked": "This window does not open {{host}}. If you need that page, open it in your browser.",
+  "choice": {
+    "create": {
+      "title": "I'm new to {{site}}",
+      "about": "Create your account here. We guide you through it.",
+      "c411": "Create your account here. You must be 18 or older, and an invitation is needed at times.",
+      "go": "Create my account"
+    },
+    "signin": {
+      "title": "I already have an account",
+      "about": "Sign in once and babidiboo connects itself.",
+      "c411": "Sign in and create one key on the site. babidiboo connects itself.",
+      "go": "Sign in"
+    }
+  },
+  "steps": {
+    "account": "Create your account",
+    "email": "Confirm your email",
+    "signin": "Sign in",
+    "plan": "Choose a plan",
+    "allow": "Allow babidiboo",
+    "connect": "Connect babidiboo"
+  },
+  "done": {
+    "account": "Account created",
+    "email": "Email confirmed",
+    "signin": "Signed in",
+    "plan": "Plan chosen",
+    "allow": "babidiboo allowed",
+    "connect": "babidiboo connected"
+  },
+  "help": {
+    "alldebrid": {
+      "account": "Type your email and choose a password. Tick the box to accept the terms, and the \"Verify you are human\" box if it asks. Then press the green button.",
+      "plan": "One-time does not renew by itself. Subscription costs less and renews every 30 days."
+    },
+    "c411": {
+      "account": "The page is in French. From top to bottom: a username, your email, then a password twice. Tick the box that checks you are human if it asks, and finish with the yellow button. You must be 18 or older, with one account per person. At times C411 only accepts people invited by a member.",
+      "signin": "Use the username and password of your C411 account. Tick the box that checks you are human if it asks."
+    },
+    "email": "Look for an email from {{site}} and follow what it says. Nothing there? Look in your spam folder.",
+    "signin": "Type your email and password. Tick the \"Verify you are human\" box if it asks, then press the green button.",
+    "plan": "Your account needs a paid plan before babidiboo can use it.",
+    "connect": "On the page, press “Créer une clé”, leave the ticked right as it is and type your C411 password again. babidiboo picks up the new key by itself. Already 5 keys on the page? Delete one first. If nothing happens, copy the key from the green box and paste it here."
+  },
+  "link": {
+    "asking": "Asking {{site}} for a code…",
+    "alldebrid": {
+      "code": "Check that the page shows this code, then press the green button. There is no key to copy.",
+      "allow": "Press the green button on the page. There is no key to copy."
+    },
+    "realdebrid": {
+      "code": "Type this code on the page, sign in, then allow babidiboo. There is no key to copy.",
+      "allow": "Sign in on the page, then allow babidiboo. There is no key to copy."
+    },
+    "key": {
+      "checking": "Your new key is there. Checking it with {{site}}…",
+      "offline": "I can’t check your new key right now. I keep trying. If a window of {{site}} asks you to pass a check, do it there.",
+      "refused": "{{site}} did not accept the new key. Copy it from the green box and paste it here, or create another one.",
+      "unchecked": "I could not check the new key. Copy it from the green box and paste it here."
+    },
+    "waiting": "Waiting for your confirmation…",
+    "offline": "I can’t reach {{site}} right now. I keep trying.",
+    "checking": "Reading your account…",
+    "connected": "Your account is connected.",
+    "expired": "This code has run out.",
+    "newCode": "Get a new code",
+    "failed": {
+      "network": "I could not reach {{site}}. Check your connection and try again.",
+      "refused": "{{site}} did not accept the connection.",
+      "noPlan": "You are signed in, but this account has no active plan."
+    }
+  },
+  "foot": {
+    "page": "This is {{site}}'s own page. babidiboo does not see your password.",
+    "pay": "You pay {{site}} directly. babidiboo does not see your card."
+  },
+  "account": {
+    "until": "Connected. Premium until {{date}}.",
+    "noEnd": "Connected.",
+    "another": "Use another account",
+    "keep": "Keep the account I have"
+  }
+}

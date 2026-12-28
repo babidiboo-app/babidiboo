@@ -100,7 +100,12 @@ export interface PrivateDnsOptions {
 }
 
 export interface PrivateDns {
-  /** Rejects with code ENOTFOUND (no such name) or DNS_UNREACHABLE (no DoH server answered). */
+  /**
+   * IPv4 addresses first. A site can tie what it hands out to the address it was asked from (a
+   * Cloudflare pass is refused from any other), so Chromium's proxy and Node's fetch must leave
+   * the same way: both try this list in order, and IPv6 only when IPv4 does not connect.
+   * Rejects with code ENOTFOUND (no such name) or DNS_UNREACHABLE (no DoH server answered).
+   */
   lookup(hostname: string): Promise<ResolvedAddress[]>
 }
 
@@ -125,7 +130,7 @@ export function createPrivateDns({ host, onUnreachable = () => {}, now = Date.no
   async function resolve(hostname: string): Promise<ResolvedAddress[]> {
     for (let attempt = 0; ; attempt++) {
       try {
-        return await host.resolve(hostname)
+        return (await host.resolve(hostname)).toSorted((a, b) => a.family - b.family)
       } catch (error) {
         if (error instanceof Error && error.message === NAME_NOT_FOUND) throw notFound(hostname)
         const wait = attempt === 0 && error instanceof Error && error.message === NETWORK_CHANGED ? NETWORK_CHANGED_WAIT_MS : RETRY_WAITS_MS[attempt]

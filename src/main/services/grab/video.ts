@@ -2,7 +2,7 @@
 // and what to enqueue (SPEC TV Shows — what Auto grabs).
 import { AppError } from '@shared/errors'
 import { resolveLanguageRequest } from '@shared/tracks'
-import type { AudioLanguage, ConfirmCopy, ContentKind, Episode, FilmVersion, GrabTarget, LanguageRequest, ReleaseList, RowFit, Season } from '@shared/types'
+import type { AudioLanguage, ClosestPlan, ConfirmCopy, ContentKind, CopiesPlan, Episode, FilmVersion, GrabTarget, LanguageRequest, OutsidePlan, ReleaseList, RowFit, Season } from '@shared/types'
 import type { ChosenRelease, EnqueueItem, EnqueueRequest } from '../downloads/types'
 import type { IndexerQuery, RawRelease } from '../indexers'
 import { videoContent } from '../indexers/content'
@@ -279,8 +279,8 @@ function request(
 }
 
 const brief = (c: Candidate): ConfirmCopy => {
-  const { qualityLabel, sizeBytes, trust, trustPips, codec, guessedCodec, languages, languageGuess, site } = c.row
-  return { qualityLabel, sizeBytes, trust, trustPips, codec, guessedCodec, languages, languageGuess, site }
+  const { qualityLabel, sizeBytes, trust, trustPips, codec, guessedCodec, guessedMusic, languages, languageGuess, site } = c.row
+  return { qualityLabel, sizeBytes, trust, trustPips, codec, guessedCodec, ...(guessedMusic ? { guessedMusic } : {}), languages, languageGuess, site }
 }
 
 /**
@@ -312,13 +312,22 @@ function nextCopies(copies: { key: string; askFirst: boolean; raw: RawRelease | 
     .map((c) => chosenTorrent(c.raw!))
 }
 
+type OutsideCandidate = Candidate & Required<Pick<Candidate, 'outside'>>
+
+/** The copies that miss only the resolution and size limits, the best first. */
+const outsideLimits = (candidates: readonly Candidate[]): OutsideCandidate[] =>
+  candidates.filter((c): c is OutsideCandidate => c.outside !== undefined).sort((a, b) => b.outside.score - a.outside.score)
+
+const bestOutside = (candidates: readonly Candidate[]): OutsideCandidate | undefined => outsideLimits(candidates)[0]
+
 /** How many closest copies Auto offers when nothing has every must-have spoken language. */
 const CLOSEST = 3
 
 /**
  * `attended`: false when nobody is there to answer (a fallback the queue asks for); see pickFrom. When nothing may be
  * taken and a person is there, the closest copy with the wanted sound rides along as `offer`, and the closest copies
- * that lack a must-have spoken language as `closest`: never queued without their yes. `subtitles`: the ones asked
+ * that lack a must-have spoken language as `closest`, or else the best copy outside the resolution and size limits as
+ * `outside`: never queued without their yes. `subtitles`: the ones asked
  * for; when the pick's name says it carries others, a comparable copy (usable, same resolution) whose name states
  * them is taken instead, else the pick rides along as `lacking` for the person to say yes to.
  */
@@ -327,11 +336,14 @@ export const singleResult = (r: Ranking, format: AutoFormat | undefined, attende
   if (!candidate) {
     const close = attended && !ask && r.nearMiss ? r.candidates.find((c) => c.row.id === r.nearMiss?.id) : undefined
     const closest = attended && !ask ? r.candidates.filter((c) => c.missing.length > 0).slice(0, CLOSEST) : []
+    // No fallbacks: the next copies are not what the person said yes to.
+    const outside = attended && r.bestId === null && !close && closest.length === 0 ? bestOutside(r.candidates) : undefined
     return {
       requests: [],
       ask,
       ...(close && r.nearMiss ? { offer: { copy: brief(close), nearMiss: r.nearMiss.nearMiss, request: close.request } } : {}),
-      ...(closest.length > 0 ? { closest: closest.map((c) => ({ copy: brief(c), missing: c.missing, more: 0, requests: [c.request] })) } : {})
+      ...(closest.length > 0 ? { closest: closest.map((c) => ({ copy: brief(c), missing: c.missing, left: 0, requests: [c.request] })) } : {}),
+      ...(outside ? { outside: { copy: brief(outside), limits: outside.outside.limits, left: 0, requests: [outside.request] } } : {})
     }
   }
   const usable = r.candidates.filter((c) => c.ok && (candidate.askFirst || !c.askFirst))
@@ -520,16 +532,19 @@ function asker(kit: Kit, gather: Gather | undefined, only: string | undefined): 
   }
 }
 
-/** Per episode key, the copies that could bring it, best first: `ok` ones Auto may take, `near` ones that lack only a must-have spoken language. */
+/** Per episode key, the copies that could bring it, best first: `ok` ones Auto may take, `near` ones that lack only a must-have spoken language, `outside` ones that miss only the resolution or size limits. */
 interface SeasonOptions {
   ok: Map<string, Option<Candidate>[]>
   near: Map<string, Option<Candidate>[]>
+  outside: Map<string, Option<OutsideCandidate>[]>
 }
+
+const noOptions = (): SeasonOptions => ({ ok: new Map(), near: new Map(), outside: new Map() })
 
 /**
  * Adds to `into` what could bring each wanted episode of one season: every usable copy that holds it, ranked for
  * that episode (a pack's size per episode against the episode's own copies), best first; and apart, the copies
- * that would do but for a must-have spoken language. An episode nothing in `pool` holds is searched on its own.
+ * that would do but for a must-have spoken language, and those outside the resolution or size limits. An episode nothing in `pool` holds is searched on its own.
  */
 async function addSeasonOptions(
   kit: Kit,
@@ -557,6 +572,10 @@ async function addSeasonOptions(
       ranking.candidates.flatMap((c) => (keep(c) && c.raw ? [{ key: releaseKey(c.raw), score: c.score, askFirst: c.askFirst, copy: c }] : []))
     into.ok.set(key, optionsWhere((c) => c.ok))
     into.near.set(key, optionsWhere((c) => c.missing.length > 0))
+    into.outside.set(
+      key,
+      outsideLimits(ranking.candidates).flatMap((c) => (c.raw ? [{ key: releaseKey(c.raw), score: c.outside.score, askFirst: c.outside.limits.formatUnstated, copy: c }] : []))
+    )
   }
 }
 
@@ -573,10 +592,74 @@ function planRequest(kit: Kit, show: ShowInfo, raw: RawRelease, episodes: Episod
   return request(kit, raw, 'tv', { kind: 'show', tmdbId: show.tmdbId }, `${show.title} — All seasons`, items, show.originalLanguage, languages)
 }
 
+/** A plan's copies, each with the wanted episodes it brings. */
+type Downloads<T extends Candidate> = { copy: T; episodes: string[] }[]
+
+/** How many of the `asked` episodes none of the copies brings. */
+const leftBy = (downloads: Downloads<Candidate>, asked: number): number => asked - downloads.reduce((n, d) => n + d.episodes.length, 0)
+
+/** What several copies come to together, whatever question they are offered in. `asked`: how many episodes were asked for. */
+function describeCopies(kit: Kit, downloads: Downloads<Candidate>, asked: number): CopiesPlan {
+  const perEpisode: number[] = []
+  let bytes = 0
+  let unsized = 0
+  for (const { copy, episodes } of downloads) {
+    const episodeBytes = copy.episodeBytes ?? null
+    if (episodeBytes !== null) perEpisode.push(episodeBytes)
+    const size = copy.row.sizeBytes
+    if (size === null) unsized++
+    // Only the wanted files of a pack are downloaded; a copy named after its episodes is taken whole.
+    else bytes += episodeBytes === null || (kit.parseTitle(copy.row.rawName).episodes?.length ?? 0) > 0 ? size : Math.min(size, episodeBytes * episodes.length)
+  }
+  return {
+    copies: downloads.length,
+    bytes,
+    unsized,
+    episodeBytes: perEpisode.length === downloads.length ? { min: Math.min(...perEpisode), max: Math.max(...perEpisode) } : null,
+    left: leftBy(downloads, asked)
+  }
+}
+
+function outsidePlan(kit: Kit, downloads: Downloads<OutsideCandidate>, asked: number): OutsidePlan {
+  const pictures = new Map<string | null, number>()
+  for (const { copy } of downloads) {
+    const { limits } = copy.outside
+    const resolution = limits.resolution === 'unstated' ? null : limits.resolution === null ? limits.wanted : (copy.row.resolution ?? kit.parseTitle(copy.row.rawName).resolution ?? null)
+    pictures.set(resolution, (pictures.get(resolution) ?? 0) + 1)
+  }
+  return {
+    ...describeCopies(kit, downloads, asked),
+    wanted: downloads[0]!.copy.outside.limits.wanted,
+    pictures: [...pictures].map(([resolution, copies]) => ({ resolution, copies })).sort((a, b) => parseInt(b.resolution ?? '0') - parseInt(a.resolution ?? '0')),
+    tooBig: downloads.filter((d) => d.copy.outside.limits.tooBig).length,
+    formatUnstated: downloads.filter((d) => d.copy.outside.limits.formatUnstated).length
+  }
+}
+
+function closestPlan(kit: Kit, downloads: Downloads<Candidate>, asked: number): ClosestPlan {
+  const spoken = new Map<string, ClosestPlan['spoken'][number]>()
+  const missing = new Map<string, number>()
+  for (const { copy } of downloads) {
+    const languages = copy.row.languages && copy.row.languages.length > 0 ? [...copy.row.languages].sort() : null
+    const key = languages?.join() ?? ''
+    spoken.set(key, { languages, copies: (spoken.get(key)?.copies ?? 0) + 1 })
+    for (const language of copy.missing) missing.set(language, (missing.get(language) ?? 0) + 1)
+  }
+  const guesses = new Set(downloads.map((d) => d.copy.row.languageGuess?.[0]?.lang ?? null))
+  return {
+    ...describeCopies(kit, downloads, asked),
+    qualities: [...new Set(downloads.map((d) => d.copy.row.qualityLabel))],
+    spoken: [...spoken.values()].sort((a, b) => Number(a.languages === null) - Number(b.languages === null) || b.copies - a.copies),
+    guess: spoken.size === 1 && spoken.has('') && guesses.size === 1 ? [...guesses][0]! : null,
+    missing: [...missing].map(([language, copies]) => ({ language, copies }))
+  }
+}
+
 /**
  * Auto's requests for the plan it takes: each copy once, asked for just the wanted episodes it brings. When no copy
  * Auto may take brings any episode, the best plan among the copies that lack only a must-have spoken language rides
- * along as the one closest offer: never queued without the person's yes.
+ * along as the one closest offer; failing that, the best plan among the copies outside the resolution and size limits,
+ * as one offer for the whole request: never queued without the person's yes.
  */
 function planResult(
   kit: Kit,
@@ -606,10 +689,20 @@ function planResult(
     return { requests: plan ? requestsOf(plan, options.ok) : [], ask: ask ? { unsure: brief(ask.unsure), confirmed: ask.confirmed ? brief(ask.confirmed) : null, more: ask.more } : null, versions }
   }
   const near = bestPlan(keys, options.near, groups)
-  if (!near) return { requests: [], ask: null }
-  const copies = downloadsOf(near, keys).map((d) => d.copy)
-  const missing = [...new Set(copies.flatMap((c) => c.missing))]
-  return { requests: [], ask: null, closest: [{ copy: brief(copies[0]!), missing, more: copies.length - 1, requests: requestsOf(near, options.near) }] }
+  if (!near) {
+    // An episode with a copy within the limits (left only because the person wants a stated format): no such offer.
+    const outside = [...options.ok.values()].every((list) => list.length === 0) ? bestPlan(keys, options.outside, groups) : null
+    if (!outside) return { requests: [], ask: null }
+    const downloads = downloadsOf(outside, keys)
+    const requests = downloads.flatMap(({ copy, episodes }) => (copy.raw ? [planRequest(kit, show, copy.raw, episodes.map((k) => byKey.get(k)!), languages)] : []))
+    const { copy } = downloads[0]!
+    const told = downloads.length > 1 ? { plan: outsidePlan(kit, downloads, keys.length) } : { copy: brief(copy), limits: copy.outside.limits, left: leftBy(downloads, keys.length) }
+    return { requests: [], ask: null, outside: { ...told, requests } }
+  }
+  const downloads = downloadsOf(near, keys)
+  const { copy } = downloads[0]!
+  const told = downloads.length > 1 ? { plan: closestPlan(kit, downloads, keys.length) } : { copy: brief(copy), missing: copy.missing, left: leftBy(downloads, keys.length) }
+  return { requests: [], ask: null, closest: [{ ...told, requests: requestsOf(near, options.near) }] }
 }
 
 /**
@@ -620,7 +713,7 @@ export async function autoSeason(kit: Kit, show: ShowInfo, season: Season, wante
   if (wanted.length === 0) return { requests: [], ask: null }
   const ask = asker(kit, gather, only)
   const languages = askedLanguages(kit, gather)
-  const options: SeasonOptions = { ok: new Map(), near: new Map() }
+  const options = noOptions()
   await addSeasonOptions(kit, show, season, wanted, await ask(seasonQueries(show, season.number)), ask, options, languages, gather?.version)
   return planResult(kit, show, wanted, options, format, languages)
 }
@@ -639,7 +732,7 @@ export async function autoShow(kit: Kit, show: ShowInfo, wantedIn: (season: Seas
   const ask = asker(kit, gather, only)
   const languages = askedLanguages(kit, gather)
   const series = await ask(seriesQueries(show))
-  const options: SeasonOptions = { ok: new Map(), near: new Map() }
+  const options = noOptions()
   for (const { season, wanted } of seasons) {
     const pool = mergeReleases(series, await ask(seasonQueries(show, season.number)))
     await addSeasonOptions(kit, show, season, wanted, pool, ask, options, languages, gather?.version)

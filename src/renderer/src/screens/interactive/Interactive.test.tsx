@@ -155,6 +155,16 @@ describe('Interactive list', () => {
     expect(rows[0]!.textContent).not.toContain('?')
   })
 
+  it('marks a music format we only guess the same way', async () => {
+    await openList({
+      'releases.list': () => list([row({ id: 'm', media: 'music', qualityLabel: '', codec: null, guessedMusic: 'mp3_320' })])
+    })
+    const guess = await screen.findByText('(MP3 320?)')
+    expect(guess.getAttribute('title')).toBe('Our guess from the size and the length: the name does not say, but it is probably MP3 320.')
+    expect(guess.closest('.shop-r')?.classList.contains('guess')).toBe(true)
+    expect(guess.parentElement?.textContent).toBe('Format not stated (MP3 320?)')
+  })
+
   it('shows the site every copy was found on in a Site column', async () => {
     await openList({
       'releases.list': () => list([row({ id: 'a', best: true, site: 'YTS' }), row({ id: 'b', site: '1337x' })])

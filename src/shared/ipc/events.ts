@@ -6,6 +6,7 @@ import type {
   ArtistView,
   DownloadRow,
   GrabTarget,
+  IndexerAccount,
   LibraryProgress,
   ListLinesChange,
   ListSummary,
@@ -14,6 +15,7 @@ import type {
   Note,
   SongView,
   Settings,
+  SignupView,
   UpdatePrompt,
   UpdateStatus
 } from '../types'
@@ -42,10 +44,14 @@ export interface EventMap {
   'music.busy': { busy: boolean }
   /** Settings changed (from any window or a background event). */
   'settings.changed': Settings
+  /** A site was added or its account saved, from a form or from the sign-up window. Never holds the details. */
+  'indexers.accountSaved': IndexerAccount
+  /** The sign-up window moved on: its step, the site's page, or the connection. Never holds a key. */
+  'signup.changed': SignupView
   'updates.status': UpdateStatus
   /** An update window should open (deb/rpm/pacman, macOS; never after a check started in Settings). */
   'updates.prompt': UpdatePrompt
-  /** A site needs the "I am human" check: main shows the check window itself; this only informs the UI. */
+  /** A site needs the "I am human" check: the app draws a box for it, and main lays the site's page in it (check.place). */
   'cloudflare.check': { site: string; state: 'shown' | 'passed' | 'failed' }
   /**
    * Where a request stands while main waits on several sites (Auto, and Interactive's list loading), so
@@ -80,6 +86,8 @@ export const EVENT_NAMES: readonly EventName[] = [
   'music.songProgress',
   'music.busy',
   'settings.changed',
+  'indexers.accountSaved',
+  'signup.changed',
   'updates.status',
   'updates.prompt',
   'cloudflare.check',

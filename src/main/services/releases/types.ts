@@ -1,4 +1,4 @@
-import type { FilmVersion, GrabTarget, LanguageRequest, ListWants, NearMiss, ReleaseRow, Settings } from '@shared/types'
+import type { FilmVersion, GrabTarget, LanguageRequest, ListWants, NearMiss, OutsideLimits, ReleaseRow, Settings } from '@shared/types'
 import type { RawRelease } from '../indexers'
 
 export type AudioFormat = 'mp3' | 'aac' | 'flac' | 'alac' | 'wav' | 'ape' | 'other'
@@ -49,9 +49,11 @@ export interface RankInput {
   settings: Settings
   /**
    * For size-per-minute limits; null when unknown (no size filter). Movie runtime for movies, the
-   * show's usual episode runtime for TV targets. Music has no size limits.
+   * show's usual episode runtime for TV targets. Music has no size limits (see `musicSeconds`).
    */
   runtimeMinutes: number | null
+  /** Music: how long the music in the copy of this name lasts, to work out a format the name does not state; null = cannot tell. */
+  musicSeconds?: (title: string) => number | null
   /** TMDB's original language (ISO 639-1) of the movie or show, for "Original version" audio; null/absent = unknown. */
   originalLanguage?: string | null
   /** Raw names downloaded before, for the Downloaded mark. */
@@ -88,12 +90,20 @@ export interface Ranked {
   row: ReleaseRow
   /** The score this copy earned (video only; see score.ts). Higher is better. */
   score: number
-  /** Video: the name states no format (guessed or unknown), so taking this copy as Auto's pick needs the person's say (SPEC › When the format is unsure). */
+  /** The name states no format (video: guessed or unknown; music: guessed), so taking this copy as Auto's pick needs the person's say (SPEC › When the format is unsure). */
   askFirst: boolean
   /** It passes every hard limit, so Auto may take it (asking first when `askFirst`). */
   ok: boolean
   /** It passes every hard limit but these must-have spoken languages, which it lacks or most likely lacks, so Auto leaves it (SPEC › What a copy speaks). Empty otherwise. */
   missing: string[]
+  /** TV: what one episode of it weighs; null for the rest, or when it cannot be told. */
+  episodeBytes: number | null
+  /**
+   * Video: it fails only the resolution and size limits (and maybe states no format), so Auto may offer it, never
+   * take it by itself, when no copy passes. `score` puts such copies in order: further from the wanted resolution
+   * costs more.
+   */
+  outside?: { limits: OutsideLimits; score: number }
 }
 
 export interface RankResult {

@@ -4,6 +4,7 @@
 // so the weights below read as one trade-off table.
 import type { CodecProfile, LanguageGuess, LanguageNeed } from '@shared/types'
 import type { GuessConfidence } from './guess'
+import { MULTI_ORIGINAL } from './languageGuess'
 import type { ParsedTitle } from './types'
 
 export type CodecFamily = 'h264' | 'hevc' | 'av1' | 'legacy' | 'unknown'
@@ -101,7 +102,7 @@ export function sizePoints(bytes: number | null, reference: number | null): numb
 
 /** Of the `audio` weight: a must-have language only guessed costs (1 − chance) × MUST_UNSURE. */
 const MUST_UNSURE = 0.6
-/** The chance a MULTi copy that names other languages still holds one it does not name. */
+/** The chance a MULTi copy that names other languages still holds one it does not name (`multiOriginal` aside). */
 const MULTI_UNNAMED = 0.2
 /** Of the `audio` weight, times the chance: each nice-to-have language the copy speaks, at most NICE_CAP together. */
 const NICE = 0.1
@@ -115,6 +116,8 @@ export interface CopySound {
   stated: string[] | null
   /** Its name says several sound tracks without listing them all: it may hold one more than `stated`. */
   multiAudio: boolean
+  /** The title's own language, when a MULTi copy names only a French dub (MULTi VFF): that name describes the dub, and the original is as likely there as on a bare MULTi. */
+  multiOriginal?: string | null
   /** What it most likely speaks when `stated` is null (languageGuess.ts). */
   guess: LanguageGuess[] | null
 }
@@ -127,7 +130,11 @@ export interface AskedSpoken {
 
 /** How likely a copy speaks `lang`: 1 stated, 0 known to lack it, a chance between when it does not say. */
 export function chanceOfSpeaking(lang: string, sound: CopySound): number {
-  if (sound.stated) return sound.stated.includes(lang) ? 1 : sound.multiAudio ? MULTI_UNNAMED : 0
+  if (sound.stated) {
+    if (sound.stated.includes(lang)) return 1
+    if (lang === sound.multiOriginal) return MULTI_ORIGINAL
+    return sound.multiAudio ? MULTI_UNNAMED : 0
+  }
   return sound.guess?.find((g) => g.lang === lang)?.chance ?? 0
 }
 
