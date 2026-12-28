@@ -241,6 +241,56 @@ describe('the editions found', () => {
   })
 })
 
+describe('the scans of a manga volume', () => {
+  const first: GrabTarget = { kind: 'bookVolume', bookId: 'al:berserk', volume: 1, language: 'en' }
+  const auto = (edition: string) => h.grab.auto(first, undefined, undefined, undefined, undefined, undefined, undefined, undefined, edition)
+  const epub = copy('epub', { title: 'Berserk, Vol. 1', author: 'Kentaro Miura', volume: 1, publisher: 'Dark Horse' })
+  const pack = raw('Berserk v01-05 (Digital) (Rillant)', 41)
+  const second = raw('Berserk v01-05 (Digital) (Empire)', 31)
+  const coloured = raw('Berserk v01-05 (Colored Manga)', 70)
+  beforeEach(() => {
+    h.books.set('al:berserk', berserk(5))
+    h.zlibrary.results = () => [epub]
+    h.results = () => [coloured, second, pack]
+  })
+
+  it('come before the one EPUB of Z-Library, and the one chosen is taken without asking any site again', async () => {
+    const editions = await h.grab.editions(first)
+    expect(editions.map(({ scans, publisher, releaseName }) => scans ? [scans, releaseName] : publisher)).toEqual([['plain', pack.title], 'Dark Horse', ['coloured', coloured.title]])
+    // The size of five volumes is not that of the one taken.
+    expect(editions[0]!.formats).toMatchObject([{ format: null, sizeBytes: null }])
+    const asked = [h.searches.length, h.zlibrary.asked.length]
+
+    await auto(editions[0]!.formats[0]!.id)
+    expect(queued()).toEqual([[pack.title, [1]]])
+    expect(h.enqueued[0]!.fallbacks!.map(nameOf)).toEqual([second.title])
+    expect([h.searches.length, h.zlibrary.asked.length]).toEqual(asked)
+  })
+
+  it('leave the EPUB to who chooses it', async () => {
+    await h.grab.editions(first)
+    const asked = [h.searches.length, h.zlibrary.asked.length]
+    await auto('epub')
+    expect(queued()).toEqual([['epub', [1]]])
+    expect(h.enqueued[0]!.fallbacks ?? []).toEqual([])
+    expect([h.searches.length, h.zlibrary.asked.length]).toEqual(asked)
+  })
+
+  it('are offered when Z-Library is down, and its copies when the torrent sites are', async () => {
+    const down = (): never => {
+      throw new Error('down')
+    }
+    h.zlibrary.results = down
+    expect((await h.grab.editions(first)).map((e) => e.scans)).toEqual(['plain', 'coloured'])
+
+    h = makeHarness()
+    h.books.set('al:berserk', berserk(5))
+    h.zlibrary.results = () => [epub]
+    h.results = down
+    expect((await h.grab.editions(first)).map((e) => e.id)).toEqual(['epub'])
+  })
+})
+
 describe('an audiobook', () => {
   const aloud: GrabTarget = { kind: 'book', bookId: 'ol:dune', language: 'en', audio: true }
   beforeEach(() => {

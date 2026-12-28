@@ -178,11 +178,17 @@ interface TileProps {
 
 function EditionTile({ edition, audio, cover, best, onDownload }: TileProps) {
   const { t, i18n } = useTranslation()
-  const { publisher, year, pages, reader, formats } = edition
+  const { publisher, year, pages, reader, scans, formats } = edition
   const form = edition.form && t(`grab.reading.${edition.form}`)
   const unread = t('grab.reading.notStated')
   // A reading leads with what is known of it: every tile saying "Reader not stated" would tell nothing apart.
-  const name = audio ? (reader ? t('grab.reading.by', { name: reader }) : (publisher ?? form ?? unread)) : (edition.edition ?? publisher ?? t('grab.edition.notStated'))
+  const name = audio
+    ? reader
+      ? t('grab.reading.by', { name: reader })
+      : (publisher ?? form ?? unread)
+    : scans
+      ? t(`grab.edition.scans.${scans}`)
+      : (edition.edition ?? publisher ?? t('grab.edition.notStated'))
   const facts = [name === publisher ? null : publisher, year].filter(Boolean).join(' · ')
   const id = `edition-${edition.id}`
   return (
@@ -196,13 +202,13 @@ function EditionTile({ edition, audio, cover, best, onDownload }: TileProps) {
       {facts ? <span>{facts}</span> : null}
       {form && name !== form ? <span>{form}</span> : null}
       {audio && !reader && name !== unread ? <span>{unread}</span> : null}
-      {audio && !reader && edition.releaseName ? <small>{edition.releaseName}</small> : null}
+      {!reader && edition.releaseName ? <small>{edition.releaseName}</small> : null}
       {pages ? <span>{t('books:editions.pages', { count: pages })}</span> : null}
       <div className="fmt">
         {formats.map(({ id: copy, format, sizeBytes }, i) => (
           <button key={copy} type="button" className={best && i === 0 ? 'btn sm pri' : 'btn sm'} data-first={best && i === 0 ? '' : undefined} aria-describedby={id} onClick={() => onDownload(copy)}>
             <PixelIcon name="down" size={14} />
-            {format?.toUpperCase() ?? t(audio ? 'grab.book.audiobook' : 'grab.book.ebook')}
+            {format?.toUpperCase() ?? t(audio ? 'grab.book.audiobook' : 'grab.edition.scan')}
             {sizeBytes ? <small>{formatSize(sizeBytes, i18n.language)}</small> : null}
           </button>
         ))}

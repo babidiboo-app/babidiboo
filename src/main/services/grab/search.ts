@@ -10,7 +10,7 @@ import type { Candidate, Kit, Ranking } from './types'
 export interface Looked {
   /** Z-Library's answers, by the text it was asked. */
   answers: ReadonlyMap<string, ZlibraryCopy[]>
-  /** An audiobook's torrents. */
+  /** The torrents of an audiobook, a comic or a manga. */
   pool: readonly RawRelease[]
   /** The book numbers of each printing the catalog knows. */
   printings: readonly (readonly string[])[]

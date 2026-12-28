@@ -111,8 +111,8 @@ export interface FoundFormat {
 }
 
 /**
- * An edition Auto can download: the copies Z-Library has of one printing, or for an audiobook the torrents of one
- * reading. All null = not stated.
+ * An edition Auto can download: the copies Z-Library has of one printing, for an audiobook the torrents of one
+ * reading, or for a comic or a manga the torrents of its scans. All null = not stated.
  */
 export interface FoundEdition {
   id: string
@@ -124,7 +124,9 @@ export interface FoundEdition {
   reader: string | null
   /** An audiobook that is not the plain reading of the whole text; null for text, or when no copy says. */
   form: 'abridged' | 'dramatised' | null
-  /** An audiobook's name on the site, to tell apart the readings that do not say who reads; null for text. */
+  /** The scans of a comic or a manga shared as torrents, a manga's coloured ones apart; null for anything else. */
+  scans: 'plain' | 'coloured' | null
+  /** Its best torrent's name on the site: tells apart the readings that do not say who reads; null from Z-Library. */
   releaseName: string | null
   pages: number | null
   coverUrl: string | null

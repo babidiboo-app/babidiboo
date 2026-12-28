@@ -135,7 +135,12 @@
       "textAny": "Diese Ausgaben habe ich auf {{language}} gefunden. Drück auf einen Knopf, um eine herunterzuladen.",
       "looking": "Ich suche nach Ausgaben …",
       "none": "Ich habe auf {{language}} keine Ausgabe zur Auswahl gefunden. Ich kann noch überall suchen und die beste Kopie nehmen, falls es eine gibt.",
-      "notStated": "Ausgabe nicht angegeben"
+      "notStated": "Ausgabe nicht angegeben",
+      "scan": "Scan",
+      "scans": {
+        "plain": "Gescannte Seiten",
+        "coloured": "Gescannte Seiten, in Farbe"
+      }
     },
     "languages": {
       "title": "Welche Sprachen für {{title}}?",

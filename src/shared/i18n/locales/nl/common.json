@@ -135,7 +135,12 @@
       "textAny": "Deze edities heb ik gevonden in het {{language}}. Druk op een knop om er een te downloaden.",
       "looking": "Edities zoeken…",
       "none": "Ik heb geen editie in het {{language}} gevonden om uit te kiezen. Ik kan nog overal zoeken en de beste kopie nemen, als die er is.",
-      "notStated": "Editie niet vermeld"
+      "notStated": "Editie niet vermeld",
+      "scan": "Scan",
+      "scans": {
+        "plain": "Gescande pagina’s",
+        "coloured": "Gescande pagina’s, in kleur"
+      }
     },
     "languages": {
       "title": "Welke talen voor {{title}}?",

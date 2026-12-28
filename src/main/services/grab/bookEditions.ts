@@ -1,9 +1,10 @@
-// Which printing each Z-Library copy of a book is, or which reading each torrent of an audiobook, so a person can
-// choose one before Auto picks.
+// Which printing each Z-Library copy of a book is, which reading each torrent of an audiobook, or whether the scans of
+// a comic or a manga are coloured, so a person can choose one before Auto picks.
 import { fold } from '@shared/fuzzy'
 import type { FoundEdition, FoundFormat } from '@shared/types'
 import type { AudiobookMatch } from '../books/audio'
 import { bookNumber, publisherKey } from '../books/editions'
+import type { BookMatch } from '../books/types'
 import type { ZlibraryCopy } from '../zlibrary/types'
 
 export interface CopyEdition extends FoundEdition {
@@ -79,6 +80,7 @@ export function groupEditions(copies: readonly ZlibraryCopy[], printings: readon
       ...labelOf(group),
       reader: null,
       form: null,
+      scans: null,
       releaseName: null,
       pages: mostCommon(group.map((c) => c.pages)),
       coverUrl: group.find((c) => c.coverUrl !== null)?.coverUrl ?? null,
@@ -87,6 +89,17 @@ export function groupEditions(copies: readonly ZlibraryCopy[], printings: readon
     }
   })
   return editions.sort((a, b) => Number(a.publisher === null) - Number(b.publisher === null))
+}
+
+/** The scans of a comic or a manga among its torrents (best first): the plain ones, and a manga's coloured ones. */
+export function groupScans(torrents: readonly { key: string; name: string; sizeBytes: number | null; match: BookMatch }[]): CopyEdition[] {
+  return (['plain', 'coloured'] as const).flatMap((scans) => {
+    const [first, ...others] = torrents.filter(({ match }) => match.coloured === (scans === 'coloured'))
+    if (!first) return []
+    // A pack's size is not that of the volume taken out of it.
+    const copies = [first, ...others].map(({ key, sizeBytes, match }) => ({ id: key, format: match.parsed.format, sizeBytes: match.pack || match.maybeWhole ? null : sizeBytes }))
+    return [{ id: first.key, publisher: null, year: null, edition: null, reader: null, form: null, scans, releaseName: first.name, pages: null, coverUrl: null, formats: formatsOf(copies), copies }]
+  })
 }
 
 /** The readings of an audiobook among its torrents (best first): the same reader, publisher and form. */
@@ -98,7 +111,7 @@ export function groupReadings(torrents: readonly { key: string; name: string; si
     const same = `${fold(reader ?? '')}|${publisher ?? ''}|${form ?? ''}`
     const known = readings.get(same)
     if (known) known.copies.push(copy)
-    else readings.set(same, { id: key, publisher, year: null, edition: null, reader, form, releaseName: name, pages: null, coverUrl: null, formats: [], copies: [copy] })
+    else readings.set(same, { id: key, publisher, year: null, edition: null, reader, form, scans: null, releaseName: name, pages: null, coverUrl: null, formats: [], copies: [copy] })
   }
   return [...readings.values()].map((reading) => ({ ...reading, formats: formatsOf(reading.copies) }))
 }

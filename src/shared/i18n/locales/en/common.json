@@ -135,7 +135,12 @@
       "textAny": "These are the {{language}} editions I found. Press a button to download one.",
       "looking": "Looking for editions…",
       "none": "I found no {{language}} edition to choose from. I can still search everywhere and take the best copy, if there is one.",
-      "notStated": "Edition not stated"
+      "notStated": "Edition not stated",
+      "scan": "Scan",
+      "scans": {
+        "plain": "Scanned pages",
+        "coloured": "Scanned pages, in colour"
+      }
     },
     "languages": {
       "title": "Which languages for {{title}}?",

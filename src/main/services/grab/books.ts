@@ -11,7 +11,7 @@ import type { ChosenRelease, EnqueueItem, EnqueueRequest } from '../downloads/ty
 import type { RawRelease } from '../indexers'
 import { MIN_SEEDERS, trustOf, TRUST_PIPS } from '../releases'
 import type { ZlibraryCopy } from '../zlibrary/types'
-import { groupEditions, groupReadings, inWords, type CopyEdition } from './bookEditions'
+import { groupEditions, groupReadings, groupScans, inWords, type CopyEdition } from './bookEditions'
 import { chosenTorrent, mergeReleases, newGather, releaseKey, SEARCH_BUDGET_MS, searchGroup, type Gather, type Looked } from './search'
 import type { AutoResult, Candidate, Kit, Ranking } from './types'
 
@@ -305,6 +305,9 @@ function byBest(a: BookCandidate, b: BookCandidate): number {
   )
 }
 
+/** The torrents of a book's text say nothing of its edition; those of a comic or a manga are offered as scans. */
+const hasScans = (ctx: BookCtx): boolean => !ctx.audio && ctx.wanted.kind !== 'book'
+
 /** The editions Auto could take a copy of, the one with the best copy first. */
 function editionsIn(kit: Kit, ctx: BookCtx, gather: Gather): CopyEdition[] {
   if (ctx.audio) return readingsIn(kit, ctx, gather)
@@ -312,10 +315,28 @@ function editionsIn(kit: Kit, ctx: BookCtx, gather: Gather): CopyEdition[] {
     const found = zlibraryCandidate(kit, ctx, gather, copy)
     return found?.ok ? [{ copy, found }] : []
   })
-  return groupEditions(
+  const editions = groupEditions(
     usable.sort((a, b) => byBest(a.found, b.found)).map(({ copy }) => copy),
     gather.printings
   )
+  if (!hasScans(ctx)) return editions
+  const scans = scansIn(kit, ctx, gather)
+  const best = new Map([...usable.map(({ copy, found }) => [copy.id, found] as const), ...scans.map(({ key, found }) => [key, found] as const)])
+  for (const scan of groupScans(scans)) {
+    const at = editions.findIndex((edition) => byBest(best.get(scan.id)!, best.get(edition.id)!) < 0)
+    editions.splice(at === -1 ? editions.length : at, 0, scan)
+  }
+  return editions
+}
+
+/** The torrents Auto could take a comic or a manga from, best first. */
+function scansIn(kit: Kit, ctx: BookCtx, gather: Gather) {
+  return gather.pool
+    .flatMap((raw) => {
+      const found = torrentCandidate(kit, ctx, gather, raw)
+      return found?.ok ? [{ key: releaseKey(raw), name: raw.title, sizeBytes: raw.sizeBytes, match: found.match, found }] : []
+    })
+    .sort((a, b) => byBest(a.found, b.found))
 }
 
 function readingsIn(kit: Kit, ctx: BookCtx, gather: Gather): CopyEdition[] {
@@ -333,8 +354,9 @@ export interface EditionsLook extends Looked {
 }
 
 /**
- * What can be had of one book or one volume, by edition: from Z-Library alone, since a torrent does not say which it
- * is. An audiobook's readings come from the torrent sites. `printings` never rejects.
+ * What can be had of one book or one volume, by edition: a book's text from Z-Library alone, since a torrent does not
+ * say which it is; a comic or a manga also as the scans of the torrent sites. An audiobook's readings come from the
+ * torrent sites. `printings` never rejects.
  */
 export async function lookForEditions(kit: Kit, ctx: BookCtx, printings: Promise<Looked['printings']>): Promise<EditionsLook> {
   const gather = newGather()
@@ -343,15 +365,33 @@ export async function lookForEditions(kit: Kit, ctx: BookCtx, printings: Promise
     await search(kit, ctx, gather, undefined, () => readingsIn(kit, ctx, gather).length > 0)
     return looked(readingsIn(kit, ctx, gather))
   }
+  // Each source goes on until it has something of its own to offer: neither hides, nor waits for, the other's.
+  await Promise.all([lookOnZlibrary(kit, ctx, gather, printings), hasScans(ctx) ? lookForScans(kit, ctx, gather) : null])
+  return looked(editionsIn(kit, ctx, gather))
+}
+
+async function lookOnZlibrary(kit: Kit, ctx: BookCtx, gather: Gather, printings: Promise<Looked['printings']>): Promise<void> {
   const signal = AbortSignal.timeout(SEARCH_BUDGET_MS)
   for (const { zlibrary } of roundsFor(ctx)) {
     if (zlibrary === null || gather.zlibrary.has(zlibrary)) continue
-    if (!(await askZlibrary(kit, ctx, zlibrary, gather, signal))) break
+    if (!(await askZlibrary(kit, ctx, zlibrary, gather, signal))) return
     gather.printings = await printings
-    const editions = editionsIn(kit, ctx, gather)
-    if (editions.length > 0) return looked(editions)
+    if (zlibraryCopies(gather).some((copy) => zlibraryCandidate(kit, ctx, gather, copy)?.ok)) return
   }
-  return looked([])
+}
+
+async function lookForScans(kit: Kit, ctx: BookCtx, gather: Gather): Promise<void> {
+  const deadlineAt = kit.now() + SEARCH_BUDGET_MS
+  try {
+    for (const { torrent } of roundsFor(ctx)) {
+      if (torrent === null) continue
+      gather.pool = mergeReleases(gather.pool, await askTorrents(kit, ctx, gather, torrent, deadlineAt))
+      if (scansIn(kit, ctx, gather).length > 0 || kit.now() >= deadlineAt) return
+    }
+  } catch (error) {
+    // What Z-Library has is still offered.
+    console.info(`[grab] scans of "${ctx.title}": ${String(error)}`)
+  }
 }
 
 /**
@@ -376,7 +416,7 @@ function rankBooks(kit: Kit, ctx: BookCtx, gather: Gather): BookCandidate[] {
     const format = same.find((c) => c.id === edition)?.format
     const chosen = new Set(same.filter((c) => c.format === format).map((c) => c.id))
     copies = copies.filter((c) => chosen.has(c.id))
-    // The torrent of a text does not say which edition it is: none is ever among the chosen.
+    // The torrent of a book's text does not say which edition it is: none is ever among the chosen.
     torrents = torrents.filter((raw) => chosen.has(releaseKey(raw)))
   }
   const all = [...copies.map((c) => zlibraryCandidate(kit, ctx, gather, c)), ...torrents.map((raw) => torrentCandidate(kit, ctx, gather, raw))]
@@ -395,26 +435,32 @@ const toRanking = (candidates: Candidate[]): Ranking => {
   return { candidates, bestId, safeId: bestId, nearMiss: null }
 }
 
+/** One search of the torrent sites, or of `only` one of them. */
+function askTorrents(kit: Kit, ctx: BookCtx, gather: Gather, text: string, deadlineAt: number, only?: string): Promise<RawRelease[]> {
+  const author = ctx.book.authors[0]
+  return searchGroup(kit, [{ media: ctx.audio ? 'audiobook' : 'book', text, ...(author ? { author } : {}), ...(ctx.book.kind === 'manga' ? { content: ['anime' as const] } : {}) }], {
+    deadlineAt,
+    gather,
+    accept: (title) => matchTorrent(ctx, title) !== null,
+    ...(only === undefined ? {} : { only })
+  })
+}
+
 /** Asks both sources round by round until `enough`, keeping everything in `gather`. With `only`, that one site alone. */
 async function search(kit: Kit, ctx: BookCtx, gather: Gather, only: string | undefined, enough: () => boolean): Promise<void> {
   if (gather.settled) return
-  if (ctx.audio && only === undefined && gather.looked) {
-    gather.pool = mergeReleases(gather.pool, (await gather.looked).pool)
+  // The torrents found while the person chose: they hold the scan or the reading chosen.
+  const looked = only === undefined && (ctx.audio || (gather.edition !== undefined && hasScans(ctx))) ? await gather.looked : undefined
+  if (looked) {
+    gather.pool = mergeReleases(gather.pool, looked.pool)
     if (enough()) return
   }
+  const noTorrents = gather.edition !== undefined && !ctx.audio && (looked !== undefined || !hasScans(ctx))
   const deadlineAt = kit.now() + SEARCH_BUDGET_MS
   const signal = AbortSignal.timeout(SEARCH_BUDGET_MS)
-  const author = ctx.book.authors[0]
   for (const { zlibrary, torrent } of roundsFor(ctx)) {
     const [found] = await Promise.all([
-      torrent === null || (gather.edition !== undefined && !ctx.audio)
-        ? []
-        : searchGroup(kit, [{ media: ctx.audio ? 'audiobook' : 'book', text: torrent, ...(author ? { author } : {}), ...(ctx.book.kind === 'manga' ? { content: ['anime' as const] } : {}) }], {
-            deadlineAt,
-            gather,
-            accept: (title) => matchTorrent(ctx, title) !== null,
-            ...(only === undefined ? {} : { only })
-          }),
+      torrent === null || noTorrents ? [] : askTorrents(kit, ctx, gather, torrent, deadlineAt, only),
       zlibrary === null || only !== undefined || gather.zlibrary.has(zlibrary) ? true : askZlibrary(kit, ctx, zlibrary, gather, signal)
     ])
     gather.pool = mergeReleases(gather.pool, found)

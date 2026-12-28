@@ -6,7 +6,7 @@ import { fakeMain, findDialog, renderScreens } from '../../test/harness'
 const novel: BookHit = { id: 'ol:OL1W', kind: 'book', title: 'Dune', authors: ['Frank Herbert'], year: 1965, coverUrl: null, mark: 'none', place: null }
 const manga: BookHit = { id: 'al:30013', kind: 'manga', title: 'One Piece', authors: ['Eiichiro Oda'], year: 1997, coverUrl: null, mark: 'none', place: null }
 const found = (over: Partial<FoundEdition>): FoundEdition => ({
-  id: 'z', publisher: null, year: null, edition: null, reader: null, form: null, releaseName: null, pages: null, coverUrl: null, formats: [{ id: 'z', format: 'epub', sizeBytes: 2_000_000 }], ...over
+  id: 'z', publisher: null, year: null, edition: null, reader: null, form: null, scans: null, releaseName: null, pages: null, coverUrl: null, formats: [{ id: 'z', format: 'epub', sizeBytes: 2_000_000 }], ...over
 })
 const added: GrabOutcome = { status: 'queued', title: 'Dune', downloadIds: [1] }
 
@@ -202,6 +202,25 @@ describe('the Books tab', () => {
     expect(within(fromTorrent!).getByText('Dune.Retail')).toBeTruthy()
     fireEvent.click(within(fromLibrary!).getByRole('button', { name: /Details/ }))
     expect(fromLibrary!.textContent).toContain('604 pages')
+  })
+
+  it('offers the scans of a volume by name, before its ebook', async () => {
+    const main = await open(manga, {
+      'grab.editions': () => [
+        found({ id: 's', scans: 'plain', releaseName: 'One Piece (Digital)', formats: [{ id: 's', format: null, sizeBytes: null }] }),
+        found({ id: 'z', publisher: 'VIZ' })
+      ],
+      'books.details': () => ({ ...manga, otherTitles: [], description: null, volumes: [{ number: 1, title: null, coverUrl: null, mark: 'none' as const }, { number: 2, title: null, coverUrl: null, mark: 'none' as const }] })
+    })
+    fireEvent.click(screen.getByRole('button', { name: /^Auto|^Open it/ }))
+    const first = (await screen.findByText('Volume 1')).closest<HTMLElement>('.ep')!
+    fireEvent.click(within(first).getByRole('button', { name: /^Auto/ }))
+    const dialog = await findDialog()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'English' }))
+    const tile = (await within(dialog).findByText('Scanned pages')).closest<HTMLElement>('.ed')!
+    expect(within(tile).getByText('One Piece (Digital)')).toBeTruthy()
+    fireEvent.click(within(tile).getByRole('button', { name: 'Scan' }))
+    await waitFor(() => expect(main.payloads('grab.auto')).toMatchObject([{ target: { kind: 'bookVolume', volume: 1, language: 'en' }, edition: 's' }]))
   })
 
   it('Auto on a series opens its page instead of downloading it; there one volume or all of them can be taken', async () => {
