@@ -17,6 +17,7 @@ import { saysAudiobook } from '../books/audio'
 import { buildRequests, categoryRoot, rootServes, findDownload, parseResponse, type Candidate, type SiteConfig } from './cardigann/execute'
 import type { Definition } from './cardigann/definition'
 import { unsupportedReason } from './cardigann/support'
+import { createExt, EXT_ID, EXT_URL } from './ext'
 import { createFeeds } from './feeds'
 import { addressesToTry, applyTrials, createHealthStore, isDisabled, orderAddresses, recordFailure, recordSuccess, workingAfter, type Trial } from './health'
 import { KNABEN_API, KNABEN_ID, searchKnaben } from './knaben'
@@ -81,8 +82,8 @@ export interface IndexersService {
   saveAccount(input: { definitionId: string; credentials: Record<string, string>; enabled: boolean }): Promise<IndexerAccount>
   removeAccount(id: number): void
   /**
-   * Every enabled site that carries that media, searched at the same time (one request at a time
-   * per host). Answers with whatever the sites gave by the deadline: a site that fails, is slow,
+   * The enabled sites suited to that media, searched at the same time (one request at a time per host);
+   * the backup ones only on demand (`SearchOptions.backups`). Answers with whatever the sites gave by the deadline: a site that fails, is slow,
    * or waits on a person's Cloudflare check is left out of this search, never fails it.
    */
   search(query: IndexerQuery, options?: SearchOptions): Promise<RawRelease[]>
@@ -91,7 +92,7 @@ export interface IndexersService {
 export interface SearchOptions {
   /** Epoch ms (the service's clock) by which the answer is due; shared by every site. Each site is also capped at siteDeadlineMs. */
   deadlineAt?: number
-  /** Ask only the site with this name (as shown to the person, or its definition's name). Default: every site. */
+  /** Ask only the site with this name (as shown to the person, or its definition's name), backup or not. Default: see `backups`. */
   site?: string
   /**
    * Called with a site's name when it is left out because its "I am human" check window is on
@@ -124,6 +125,11 @@ export interface SearchOptions {
    * other spellings would ask them exactly what the first wave already did.
    */
   textSitesOnly?: boolean
+  /**
+   * Ask the backup sites for this media, those the default leaves out. Nothing is asked when no other site is on:
+   * the default search then asked the backups already.
+   */
+  backups?: boolean
 }
 
 export interface IndexersOptions {
@@ -233,6 +239,9 @@ function ofMedia(candidates: readonly Candidate[], media: IndexerQuery['media'])
 
 const errorText = (error: unknown): string => (error instanceof Error ? error.message : String(error))
 
+/** Sites read by code of our own: they have no Prowlarr definition. */
+const OWN_SITES: ReadonlySet<string> = new Set([KNABEN_ID, EXT_ID])
+
 /** What one site gave a search: its copies, or why it gave none (`problem`, for the log). */
 interface SiteAnswer {
   releases: RawRelease[]
@@ -255,6 +264,7 @@ export function createIndexersService(deps: ServiceDeps, cloudflare: CloudflareS
   const sender: Sender = createSender({ http, browserHttp, cloudflare, sleep: options.sleep, now })
   const feeds = createFeeds({ db, http, builds: options.builds, now })
   const health = createHealthStore(db)
+  const searchExt = createExt(now)
   /** Film page address → what each of its copies speaks (see readFilmPages). */
   const filmPageCache = new Map<string, { at: number; languages: Map<string, string[]> }>()
 
@@ -274,11 +284,21 @@ export function createIndexersService(deps: ServiceDeps, cloudflare: CloudflareS
   /** Our sites for one kind of thing (Nyaa for anime): part of the recommended set; `takesPart` keeps them out of every other search. */
   const contentSites = () => (feeds.recommended().contents ?? []).flatMap((c) => c.sites)
 
+  const backupSites = () => feeds.recommended().backups ?? []
+
+  /** Whether the site is asked for this media only when the others found too little, however it was added. */
+  const isBackup = (site: Site, media: IndexerQuery['media']): boolean => backupSites().some((b) => b.id === site.id && b.media.includes(media))
+
   /** Sites to ask: our recommended set (unless switched off) plus the enabled accounts, each once. */
   function sitesFor(): Site[] {
     const sites = new Map<string, Site>()
     if (settings.get().sites.useRecommended) {
       for (const s of feeds.recommended().sites) sites.set(s.id, { id: s.id, name: s.name, private: false, credentials: {}, carries: s })
+      for (const { id, name, media } of backupSites()) {
+        if (sites.has(id)) continue
+        const carries = { music: media.includes('music'), video: media.includes('movie') || media.includes('tv'), books: media.includes('book') || media.includes('audiobook') }
+        sites.set(id, { id, name, private: false, credentials: {}, carries })
+      }
       for (const s of contentSites()) sites.set(s.id, { id: s.id, name: s.name, private: false, credentials: {}, carries: null })
     }
     for (const row of accountRows()) {
@@ -484,6 +504,9 @@ export function createIndexersService(deps: ServiceDeps, cloudflare: CloudflareS
       if (site.id === KNABEN_ID) {
         url = KNABEN_API
         releases = await abortable(searchKnaben(http, query, site.name), signal)
+      } else if (site.id === EXT_ID) {
+        url = EXT_URL
+        releases = await searchExt(bound(signal), query, { siteName: site.name, ...(accept ? { accept } : {}) })
       } else {
         const def = feeds.definition(site.id)
         if (!def) throw new AppError('NOT_FOUND', `No definition for ${site.name}`)
@@ -555,6 +578,7 @@ export function createIndexersService(deps: ServiceDeps, cloudflare: CloudflareS
       if (!carried[query.media]) return false
     }
     if (site.id === KNABEN_ID) return true
+    if (site.id === EXT_ID) return query.media !== 'music'
     const def = feeds.definition(site.id)
     // No definition: searchSite records the failure.
     if (!def) return true
@@ -657,9 +681,8 @@ export function createIndexersService(deps: ServiceDeps, cloudflare: CloudflareS
 
   if (options.autoRefresh !== false) {
     const refresh = (): void => {
-      const ids = new Set([...[...feeds.recommended().sites, ...contentSites()].map((s) => s.id), ...accountRows().map((r) => r.definition_id)])
-      ids.delete(KNABEN_ID)
-      void feeds.refresh([...ids]).catch(() => undefined)
+      const ids = new Set([...[...feeds.recommended().sites, ...contentSites(), ...backupSites()].map((s) => s.id), ...accountRows().map((r) => r.definition_id)])
+      void feeds.refresh([...ids].filter((id) => !OWN_SITES.has(id))).catch(() => undefined)
     }
     refresh()
     setInterval(refresh, REFRESH_EVERY_MS).unref()
@@ -681,7 +704,7 @@ export function createIndexersService(deps: ServiceDeps, cloudflare: CloudflareS
         if (value === '' && !field.optional) throw new AppError('INVALID_REQUEST', `${field.label} is required`)
         if (value !== '') kept[field.name] = value
       }
-      if (definitionId !== KNABEN_ID) {
+      if (!OWN_SITES.has(definitionId)) {
         const def = await definitionFor(entry)
         const unsupported = unsupportedReason(def)
         if (unsupported) throw new AppError('NOT_IMPLEMENTED', `${entry.name}: ${unsupported}`)
@@ -709,8 +732,13 @@ export function createIndexersService(deps: ServiceDeps, cloudflare: CloudflareS
     },
 
     async search(query, searchOptions = {}) {
-      const named = searchOptions.site === undefined ? sitesFor() : sitesFor().filter((site) => isNamed(site, searchOptions.site!))
-      const asked = named.filter((site) => takesPart(site, query) && (!searchOptions.textSitesOnly || readsText(site, query)))
+      const { site: only, backups = false, textSitesOnly = false } = searchOptions
+      const able = sitesFor().filter((site) => (only === undefined || isNamed(site, only)) && takesPart(site, query))
+      const first = only === undefined ? able.filter((site) => !isBackup(site, query.media)) : able
+      // With no other site on, the backups are the search.
+      const chosen = !backups ? (first.length > 0 ? first : able) : first.length > 0 ? able.filter((site) => !first.includes(site)) : []
+      if (backups && chosen.length === 0) return []
+      const asked = chosen.filter((site) => !textSitesOnly || readsText(site, query))
       searchOptions.onSites?.(asked.map(labelOf))
       const perSite = await Promise.all(asked.map((site) => searchWithin(site, query, searchOptions)))
       // One line per search: which site answered what, how fast, and why the others gave nothing (SPEC: Log file).
@@ -719,7 +747,7 @@ export function createIndexersService(deps: ServiceDeps, cloudflare: CloudflareS
         const took = `${(ms / 1000).toFixed(1)} s`
         return problem === null ? `${site.name} ${releases.length} in ${took}` : `${site.name} none in ${took}: ${problem}`
       })
-      console.info(`[indexers] "${query.text}" (${describeQuery(query)}): ${each.length > 0 ? each.join('; ') : 'no site takes part'}`)
+      console.info(`[indexers] ${backups ? 'backups: ' : ''}"${query.text}" (${describeQuery(query)}): ${each.length > 0 ? each.join('; ') : 'no site takes part'}`)
       return perSite.flatMap((answer) => answer.releases)
     }
   }

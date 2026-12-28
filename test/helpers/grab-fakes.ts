@@ -98,6 +98,8 @@ export interface Harness {
   searches: IndexerQuery[]
   /** The options each indexers.search call got, in step with `searches`. */
   searchOptions: (SearchOptions | undefined)[]
+  /** The questions put to the backup sites (`backups: true`): kept apart from `searches`. */
+  backupSearches: IndexerQuery[]
   rankInputs: RankInput[]
   queued: Set<string>
   downloadedNames: Set<string>
@@ -116,6 +118,8 @@ export interface Harness {
   sites: string[]
   /** What indexers.search answers, by query (and by the options it was given: `site`, `onWaiting`). */
   results: (q: IndexerQuery, options?: SearchOptions) => RawRelease[]
+  /** What the backup sites answer. Default: nothing. */
+  backupResults: (q: IndexerQuery) => RawRelease[]
   tmdb: {
     movies: Map<number, { title: string; year: string; runtimeMin: number | null; originalLanguage?: string | null; genres?: Genre[]; posterUrl?: string | null; releaseDate: string | null; notOut: boolean }>
     shows: Map<number, { title: string; year: string; runtimeMin: number | null; originalLanguage?: string | null; genres?: Genre[]; posterUrl?: string | null; seasons: Season[] }>
@@ -214,6 +218,8 @@ export function makeHarness(options: { real?: boolean } = {}): Harness {
     enqueued: [] as EnqueueRequest[],
     searches: [] as IndexerQuery[],
     searchOptions: [] as (SearchOptions | undefined)[],
+    backupSearches: [] as IndexerQuery[],
+    backupResults: (() => []) as Harness['backupResults'],
     sites: [] as string[],
     rankInputs: [] as RankInput[],
     queued: new Set<string>(),
@@ -366,6 +372,10 @@ export function makeHarness(options: { real?: boolean } = {}): Harness {
         },
         removeAccount: () => {},
         search: async (q, options) => {
+          if (options?.backups) {
+            h.backupSearches.push(q)
+            return h.backupResults(q)
+          }
           h.searches.push(q)
           h.searchOptions.push(options)
           const asked = h.sites.filter((name) => options?.site === undefined || name === options.site)

@@ -81,8 +81,8 @@ describe('feeds', () => {
     const report = await feeds.refresh(['newsite'])
     r.assertDone()
     expect(report.failed).toEqual([])
-    expect(feeds.recommended()).toEqual({ ...recommended, contents: bundledRecommended.contents })
-    expect(feeds.catalog().filter((e) => e.id !== 'knaben')).toEqual([
+    expect(feeds.recommended()).toEqual({ ...recommended, contents: bundledRecommended.contents, backups: bundledRecommended.backups })
+    expect(feeds.catalog().filter((e) => !['knaben', 'ext'].includes(e.id))).toEqual([
       {
         id: 'newsite',
         name: 'New Site',
@@ -113,7 +113,7 @@ describe('feeds', () => {
     expect(r.requests[3]!.headers).toMatchObject({ 'if-none-match': 'W/"1"' })
     expect(report).toEqual({ updated: [], failed: [] })
     // same checksum in the index: the definition is not downloaded again (no 6th request was scripted)
-    expect(feeds.catalog().map((e) => e.id)).toEqual(['knaben', 'newsite'])
+    expect(feeds.catalog().map((e) => e.id)).toEqual(['ext', 'knaben', 'newsite'])
   })
 
   it('downloads a definition again when the index shows a new checksum', async () => {
@@ -203,7 +203,7 @@ describe('feeds', () => {
     web.assertDone()
     overTor.assertDone()
     expect(report.failed).toEqual([])
-    expect(createFeeds({ db, http, builds }).recommended()).toEqual({ ...recommended, contents: bundledRecommended.contents })
+    expect(createFeeds({ db, http, builds }).recommended()).toEqual({ ...recommended, contents: bundledRecommended.contents, backups: bundledRecommended.backups })
     expect(log).toEqual([
       `recommended sites: failed over Tor at ${BUILDS_GITHUB_URL} (The recommended-sites file has an unexpected shape); trying the next address`,
       `recommended sites: done over Tor at ${onion}`

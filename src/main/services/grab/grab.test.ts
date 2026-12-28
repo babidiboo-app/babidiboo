@@ -568,6 +568,55 @@ function meteora(): void {
   }
 }
 
+describe('the backup sites', () => {
+  const good = (n: number) => Array.from({ length: n }, (_, i) => raw(`Dune.Part.Two.2024.1080p.WEB-DL-G${i}`, 300 - i))
+
+  it('are asked for a film only when fewer than three usable copies were found, and their copies count', async () => {
+    dune()
+    h.results = () => good(3)
+    await h.grab.auto(movie)
+    expect(h.backupSearches).toEqual([])
+    h.results = () => []
+    h.backupResults = () => [raw('Dune.Part.Two.2024.1080p.WEB-DL-LATE', 30)]
+    expect(await h.grab.auto(movie)).toMatchObject({ status: 'queued' })
+    expect(h.backupSearches.length).toBeGreaterThan(0)
+    expect(h.enqueued.at(-1)?.release).toMatchObject({ rawName: 'Dune.Part.Two.2024.1080p.WEB-DL-LATE' })
+  })
+
+  it('bring only the episodes of a season nobody else had', async () => {
+    bear([season(1, 3)])
+    h.results = (q) => (q.episode === undefined || q.episode === 2 ? [] : [raw(`The.Bear.S01E0${q.episode}.1080p`, 100)])
+    h.backupResults = (q) => (q.episode === 2 ? [raw('The.Bear.S01E02.1080p', 20)] : [])
+    expect(await h.grab.auto(seasonT(1))).toMatchObject({ status: 'queued', downloadIds: [1, 2, 3] })
+    expect(new Set(h.backupSearches.map((q) => q.episode))).toEqual(new Set([undefined, 2]))
+  })
+
+  it('are left alone when the season is complete', async () => {
+    bear()
+    h.results = () => [s2pack]
+    await h.grab.auto(seasonT(2))
+    expect(h.backupSearches).toEqual([])
+  })
+
+  it('are not asked for each episode of a season nobody has', async () => {
+    bear()
+    await h.grab.auto(seasonT(2))
+    expect(h.backupSearches.length).toBeGreaterThan(0)
+    expect(h.backupSearches.every((q) => q.episode === undefined)).toBe(true)
+  })
+
+  it('bring the one song of an album the others lack', async () => {
+    meteora()
+    h.yt.videos.clear()
+    const song = (text: string) => [raw(`${text.replace('Linkin Park ', 'Linkin Park - ')} [MP3 320]`, 30)]
+    const singles = ['Linkin Park Foreword', 'Linkin Park Somewhere I Belong']
+    h.results = (q) => (singles.includes(q.text) ? song(q.text) : [])
+    h.backupResults = (q) => (q.text === 'Linkin Park Don’t Stay' ? [raw('Linkin Park - Dont Stay [MP3 320]', 30)] : [])
+    expect(await h.grab.auto(albumT)).toMatchObject({ status: 'queued' })
+    expect(h.enqueued.map((r) => (r.release as { rawName: string }).rawName)).toContain('Linkin Park - Dont Stay [MP3 320]')
+  })
+})
+
 describe('song', () => {
   it('takes the YouTube Music copy first and never searches the indexers when the user put YouTube Music first', async () => {
     meteora()

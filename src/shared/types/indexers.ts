@@ -1,7 +1,7 @@
 // Torrent sites as Settings and setup show them (SPEC L155-170). Owned by src/main/services/indexers.
 
 export interface SiteInfo {
-  /** Prowlarr definition id ("1337x", "limetorrents", "c411") or our own ("knaben"). */
+  /** Prowlarr definition id ("1337x", "limetorrents", "c411") or our own ("knaben", "ext"). */
   id: string
   name: string
   /** Covers music too. */
@@ -30,12 +30,24 @@ export interface ContentSite {
   name: string
 }
 
+/**
+ * A site asked only when the others found too little for these kinds of media: a slower site, or one whose
+ * sharer counts are less reliable (SPEC: Indexers › Which sites a search asks).
+ */
+export interface BackupSite {
+  id: string
+  name: string
+  media: (SiteMedia | 'audiobook')[]
+}
+
 export interface RecommendedSites {
   sites: SiteInfo[]
   /** Keyed by ISO 639-1 language code; only languages with suggestions appear. */
   languages: { language: string; trackers: TrackerInfo[] }[]
   /** Sites per kind of thing. Absent from files published before release 0.1.12. */
   contents?: { kind: ContentKind; sites: ContentSite[] }[]
+  /** May name sites that `sites` lists too. Absent from files published before release 0.1.45. */
+  backups?: BackupSite[]
 }
 
 export interface CredentialField {
@@ -50,7 +62,7 @@ export interface CredentialField {
 
 export type SiteMedia = 'movie' | 'tv' | 'music' | 'book'
 
-/** One site a person can pick (Prowlarr's catalogue, minus what babidiboo cannot use, plus Knaben). */
+/** One site a person can pick (Prowlarr's catalogue, minus what babidiboo cannot use, plus Knaben and ExT). */
 export interface CatalogEntry {
   id: string
   name: string

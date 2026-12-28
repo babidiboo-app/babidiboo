@@ -516,15 +516,15 @@ export function listRows(kit: Kit, target: GrabTarget, ranking: Ranking): Pick<R
 
 // ── Auto for a season or a show: whole plans (plans.ts) ───────────────────
 
-type Asker = (queries: readonly IndexerQuery[]) => Promise<RawRelease[]>
+type Asker = (queries: readonly IndexerQuery[], options?: { backups: true; accept: (title: string) => boolean }) => Promise<RawRelease[]>
 
 /**
  * Asks the sites for Auto, keeping what they said in `gather`. A rerun for one site (`only`: its check passed)
  * gets that site's copies together with everything gathered before, as if it had answered in time.
  */
 function asker(kit: Kit, gather: Gather | undefined, only: string | undefined): Asker {
-  return async (queries) => {
-    const found = await searchGroup(kit, queries, { ...(gather ? { gather } : {}), ...(only === undefined ? {} : { only }) })
+  return async (queries, options) => {
+    const found = await searchGroup(kit, queries, { ...options, ...(gather ? { gather } : {}), ...(only === undefined ? {} : { only }) })
     if (!gather) return found
     gather.pool = mergeReleases(gather.pool, found)
     // A rerun for one site, or a settled gather (nothing asked again): the whole pool, as if every site had just answered.
@@ -545,6 +545,7 @@ const noOptions = (): SeasonOptions => ({ ok: new Map(), near: new Map(), outsid
  * Adds to `into` what could bring each wanted episode of one season: every usable copy that holds it, ranked for
  * that episode (a pack's size per episode against the episode's own copies), best first; and apart, the copies
  * that would do but for a must-have spoken language, and those outside the resolution or size limits. An episode nothing in `pool` holds is searched on its own.
+ * Returns `pool` with what those searches brought.
  */
 async function addSeasonOptions(
   kit: Kit,
@@ -556,11 +557,15 @@ async function addSeasonOptions(
   into: SeasonOptions,
   languages: LanguageRequest,
   version: FilmVersion | undefined
-): Promise<void> {
+): Promise<RawRelease[]> {
+  let all = pool
   for (const ep of wanted) {
     const covers = (r: RawRelease): boolean => coversEpisode(kit.parseTitle(r.title), show.copyNames, season.number, ep.number)
     let releases = pool.filter(covers)
-    if (releases.length === 0) releases = (await ask(episodeQueries(show, season.number, ep.number))).filter(covers)
+    if (releases.length === 0) {
+      releases = (await ask(episodeQueries(show, season.number, ep.number))).filter(covers)
+      all = mergeReleases(all, releases)
+    }
     const target: GrabTarget = { kind: 'episode', tmdbId: show.tmdbId, season: season.number, episode: ep.number }
     const ranking = rankCandidates(
       kit,
@@ -577,6 +582,43 @@ async function addSeasonOptions(
       outsideLimits(ranking.candidates).flatMap((c) => (c.raw ? [{ key: releaseKey(c.raw), score: c.outside.score, askFirst: c.outside.limits.formatUnstated, copy: c }] : []))
     )
   }
+  return all
+}
+
+/** Past this many episodes still without a copy, the backup sites are not asked for each on its own. */
+const MAX_BACKUP_EPISODES = 3
+
+/**
+ * One season's options from the sites, then from the backup sites for the episodes left without a usable copy: the
+ * whole season first, then the last few episodes one by one. Not when only one site is asked again, nor for a
+ * settled gather.
+ */
+async function seasonOptions(
+  kit: Kit,
+  show: ShowInfo,
+  season: Season,
+  wanted: Episode[],
+  pool: RawRelease[],
+  ask: Asker,
+  into: SeasonOptions,
+  gather: Gather | undefined,
+  only: string | undefined
+): Promise<void> {
+  const languages = askedLanguages(kit, gather)
+  let all = await addSeasonOptions(kit, show, season, wanted, pool, ask, into, languages, gather?.version)
+  if (only !== undefined || gather?.settled) return
+  const left = (): Episode[] => wanted.filter((ep) => !into.ok.get(episodeKey(season.number, ep.number))?.length)
+  const askBackups = async (queries: IndexerQuery[], episodes: Episode[]): Promise<void> => {
+    const accept = (title: string): boolean => episodes.some((ep) => coversEpisode(kit.parseTitle(title), show.copyNames, season.number, ep.number))
+    const more = (await ask(queries, { backups: true, accept })).filter((r) => accept(r.title))
+    if (more.length === 0) return
+    all = await addSeasonOptions(kit, show, season, episodes, mergeReleases(all, more), () => Promise.resolve([]), into, languages, gather?.version)
+  }
+  const missing = left()
+  if (missing.length === 0) return
+  await askBackups(seasonQueries(show, season.number), missing)
+  const last = left()
+  if (last.length <= MAX_BACKUP_EPISODES) for (const ep of last) await askBackups(episodeQueries(show, season.number, ep.number), [ep])
 }
 
 /** One copy asked for some episodes: one episode, part of one season, or episodes of several seasons. */
@@ -714,7 +756,7 @@ export async function autoSeason(kit: Kit, show: ShowInfo, season: Season, wante
   const ask = asker(kit, gather, only)
   const languages = askedLanguages(kit, gather)
   const options = noOptions()
-  await addSeasonOptions(kit, show, season, wanted, await ask(seasonQueries(show, season.number)), ask, options, languages, gather?.version)
+  await seasonOptions(kit, show, season, wanted, await ask(seasonQueries(show, season.number)), ask, options, gather, only)
   return planResult(kit, show, wanted, options, format, languages)
 }
 
@@ -735,7 +777,7 @@ export async function autoShow(kit: Kit, show: ShowInfo, wantedIn: (season: Seas
   const options = noOptions()
   for (const { season, wanted } of seasons) {
     const pool = mergeReleases(series, await ask(seasonQueries(show, season.number)))
-    await addSeasonOptions(kit, show, season, wanted, pool, ask, options, languages, gather?.version)
+    await seasonOptions(kit, show, season, wanted, pool, ask, options, gather, only)
   }
   const groups = seasons.map((s) => s.wanted.map((e) => episodeKey(e.season, e.number)))
   return planResult(kit, show, seasons.flatMap((s) => s.wanted), options, format, languages, groups)

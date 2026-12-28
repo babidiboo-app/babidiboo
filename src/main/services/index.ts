@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { BUILDS_ONION_URLS, BUILDS_REDIRECT_HOSTS, BUILDS_WEB_URLS } from '@shared/builds'
 import { createMainTranslator } from '../app/i18n'
 import { dohServersForPrograms } from '../http/privateDns'
+import { socksTransport } from '../http/socks'
 import type { ServiceDeps } from './deps'
 import { createAudioFinisher } from './audio/finish'
 import { createDoorBook, kvDoorStore } from './builds/doors'
@@ -13,6 +14,7 @@ import { createCloudflareSolver, type BrowserDriver } from './cloudflare'
 import { createDebridService } from './debrid'
 import { createDownloadsService } from './downloads'
 import { createGrabService } from './grab'
+import { createSwarms, TRACKER_HOSTS } from './grab/swarms'
 import { createIndexersService } from './indexers'
 import { createMusicCatalog } from './music-catalog'
 import { createMusicFetcher } from './music-fetch'
@@ -48,10 +50,10 @@ export function createServices(
   // Each way keeps its own state folder: a directory copy fetched directly would let a bridge
   // start finish before Tor knows its bridges, and it could then reach nothing.
   // Besides onion names, Tor reaches only the builds web addresses known at this start and the file
-  // hosts they send downloads on to (through an exit relay).
+  // hosts they send downloads on to, and the trackers asked for real sharer counts (through an exit relay).
   const tor = createTor({
     launch: (way) => {
-      const allow = allowHostArgs(doors.webs(), BUILDS_REDIRECT_HOSTS)
+      const allow = allowHostArgs(doors.webs(), [...BUILDS_REDIRECT_HOSTS, ...TRACKER_HOSTS])
       return spawnHelper(
         locateHelper(deps.paths.bin),
         way === 'direct'
@@ -101,7 +103,7 @@ export function createServices(
     tracks: { sharing: torrent },
     vpnWarns: () => vpn.shouldWarn()
   })
-  const grab = createGrabService(deps, { tmdb, indexers, music, musicFetch, downloads, vpn, books, zlibrary })
+  const grab = createGrabService(deps, { tmdb, indexers, music, musicFetch, downloads, vpn, books, zlibrary, swarms: createSwarms({ tor, transport: socksTransport }) })
   const searchHistory = createSearchHistory(deps.db)
   // A playlist from a link: its .m3u in the music folder, rewritten as its songs finish.
   const playlists = createPlaylists({

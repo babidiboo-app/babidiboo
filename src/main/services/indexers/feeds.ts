@@ -67,12 +67,13 @@ const CONTENT_KINDS: readonly ContentKind[] = ['anime']
 /**
  * The shape every version relies on. `contents` may be absent (files published before release 0.1.12);
  * when there, every entry names its kind and lists its sites. Versions before 0.1.12 only look at
- * `sites` and `languages`, so they take a file with `contents` too.
+ * `sites` and `languages`, so they take a file with `contents` too. `backups` came with 0.1.45, the same way.
  */
 const recommendedShape = z.object({
   sites: z.array(z.unknown()),
   languages: z.array(z.unknown()),
-  contents: z.array(z.object({ kind: z.string(), sites: z.array(z.object({ id: z.string(), name: z.string() })) })).optional()
+  contents: z.array(z.object({ kind: z.string(), sites: z.array(z.object({ id: z.string(), name: z.string() })) })).optional(),
+  backups: z.array(z.object({ id: z.string(), name: z.string(), media: z.array(z.string()) })).optional()
 })
 
 const isRecommended = (value: unknown): value is RecommendedSites => recommendedShape.safeParse(value).success
@@ -123,7 +124,8 @@ export function createFeeds({ db, http, builds, now = Date.now }: FeedsDeps): Fe
             // holds at its first start): this version's own list stands in. Kinds a later file may add that this
             // version cannot recognise in a title are left out: their sites are never asked.
             const contents = parsed.contents ?? bundledRecommended.contents ?? []
-            return { ...parsed, contents: contents.filter((c) => CONTENT_KINDS.includes(c.kind)) }
+            const backups = parsed.backups ?? bundledRecommended.backups ?? []
+            return { ...parsed, contents: contents.filter((c) => CONTENT_KINDS.includes(c.kind)), backups }
           }
         } catch {
           // a damaged stored copy: use the bundled one

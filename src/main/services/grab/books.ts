@@ -383,11 +383,13 @@ async function lookOnZlibrary(kit: Kit, ctx: BookCtx, gather: Gather, printings:
 async function lookForScans(kit: Kit, ctx: BookCtx, gather: Gather): Promise<void> {
   const deadlineAt = kit.now() + SEARCH_BUDGET_MS
   try {
+    const enough = (): boolean => scansIn(kit, ctx, gather).length > 0
     for (const { torrent } of roundsFor(ctx)) {
       if (torrent === null) continue
       gather.pool = mergeReleases(gather.pool, await askTorrents(kit, ctx, gather, torrent, deadlineAt))
-      if (scansIn(kit, ctx, gather).length > 0 || kit.now() >= deadlineAt) return
+      if (enough() || kit.now() >= deadlineAt) return
     }
+    await askBackups(kit, ctx, gather, deadlineAt, enough)
   } catch (error) {
     // What Z-Library has is still offered.
     console.info(`[grab] scans of "${ctx.title}": ${String(error)}`)
@@ -435,18 +437,28 @@ const toRanking = (candidates: Candidate[]): Ranking => {
   return { candidates, bestId, safeId: bestId, nearMiss: null }
 }
 
-/** One search of the torrent sites, or of `only` one of them. */
-function askTorrents(kit: Kit, ctx: BookCtx, gather: Gather, text: string, deadlineAt: number, only?: string): Promise<RawRelease[]> {
+/** One search of the torrent sites, of `only` one of them, or of the backup ones. */
+function askTorrents(kit: Kit, ctx: BookCtx, gather: Gather, text: string, deadlineAt: number, which: { only?: string; backups?: true } = {}): Promise<RawRelease[]> {
   const author = ctx.book.authors[0]
   return searchGroup(kit, [{ media: ctx.audio ? 'audiobook' : 'book', text, ...(author ? { author } : {}), ...(ctx.book.kind === 'manga' ? { content: ['anime' as const] } : {}) }], {
     deadlineAt,
     gather,
     accept: (title) => matchTorrent(ctx, title) !== null,
-    ...(only === undefined ? {} : { only })
+    ...which
   })
 }
 
-/** Asks both sources round by round until `enough`, keeping everything in `gather`. With `only`, that one site alone. */
+/** Asks the backup sites every text the others were asked, until `enough`. */
+async function askBackups(kit: Kit, ctx: BookCtx, gather: Gather, deadlineAt: number, enough: () => boolean): Promise<void> {
+  const texts = new Set(roundsFor(ctx).flatMap(({ torrent }) => (torrent === null ? [] : [torrent])))
+  for (const text of texts) {
+    if (kit.now() >= deadlineAt) return
+    gather.pool = mergeReleases(gather.pool, await askTorrents(kit, ctx, gather, text, deadlineAt, { backups: true }))
+    if (enough()) return
+  }
+}
+
+/** Asks both sources round by round until `enough`, then the backup torrent sites, keeping everything in `gather`. With `only`, that one site alone. */
 async function search(kit: Kit, ctx: BookCtx, gather: Gather, only: string | undefined, enough: () => boolean): Promise<void> {
   if (gather.settled) return
   // The torrents found while the person chose: they hold the scan or the reading chosen.
@@ -460,12 +472,13 @@ async function search(kit: Kit, ctx: BookCtx, gather: Gather, only: string | und
   const signal = AbortSignal.timeout(SEARCH_BUDGET_MS)
   for (const { zlibrary, torrent } of roundsFor(ctx)) {
     const [found] = await Promise.all([
-      torrent === null || noTorrents ? [] : askTorrents(kit, ctx, gather, torrent, deadlineAt, only),
+      torrent === null || noTorrents ? [] : askTorrents(kit, ctx, gather, torrent, deadlineAt, only === undefined ? {} : { only }),
       zlibrary === null || only !== undefined || gather.zlibrary.has(zlibrary) ? true : askZlibrary(kit, ctx, zlibrary, gather, signal)
     ])
     gather.pool = mergeReleases(gather.pool, found)
     if (enough() || kit.now() >= deadlineAt) return
   }
+  if (only === undefined && !noTorrents) await askBackups(kit, ctx, gather, deadlineAt, enough)
 }
 
 /** The copies of one book or one volume, best first: the same list for Auto and Interactive. */

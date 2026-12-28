@@ -337,15 +337,15 @@ const FALLBACKS = 4
 const MAX_TRACK_SEARCHES = 20
 
 /**
- * Asks the sites for one song of an album, keeping what they said in `gather`. A rerun for one site (`only`)
+ * Asks the sites for one song of an album, then the backup sites when none has it, keeping what they said in `gather`. A rerun for one site (`only`)
  * gets that site's copies together with everything gathered before, as if it had answered in time.
  */
 async function askTrack(kit: Kit, queries: readonly IndexerQuery[], holds: (title: string) => boolean, gather: Gather | undefined, only: string | undefined): Promise<RawRelease[]> {
-  const found = await searchGroup(kit, queries, {
-    ...(gather ? { gather } : {}),
-    ...(only === undefined ? {} : { only }),
-    accept: holds
-  })
+  const look = { ...(gather ? { gather } : {}), ...(only === undefined ? {} : { only }), accept: holds }
+  let found = await searchGroup(kit, queries, look)
+  if (only === undefined && !gather?.settled && !found.some((r) => holds(r.title))) {
+    found = mergeReleases(found, await searchGroup(kit, queries, { ...look, backups: true }))
+  }
   if (!gather) return found
   gather.pool = mergeReleases(gather.pool, found)
   return only === undefined && !gather.settled ? found : gather.pool

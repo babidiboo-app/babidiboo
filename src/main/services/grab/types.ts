@@ -10,6 +10,7 @@ import type { parseTitle, rank } from '../releases'
 import type { TmdbService } from '../tmdb'
 import type { VpnGuard } from '../vpn'
 import type { ZlibraryService } from '../zlibrary/types'
+import type { Swarms } from './swarms'
 
 export interface GrabDeps {
   tmdb: TmdbService
@@ -20,6 +21,8 @@ export interface GrabDeps {
   vpn: VpnGuard
   books: BooksService
   zlibrary: ZlibraryService
+  /** Real sharer counts; without it the sites' numbers stand. */
+  swarms?: Swarms
 }
 
 /** Test seams: the clock, id source and the releases functions. Production passes none. */

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { BackupSite } from '@shared/types'
 import { createEventBus } from '../../app/events'
 import { createPoliteClient, type HttpRequest, type HttpResponse, type Transport } from '../../http/polite'
 import { createBuildsSource } from '../builds/source'
@@ -50,6 +51,8 @@ const HASH_B = 'b'.repeat(40)
 function setup(
   options: {
     recommended?: (string | { id: string; music: boolean; video: boolean; books?: boolean })[]
+    /** The backup sites of the stored recommended file (default: none). */
+    backups?: BackupSite[]
     useRecommended?: boolean
     routes?: Route[]
     definitions?: Record<string, string>
@@ -73,7 +76,8 @@ function setup(
   if (options.recommended)
     put('recommended', {
       sites: options.recommended.map((r) => (typeof r === 'string' ? { id: r, name: r, music: true, video: true } : { ...r, name: r.id })),
-      languages: []
+      languages: [],
+      backups: options.backups ?? []
     })
 
   const requests: HttpRequest[] = []
@@ -348,6 +352,51 @@ search:
       definitions: { alpha: defA.replace('Movies/HD', 'Audio/MP3') },
       routes: [alphaUp]
     })
+    expect(await service.search({ media: 'music', text: 'daft punk' })).toEqual([])
+    expect(requests).toEqual([])
+  })
+})
+
+describe('which sites a search asks', () => {
+  const beta: Route = { match: /beta\d\.test/, handle: () => ok(hit('Dune 2024 720p', HASH_B, 9)) }
+  const both = { definitions: { alpha: defA, beta: defA.replace(/alpha/g, 'beta').replace('Alpha', 'Beta') }, routes: [alphaUp, beta] }
+  const betaForFilms: BackupSite[] = [{ id: 'beta', name: 'Beta', media: ['movie'] }]
+  const film = { media: 'movie', text: 'dune' } as const
+  const ids = async (found: Promise<{ definitionId: string }[]>) => (await found).map((r) => r.definitionId)
+
+  it('leaves a backup site out until it is called on, then asks it alone', async () => {
+    const { service } = setup({ recommended: ['alpha'], backups: betaForFilms, ...both })
+    expect(await ids(service.search(film))).toEqual(['alpha'])
+    expect(await ids(service.search(film, { backups: true }))).toEqual(['beta'])
+  })
+
+  it('a site is a backup only for the media the file says', async () => {
+    const { service } = setup({ recommended: ['alpha', 'beta'], backups: [{ id: 'beta', name: 'Beta', media: ['tv'] }], ...both })
+    expect((await ids(service.search(film))).sort()).toEqual(['alpha', 'beta'])
+    expect(await ids(service.search(film, { backups: true }))).toEqual([])
+  })
+
+  it('with only backup sites on, the plain search asks them, and calling on them asks nothing more', async () => {
+    const { service, requests } = setup({ recommended: ['beta'], backups: betaForFilms, ...both })
+    expect(await ids(service.search(film))).toEqual(['beta'])
+    const before = requests.length
+    expect(await ids(service.search(film, { backups: true }))).toEqual([])
+    expect(requests).toHaveLength(before)
+  })
+
+  it('asks the backups in the plain search while every other site is switched off after failing', async () => {
+    const { service } = setup({ recommended: ['alpha'], backups: betaForFilms, definitions: both.definitions, routes: [{ match: /alpha\d\.test/, handle: down() }, beta] })
+    for (let round = 0; round < 3; round++) expect(await ids(service.search(film))).toEqual([])
+    expect(await ids(service.search(film))).toEqual(['beta'])
+  })
+
+  it('a site asked for by name is asked whatever its role', async () => {
+    const { service } = setup({ recommended: ['alpha'], backups: betaForFilms, ...both })
+    expect(await ids(service.search(film, { site: 'Beta' }))).toEqual(['beta'])
+  })
+
+  it('never asks ExT for music', async () => {
+    const { service, requests } = setup({ recommended: [], backups: [{ id: 'ext', name: 'ExT', media: ['movie', 'tv', 'book', 'audiobook'] }] })
     expect(await service.search({ media: 'music', text: 'daft punk' })).toEqual([])
     expect(requests).toEqual([])
   })

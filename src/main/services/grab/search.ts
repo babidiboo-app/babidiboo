@@ -4,6 +4,7 @@ import type { ChosenRelease, EnqueueRequest } from '../downloads/types'
 import type { IndexerQuery, RawRelease } from '../indexers'
 import type { FilmYears } from '../releases'
 import type { ZlibraryCopy } from '../zlibrary/types'
+import { dropFakeBatches } from './fakes'
 import type { Candidate, Kit, Ranking } from './types'
 
 /** What was found while a person chose a book's edition. */
@@ -140,11 +141,18 @@ export const SEARCH_BUDGET_MS = 25_000
 export const AUTO_WAIT_MS = 30_000
 
 /**
+ * With fewer usable copies than this, the backup sites are asked too: a pick needs others behind it should it fail
+ * (SPEC: Indexers › Which sites a search asks).
+ */
+const COPIES_ENOUGH = 3
+
+/**
  * One group = the same question asked with different spellings; run one after the other (polite).
  * The sites are asked at the same time within each spelling, and all of it is due by `deadlineAt`.
  * With `bare` (a film asked as "title year"), a site that answered every spelling with nothing is asked
  * once more with `bare`, the title alone: old films' copies are often named after another year.
- * `audioFromPages` and `textSitesOnly` go to the indexers as they are (see SearchOptions).
+ * `audioFromPages`, `textSitesOnly` and `backups` go to the indexers as they are (see SearchOptions).
+ * What comes back is free of fake batches, and inflated sharer counts carry the real number.
  */
 export async function searchGroup(
   kit: Kit,
@@ -157,10 +165,12 @@ export async function searchGroup(
     bare?: IndexerQuery
     audioFromPages?: 'opened' | 'all'
     textSitesOnly?: boolean
+    backups?: boolean
   } = {}
 ): Promise<RawRelease[]> {
-  const { deadlineAt = kit.now() + SEARCH_BUDGET_MS, gather, only, accept, bare, audioFromPages, textSitesOnly } = options
+  const { deadlineAt = kit.now() + SEARCH_BUDGET_MS, gather, only, accept, bare, audioFromPages, textSitesOnly, backups } = options
   if (gather?.settled) return []
+  kit.services.swarms?.warm()
   // Sites that answered with nothing so far; one that brought copies (or failed) once is out for good.
   const empty = new Set<string>()
   const brought = new Set<string>()
@@ -171,6 +181,7 @@ export async function searchGroup(
       ...(accept ? { accept } : {}),
       ...(audioFromPages ? { audioFromPages } : {}),
       ...(textSitesOnly ? { textSitesOnly } : {}),
+      ...(backups && site === undefined ? { backups } : {}),
       onSites: (names: string[]) => {
         if (!gather) return
         for (const name of names) gather.sites.set(name, 'searching')
@@ -195,7 +206,8 @@ export async function searchGroup(
     const again = await Promise.all([...empty].map((site) => ask(bare, site)))
     for (const more of again) found = mergeReleases(found, more)
   }
-  return found
+  found = dropFakeBatches(found)
+  return kit.services.swarms ? kit.services.swarms.correct(found) : found
 }
 
 export function chosenTorrent(r: RawRelease): ChosenRelease {
@@ -279,6 +291,7 @@ export function rankCandidates(
  * The `second` spellings (a film's other names) are asked of the sites that search by text once every group is
  * through: by Auto only when nothing would do, by the Interactive list always, so what the list holds never depends
  * on the settings (its filters work on everything found).
+ * The backup sites come last, when all of that left too few usable copies.
  */
 export async function searchAndRank(
   kit: Kit,
@@ -351,6 +364,14 @@ export async function searchAndRank(
   if (input.second && input.second.length > 0 && (!input.lazy || !ranking.bestId)) {
     gather.pool = mergeReleases(gather.pool, await searchGroup(kit, input.second, { ...look, textSitesOnly: true }))
     ranking = rankPool()
+  }
+  const [main] = input.groups
+  if (main && input.only === undefined && !gather.settled && kit.now() < deadlineAt && ranking.candidates.filter((c) => c.ok).length < COPIES_ENOUGH) {
+    const more = await searchGroup(kit, main, { ...look, ...(input.bare ? { bare: input.bare } : {}), backups: true })
+    if (more.length > 0) {
+      gather.pool = mergeReleases(gather.pool, more)
+      ranking = rankPool()
+    }
   }
   return ranking
 }

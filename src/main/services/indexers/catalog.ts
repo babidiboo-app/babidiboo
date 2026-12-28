@@ -2,6 +2,7 @@
 // person needs to choose (name, what it carries, language, whether it needs an account).
 import type { CatalogEntry, CredentialField, SiteMedia } from '@shared/types'
 import { categoryRoot, rootServes } from './cardigann/execute'
+import { EXT_ENTRY } from './ext'
 import { KNABEN_ENTRY } from './knaben'
 
 /** What the Prowlarr index says about one site. */
@@ -86,5 +87,5 @@ export function catalogFromIndex(entries: IndexEntry[]): CatalogEntry[] {
         } satisfies CatalogEntry
       ]
     })
-  return [...own, KNABEN_ENTRY].sort((a, b) => a.name.localeCompare(b.name))
+  return [...own, KNABEN_ENTRY, EXT_ENTRY].sort((a, b) => a.name.localeCompare(b.name))
 }

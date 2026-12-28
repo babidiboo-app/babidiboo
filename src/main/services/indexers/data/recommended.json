@@ -58,5 +58,22 @@
         }
       ]
     }
+  ],
+  "backups": [
+    {
+      "id": "1337x",
+      "name": "1337x",
+      "media": ["music", "book", "audiobook"]
+    },
+    {
+      "id": "limetorrents",
+      "name": "LimeTorrents",
+      "media": ["movie", "tv", "book", "audiobook"]
+    },
+    {
+      "id": "ext",
+      "name": "ExT",
+      "media": ["movie", "tv", "book", "audiobook"]
+    }
   ]
 }

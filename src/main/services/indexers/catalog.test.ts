@@ -25,13 +25,13 @@ describe('mediaOf', () => {
 })
 
 describe('catalogFromIndex', () => {
-  it('keeps torrent sites that carry video, music or books, sorted by name, and adds Knaben', () => {
+  it('keeps torrent sites that carry video, music or books, sorted by name, and adds Knaben and ExT', () => {
     const out = catalogFromIndex([
       entry({ id: 'zed', name: 'Zed' }),
       entry({ id: 'abc', name: 'Abc', caps: { categorymappings: [{ cat: 'Audio' }] } }),
       entry({ id: 'books', name: 'Books', caps: { categorymappings: [{ cat: 'Books' }] } })
     ])
-    expect(out.map((e) => e.id)).toEqual(['abc', 'books', 'knaben', 'zed'])
+    expect(out.map((e) => e.id)).toEqual(['abc', 'books', 'ext', 'knaben', 'zed'])
     expect(out[0]).toMatchObject({ privacy: 'public', media: ['music'] })
   })
 
@@ -44,6 +44,6 @@ describe('catalogFromIndex', () => {
       entry({ id: 'dark', links: ['http://tracker.postman.i2p/'] }),
       entry({ id: 'fine', name: 'Fine' })
     ])
-    expect(out.map((e) => e.id)).toEqual(['fine', 'knaben'])
+    expect(out.map((e) => e.id)).toEqual(['ext', 'fine', 'knaben'])
   })
 })

@@ -87,6 +87,16 @@ describe('one book', () => {
     expect(h.enqueued[0]!.fallbacks!.map(nameOf)).toEqual(['b', 'c', 'd', 'Frank Herbert - Dune (1965) epub'])
   })
 
+  it('calls on the backup sites only when nothing was found', async () => {
+    h.results = () => [raw('Frank Herbert - Dune (1965) epub', 80)]
+    await h.grab.auto(dune)
+    expect(h.backupSearches).toEqual([])
+    h.results = () => []
+    h.backupResults = () => [raw('Dune by Frank Herbert epub', 7)]
+    expect(await h.grab.auto(dune)).toMatchObject({ status: 'queued' })
+    expect(nameOf(h.enqueued.at(-1)!.release)).toBe('Dune by Frank Herbert epub')
+  })
+
   it('lists no torrent that states no language for another language than English', async () => {
     h.results = () => [raw('Frank Herbert - Dune (1965) epub', 80), raw('Frank Herbert - Dune (1965) FRENCH epub', 5)]
     const names = async (language: string) => (await h.grab.list({ ...dune, language } as GrabTarget)).rows.map((row) => row.rawName)

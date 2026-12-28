@@ -25,10 +25,13 @@ export function languageName(code: string, locale: string): string {
   }
 }
 
-/** Every site of the recommended set: the general ones, then the ones asked for one kind of thing only (Nyaa for anime). */
+/** Every site of the recommended set, each once: the general ones, the ones asked for one kind of thing only (Nyaa for anime), the backups. */
 export const recommendedSiteIds = (sites: SitesData): string[] => [
-  ...(sites.recommended?.sites ?? []).map((s) => s.id),
-  ...(sites.recommended?.contents ?? []).flatMap((c) => c.sites.map((s) => s.id))
+  ...new Set([
+    ...(sites.recommended?.sites ?? []).map((s) => s.id),
+    ...(sites.recommended?.contents ?? []).flatMap((c) => c.sites.map((s) => s.id)),
+    ...(sites.recommended?.backups ?? []).map((s) => s.id)
+  ])
 ]
 
 /** Ids of the sites that are on: the recommended set while it is on, plus every enabled account. */

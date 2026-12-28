@@ -106,5 +106,6 @@ The session (`startSession`) gives:
 
 - Only through `run.sh` (or `netns.sh`); never the app straight on the home line outside `BABI_E2E_VPN=0`, never the real profile.
 - One request at a time per outside service, a few seconds between actions (`pace()`), back off on 429/503.
+- A site's "I am human" check (Cloudflare) has not passed in a run, even with a person ticking the box: ExT failed three times under Playwright, then passed in 20 seconds with the same build started without it. The debugging connection is the likely cause. A check that fails here is not proof of a fault in the app; to test a check, or what comes after it, start the app without Playwright, on a run folder's profile.
 - Real downloads only through AllDebrid (with or without the namespace), or direct torrents inside the namespace. Delete the media after checking it; nothing stays on the AllDebrid account.
 - Nothing may outlive a run. `run.sh` looks for processes carrying the run folder, kills them and exits 1 if it finds any; it leaves other runs going on at the same time alone.
